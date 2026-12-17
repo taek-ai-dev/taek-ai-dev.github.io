@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base href="/cheer/">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>응원의 폭죽</title>
+<meta name="description" content="폭죽 상자에 불을 붙이면 펑, 그을린 친구들이 출근을 응원해요">
+<!-- 카카오톡·문자 미리보기: 주소는 꼭 전체 주소(https://...)로 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="taek.ai">
+<meta property="og:url" content="https://taek-ai.vercel.app/cheer">
+<meta property="og:title" content="응원의 폭죽">
+<meta property="og:description" content="폭죽 상자에 불을 붙이면 친구들이 응원해요">
+<meta property="og:image" content="https://taek-ai.vercel.app/cheer/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="빨간 폭죽 상자와 하얀 친구 셋">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://taek-ai.vercel.app/cheer/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%279%27 y=%2712%27 width=%2714%27 height=%2716%27 rx=%272%27 fill=%27%23c4432b%27 stroke=%27%232a1d17%27 stroke-width=%272%27/%3E%3Cpath d=%27M16 12c0-4 3-5 5-8%27 fill=%27none%27 stroke=%27%232a1d17%27 stroke-width=%272%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/redroof/fonts/fonts.css">
+<style>
+/* 계획: 낮에는 종이색 방 한 칸, 가운데 폭죽 상자 하나와 친구 셋.
+   터지면 방 전체가 까매지고 친구들은 흰 테두리와 흰 눈만 남는다. 빛나는 건 심지 불꽃 하나. */
+:root{--paper:#efe8dc;--paper2:#e4dacb;--ink:#2a1d17;--soft:#7d6c5e;--red:#c4432b;--night:#0c0b0a;--chalk:#f3efe6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font-family:"Gaegu",system-ui,sans-serif;-webkit-user-select:none;user-select:none;transition:background .1s}
+body.dark{background:var(--night);color:var(--chalk)}
+button,input{font:inherit;color:inherit}
+
+.wrap{position:fixed;inset:0 0 150px 0;display:grid;place-items:center}
+svg#scene{width:min(96vw,calc((100dvh - 210px) * .8));height:auto;max-height:calc(88vh - 150px);max-height:calc(100dvh - 210px);overflow:visible;touch-action:manipulation}
+
+.top{position:fixed;left:0;right:0;top:18px;text-align:center;pointer-events:none;padding:0 20px}
+.top h1{margin:0;font-family:"Jua",sans-serif;font-weight:400;font-size:34px;letter-spacing:-.01em}
+.top p{margin:6px 0 0;font-size:23px;line-height:1.3;white-space:pre-line;word-break:keep-all;color:var(--soft)}
+body.dark .top{opacity:0;transition:opacity .2s}
+.top .sound-note{font-size:17px;margin-top:4px;opacity:.85}
+/* 소리 켜기·끄기: 오른쪽 위, 낮·밤 모두 보임 */
+#mute{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:5;display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border:0;background:transparent;font-size:17px;color:var(--soft);cursor:pointer;border-radius:10px}
+#mute svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#mute:focus-visible{outline:1.5px solid currentColor}
+#mute .off{display:none}
+body.muted #mute .on{display:none}
+body.muted #mute .off{display:inline}
+body.dark #mute{color:rgba(243,239,230,.6)}
+/* 좁은 화면: 제목과 안 겹치게 아이콘만 (글은 화면 읽기 프로그램용으로 남김) */
+@media (max-width:560px){#mute{width:44px;justify-content:center;padding:0}#mute span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+
+/* 상자 */
+#box{cursor:pointer}
+#box:focus{outline:none}
+#box:focus-visible .lid{stroke:#c4432b;stroke-width:6}
+#box.shake{animation:shake .09s linear infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-1.6px,.6px)}50%{transform:translate(1.4px,-.4px)}75%{transform:translate(-.8px,-.8px)}100%{transform:translate(0,0)}}
+
+/* 낮 친구들: 상자를 슬쩍 보는 눈 */
+.peek{transition:transform .5s ease}
+body.lit .peek{transform:translateY(4px)}
+
+#flash{position:fixed;inset:0;background:#fffaf0;opacity:0;pointer-events:none}
+#flash.on{animation:flash .7s ease-out forwards}
+@keyframes flash{0%{opacity:1}35%{opacity:.9}100%{opacity:0}}
+
+/* 밤: 껌뻑 */
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 2.6s infinite}
+.b2{animation-delay:.35s}.b3{animation-delay:.8s}
+@keyframes blink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+.smoke{animation:rise 2.8s ease-out infinite;opacity:0}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.75}100%{opacity:0;transform:translate(var(--dx,0px),-60px) scale(1.4)}}
+.wob{transform-box:fill-box;transform-origin:50% 100%;animation:wob 3.2s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+/* 노래 나오는 동안: 140 BPM 박자에 맞춰 까딱 (두 박에 왼쪽·오른쪽 한 번씩). 박 = 0.4286초 */
+body.groove .wob{animation:nod .8572s infinite}
+@keyframes nod{
+  0%{transform:translateY(4px) rotate(-5deg);animation-timing-function:cubic-bezier(.3,0,.6,1)}
+  22%{transform:translateY(-2px) rotate(-1deg);animation-timing-function:cubic-bezier(.5,0,.9,.4)}
+  50%{transform:translateY(4px) rotate(5deg);animation-timing-function:cubic-bezier(.3,0,.6,1)}
+  72%{transform:translateY(-2px) rotate(1deg);animation-timing-function:cubic-bezier(.5,0,.9,.4)}
+  100%{transform:translateY(4px) rotate(-5deg)}}
+
+#night{opacity:0;pointer-events:none}
+/* 노래 말풍선: 박자에 톡 튀어나옴 */
+.bub{transform-box:fill-box;animation:bub .18s cubic-bezier(.3,1.6,.6,1) both}
+.bub.c{transform-origin:50% 0}
+.bub:not(.c){transform-origin:50% 100%}
+@keyframes bub{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+/* 펑: 효과선이 한 번 퍼지고 사라짐, 종이 조각은 위로 튀었다 바닥에 떨어짐 */
+.burst{opacity:0;transform-origin:200px 286px}
+body.dark .burst{animation:burst .9s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:scale(.55)}60%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.bit{transform-box:view-box}
+body.dark .bit > *{animation:bit 1.3s cubic-bezier(.3,0,.7,1) both;animation-delay:inherit}
+@keyframes bit{0%{translate:var(--fx) var(--fy)}35%{translate:calc(var(--fx) * .45) calc(var(--fy) - 120px)}100%{translate:0 0}}
+body.dark #night{opacity:1}
+body.dark #day{display:none}
+
+#msg{font-family:"Jua",sans-serif;opacity:0;transition:opacity .6s ease .2s}
+body.said #msg{opacity:1}
+
+/* 끝난 뒤 패널 */
+.end{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 40px));width:min(92vw,360px);opacity:0;pointer-events:none;transition:opacity .35s,transform .55s cubic-bezier(.2,.9,.3,1.15);display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.row>*{min-width:0}
+body.done .end{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.row{display:flex;gap:8px}
+.end input{flex:1 1 0;width:0;min-width:0;background:transparent;border:1.5px solid rgba(243,239,230,.35);border-radius:10px;padding:9px 12px;min-height:44px;font-size:18px;color:var(--chalk)}
+.from-row{align-items:center}
+.from-row span{font-size:18px;color:rgba(243,239,230,.6);padding-left:2px}
+.from-row input{flex:1 1 0}
+/* 링크 복사: 다시 터뜨리기 옆 큰 버튼 */
+.btn.copy{display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+.btn.copy svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.end input::placeholder{color:rgba(243,239,230,.45)}
+.end input:focus{outline:none;border-color:var(--chalk)}
+.btn{border:1.5px solid var(--chalk);border-radius:10px;padding:9px 14px;min-height:44px;font-size:18px;background:transparent;cursor:pointer;white-space:nowrap}
+.btn.fill{background:var(--chalk);color:var(--night)}
+.btn:active{transform:translateY(1px)}
+.note{font-size:15px;color:rgba(243,239,230,.6);text-align:center;min-height:1.2em;margin:0}
+.from{font-size:17px;color:var(--soft)}
+
+/* 눕힌 폰: 무대는 왼쪽, 끝난 뒤 패널은 오른쪽 */
+@media (orientation:landscape) and (max-height:520px){
+  .wrap{bottom:0;right:clamp(0px,42vw,380px)}
+  svg#scene{max-height:88dvh;width:min(96vw,calc(88dvh * .8))}
+  body.done .wrap,.wrap{transition:right .4s}
+  body:not(.done) .wrap{right:0}
+  .end{left:auto;right:max(16px,env(safe-area-inset-right));bottom:auto;top:50%;transform:translate(0,calc(-50% + 70vh));width:min(40vw,340px)}
+  body.done .end{transform:translate(0,-50%)}
+  .top{top:8px}
+  .top h1{font-size:26px}.top p{font-size:18px;margin-top:2px}.top .sound-note{font-size:15px}
+  .wrap{top:118px}
+  svg#scene{max-height:calc(100dvh - 124px);width:min(96vw,calc((100dvh - 124px) * .8))}
+  body.dark .wrap{top:0}
+  body.dark svg#scene{max-height:88dvh;width:min(96vw,calc(88dvh * .8))}
+}
+
+/* 미러볼: 펑 하면 위에서 줄 달고 툭 떨어져서 노래 내내 돌고, 방 전체에 색 점 조명이 박자에 맞춰 번쩍. 노래 끝나면 올라감 (2026-12-11)
+   친구들은 흑백 선 그림인데 조명만 디스코라서 웃긴 게 포인트. 그림은 전부 코드로 그림 (사진 안 씀) */
+#disco{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s}
+body.dark #disco.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.blink,.smoke,.wob,#box.shake{animation:none!important}.smoke{opacity:.4}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>응원의 폭죽</h1>
+  <p id="hint">상자를 눌러 불을 붙여 주세요</p>
+  <p class="sound-note" id="soundNote">터질 때 소리가 나와요</p>
+</div>
+
+<button id="mute" type="button" aria-pressed="false">
+  <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+  <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+  <span id="muteLabel">소리 끄기</span>
+</button>
+
+<canvas id="disco" aria-hidden="true"></canvas>
+<div class="wrap">
+<svg id="scene" viewBox="0 0 400 500" aria-live="polite">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </defs>
+
+  <!-- 낮 -->
+  <g id="day">
+    <line x1="20" y1="452" x2="380" y2="452" stroke="#2a1d17" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- 폭죽 통: 친구들 그림체처럼 둥글고 굵은 갈색 선, 종이를 감은 원통 + 크림색 띠 + 이름표 -->
+    <g id="box" role="button" tabindex="0" aria-label="폭죽 상자에 불 붙이기" stroke="#3b2723" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="200" cy="338" rx="58" ry="9" fill="#3b2723" fill-opacity=".12" stroke="none"/>
+      <path d="M150 230 V326 A50 12 0 0 0 250 326 V230 Z" fill="#ec6f5f" stroke-width="4.5"/>
+      <path d="M150 248 A50 12 0 0 0 250 248 V262 A50 12 0 0 1 150 262 Z" fill="#fff3e2" stroke-width="3"/>
+      <path d="M150 300 A50 12 0 0 0 250 300 V312 A50 12 0 0 1 150 312 Z" fill="#fff3e2" stroke-width="3"/>
+      <path d="M160 268 V296" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none"/>
+      <path d="M240 236 V320" stroke="#3b2723" stroke-opacity=".12" stroke-width="7" fill="none"/>
+      <rect x="175" y="270" width="50" height="28" rx="8" fill="#fffaf2" stroke-width="3"/>
+      <text x="200" y="291" text-anchor="middle" font-family="Jua" font-size="18" fill="#3b2723" stroke="none">응원</text>
+      <ellipse class="lid" cx="200" cy="230" rx="50" ry="12" fill="#f79b88" stroke-width="4.5"/>
+      <ellipse cx="200" cy="230" rx="34" ry="7" fill="#fff3e2" stroke-width="2.5"/>
+      <ellipse cx="200" cy="229" rx="6" ry="2.6" fill="#3b2723" stroke="none"/>
+      <path id="fuse" d="M200 229 C200 208 214 200 218 186 C222 172 208 164 214 148" fill="none" stroke-width="4"/>
+      <circle id="spark" cx="214" cy="148" r="0" fill="#ffcf5a" stroke-width="1.5"/>
+    </g>
+    <g id="dayFriends"></g>
+  </g>
+
+  <!-- 밤 -->
+  <g id="night">
+    <text id="msg" x="200" y="110" text-anchor="middle" font-size="38" fill="#f3efe6"></text>
+    <text id="msgFrom" x="200" y="142" text-anchor="middle" font-size="18" fill="#f3efe6" fill-opacity=".55" font-family="Gaegu"></text>
+    <g id="nightFriends"></g>
+    <g id="ruin"></g>
+    <g id="bubbles"></g>
+  </g>
+</svg>
+</div>
+
+<div id="flash"></div>
+
+<div class="end">
+  <div class="row"><input id="msgIn" maxlength="80" placeholder="응원 한마디 (40자까지)" autocomplete="off" enterkeyhint="next"></div>
+  <div class="row from-row"><span>from.</span><input id="fromIn" maxlength="20" placeholder="보내는 사람" autocomplete="off" enterkeyhint="done"></div>
+  <div class="row">
+    <button class="btn" id="again" type="button">다시 터뜨리기</button>
+    <button class="btn fill copy" id="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copyLabel">링크 복사</span></button>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var $ = function(id){ return document.getElementById(id); };
+  var body = document.body;
+
+  // 주소로 받은 응원: ?m=문구&from=이름
+  var q = new URLSearchParams(location.search);
+  // 글자 단위로 자른다: 그냥 slice 하면 이모지가 반으로 잘려 깨진 글자(�)가 된다. 맥에서 쓴 풀린 한글(ㅎㅏ)은 붙인 한글로
+  var clean = function(s, n){ s = (s || "").normalize("NFC").replace(/[\u0000-\u001f<>]/g, "").trim(); return Array.from(s).slice(0, n).join("").trim(); };
+  var MSG = clean(q.get("m"), 40) || "출근 응원해";
+
+  /* ── 방문 기록: 같은 브라우저는 하루(한국 시간) 한 번만. 보낸 사람 이름·문구는 보내지 않고 어디서 왔는지만
+     link = 받은 링크(?from·?m 있음), word = 첫 화면 암호 "응원", 없음 = 그 외. 관리 화면 "응원" 탭이 센다 */
+  (function(){
+    try {
+      var day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+      try { if (localStorage.getItem("visit-day:/cheer") === day) return; localStorage.setItem("visit-day:/cheer", day); } catch(e) {}
+      var src = q.get("via") === "word" ? "word" : (q.get("from") || q.get("m")) ? "link" : null;
+      var body = JSON.stringify({ path: "/cheer", from: src });
+      if (navigator.sendBeacon) navigator.sendBeacon("/api/visit", new Blob([body], { type: "application/json" }));
+      else fetch("/api/visit", { method: "POST", body: body, keepalive: true, headers: { "content-type": "application/json" } });
+    } catch(e) {}
+  })();
+  var FROM = clean(q.get("from"), 10);
+  if (FROM) $("hint").textContent = FROM + "님이 보낸 폭죽이에요\n상자를 눌러 주세요";
+
+  /* ── 친구 셋: 사용자가 준 그림 세 장을 오려 낸 것 (img/*-day.png, 밤은 *-night.png)
+     w·h 는 장면 단위, x 는 가운데, y 는 바닥선. 가운데 토끼는 상자 바로 아래 */
+  var FR = [
+    { id:"a", x:84,  y:452, w:120, h:116, hair:52 },
+    { id:"c", x:200, y:452, w:66,  h:98,  hair:26 },
+    { id:"b", x:316, y:452, w:120, h:116, hair:52 }
+  ];
+
+  function el(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  // 실험 실패 머리: 지글지글 흰 곱슬 선
+  function frizz(g, cx, top, w){
+    var d = "", n = 7;
+    for (var i = 0; i < n; i++) {
+      var x = cx - w/2 + (w/(n-1))*i, len = 10 + (i % 3) * 5;
+      d += "M"+x+" "+(top+2)+" l"+(i%2?3:-3)+" "+(-len*.35)+" l"+(i%2?-4:4)+" "+(-len*.35)+" l"+(i%2?3:-3)+" "+(-len*.3)+" ";
+    }
+    el("path", { d: d, fill:"none", stroke:"#f3efe6", "stroke-width":2.2, "stroke-linecap":"round", "stroke-linejoin":"round" }, g);
+  }
+  function smoke(g, x, y, delay, dx){
+    var c = el("circle", { cx:x, cy:y, r:7, fill:"none", stroke:"#f3efe6", "stroke-opacity":.6, "stroke-width":2, "class":"smoke" }, g);
+    c.style.animationDelay = delay + "s";
+    c.style.setProperty("--dx", dx + "px");
+  }
+
+  function friend(g, mode, f){
+    el("image", { href:"img/" + f.id + "-" + mode + ".png", x:f.x - f.w/2, y:f.y - f.h, width:f.w, height:f.h }, g);
+    if (mode === "night") frizz(g, f.x, f.y - f.h + 6, f.hair);
+  }
+
+  function drawAll(){
+    var day = $("dayFriends"), night = $("nightFriends");
+    FR.forEach(function(f, i){
+      var gd = el("g", { "class":"peek" }, day);
+      gd.style.transitionDelay = (i*.08) + "s";
+      friend(gd, "day", f);
+      var gn = el("g", { "class":"wob" }, night);
+      gn.style.animationDelay = (-i*.9) + "s";
+      gn.dataset.idle = (-i*.9) + "s";
+      friend(gn, "night", f);
+      // 머리 위 연기
+      smoke(night, f.x - 10, f.y - f.h - 14, i*.5, -14);
+      smoke(night, f.x + 12, f.y - f.h - 10, i*.5 + 1.3, 12);
+    });
+    // 터진 상자: 찢어진 흰 테두리만
+    var ruin = $("ruin"), W = { stroke:"#f3efe6", "stroke-width":3.5, "stroke-linejoin":"round", "stroke-linecap":"round" };
+    function ink(tag, attrs, parent){ return el(tag, Object.assign({}, W, attrs), parent || ruin); }
+    // 펑 순간 한 번 퍼지는 만화 효과선 (친구 그림 속 빛줄기처럼)
+    var burst = el("g", { "class":"burst" }, ruin);
+    for (var k = 0; k < 18; k++) {
+      var ang = k / 18 * Math.PI * 2 + (k % 2) * .09, r1 = 84 + (k % 3) * 8, r2 = r1 + 22 + (k % 2) * 14;
+      ink("path", { d:"M"+(200+Math.cos(ang)*r1)+" "+(286+Math.sin(ang)*r1*.8)+" L"+(200+Math.cos(ang)*r2)+" "+(286+Math.sin(ang)*r2*.8), "stroke-width":3, fill:"none" }, burst);
+    }
+    // 통은 살짝 기울어짐 (펑의 반동)
+    var tube = el("g", { transform:"rotate(-6 200 330)" }, ruin);
+    // 통 몸통 + 찢어진 윗테두리
+    ink("path", { d:"M154 330 V284 L150 266 L162 276 L168 258 L178 274 L188 256 L196 272 L206 254 L212 272 L222 258 L228 276 L238 262 L240 278 L250 268 L246 284 V330 A46 11 0 0 1 154 330 Z", fill:"#0c0b0a" }, tube);
+    ink("path", { d:"M156 284 C170 296 230 296 244 284 C230 278 170 278 156 284 Z", fill:"#000", "stroke-width":2.6 }, tube);
+    ink("path", { d:"M154 308 A46 11 0 0 0 246 308", fill:"none", "stroke-width":2.4, "stroke-dasharray":"4 7", "stroke-opacity":.6 }, tube);
+    ink("path", { d:"M172 286 l4 10 -5 7 4 9 M228 286 l-3 9 5 8", fill:"none", "stroke-width":2.2 }, tube);
+    // 비뚤어진 이름표
+    var tag = el("g", { transform:"rotate(-12 200 314)" }, tube);
+    ink("rect", { x:180, y:302, width:40, height:22, rx:6, fill:"#0c0b0a", "stroke-width":2.6 }, tag);
+    el("text", { x:200, y:318, "text-anchor":"middle", "font-family":"Jua", "font-size":13, fill:"#f3efe6" }, tag).textContent = "응원";
+    // 흩날려 바닥에 떨어지는 종이 조각
+    var bits = [[118,446,-40],[146,452,25],[174,449,-15],[238,450,35],[262,447,-30],[292,452,15],[60,450,50],[338,449,-55],[214,454,70],[98,454,-70]];
+    bits.forEach(function(b, i){
+      var g = el("g", { "class":"bit", transform:"translate("+b[0]+" "+b[1]+")" }, ruin);
+      ink("rect", { x:-5, y:-3, width:10, height:6, rx:1.5, fill:"#0c0b0a", "stroke-width":2, transform:"rotate("+b[2]+")" }, g);
+      g.style.setProperty("--fx", (200 - b[0]) + "px");
+      g.style.setProperty("--fy", (280 - b[1]) + "px");
+      g.style.animationDelay = (i * .04) + "s";
+    });
+    smoke(ruin, 190, 270, .2, -18); smoke(ruin, 210, 266, 1.1, 14); smoke(ruin, 200, 258, 2, 0);
+    layoutMsg();
+    $("fromIn").value = "";
+    $("msgIn").value = "";
+  }
+
+  /* 응원 문구: 길면 글씨를 줄이고 줄을 나눔 (최대 3줄, 폭 360). 이름은 마지막 줄 아래 */
+  function layoutMsg(){
+    var t = $("msg"), W = 360, words = MSG.split(/\s+/), best = null;
+    function width(str, size){ t.setAttribute("font-size", size); t.textContent = str; return t.getComputedTextLength(); }
+    [38, 34, 30, 27, 24, 21].some(function(size){
+      var lines = [], cur = "";
+      words.forEach(function(w){
+        var tryLine = cur ? cur + " " + w : w;
+        if (!cur || width(tryLine, size) <= W) { cur = tryLine; }
+        else { lines.push(cur); cur = w; }
+        while (width(cur, size) > W && Array.from(cur).length > 1) {   // 띄어쓰기 없이 긴 말은 글자로 자름 (이모지가 반으로 잘리지 않게 글자 단위)
+          var ch = Array.from(cur), k = ch.length - 1; while (k > 1 && width(ch.slice(0, k).join(""), size) > W) k--;
+          lines.push(ch.slice(0, k).join("")); cur = ch.slice(k).join("");
+        }
+      });
+      if (cur) lines.push(cur);
+      best = { size: size, lines: lines };
+      return lines.length <= (size >= 30 ? 2 : 3);
+    });
+    t.textContent = ""; t.setAttribute("font-size", best.size);
+    var lh = best.size * 1.2, n = best.lines.length, y0 = 120 - (n - 1) * lh / 2;
+    best.lines.forEach(function(line, i){ el("tspan", { x: 200, y: y0 + i * lh }, t).textContent = line; });
+    var f = $("msgFrom");
+    f.setAttribute("y", y0 + (n - 1) * lh + 34);
+    f.textContent = FROM ? "from. " + FROM : "";
+  }
+  if (document.fonts) document.fonts.ready.then(layoutMsg);
+
+  // 낮 화면에서 터진 상자 자리 아래로 친구들을 조금 옮겨 보이게: 밤의 상자 잔해는 친구 뒤(위쪽)에
+  // (밤엔 친구들 앞에 잔해가 오지 않도록 순서만 바꿈)
+  drawAll();
+  $("night").insertBefore($("ruin"), $("nightFriends"));
+
+  /* ── 소리: 브라우저에서 바로 만드는 소리 (파일·외부 요청 없음) ── */
+  var ac = null, master = null;
+  var muted = false;
+  try { muted = localStorage.getItem("cheer-muted") === "1"; } catch(e) {}
+  function audio(){
+    try {
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        master = ac.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ac.destination);
+      }
+      if (ac.state === "suspended") ac.resume();
+    } catch(e) { ac = null; }
+    return ac;
+  }
+  function showMute(){
+    body.classList.toggle("muted", muted);
+    $("mute").setAttribute("aria-pressed", muted ? "true" : "false");
+    $("muteLabel").textContent = muted ? "소리 켜기" : "소리 끄기";
+    $("soundNote").textContent = muted ? "소리는 꺼 두었어요" : "터질 때 소리가 나와요";
+  }
+  $("mute").addEventListener("click", function(){
+    muted = !muted;
+    try { localStorage.setItem("cheer-muted", muted ? "1" : "0"); } catch(e) {}
+    if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ac.currentTime, .03);
+    showMute();
+  });
+  showMute();
+  function noise(dur, gainFrom, filterFreq, type){
+    var a = audio(); if (!a) return;
+    var len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random()*2 - 1);
+    var src = a.createBufferSource(); src.buffer = buf;
+    var f = a.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = filterFreq;
+    var g = a.createGain(); g.gain.setValueAtTime(gainFrom, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start();
+    return src;
+  }
+  function hiss(){ return noise(1.6, .05, 5000, "highpass"); }
+  function boom(){
+    noise(1.2, .9, 900);
+    var a = audio(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain();
+    o.frequency.setValueAtTime(110, a.currentTime); o.frequency.exponentialRampToValueAtTime(38, a.currentTime + .5);
+    g.gain.setValueAtTime(.7, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6);
+    o.connect(g); g.connect(master); o.start(); o.stop(a.currentTime + .65);
+  }
+
+  /* ── 응원 음악: cheer.mp3 (14초, 원본 8.6초 쾅부터). 펑과 함께 틀고, 다시 터뜨리면 멈춤 ──
+     파일은 미리 받아 두고, 상자를 누른 순간(사용자 손길) 열린 소리판으로 틀어서 폰에서도 막히지 않게 */
+  var songBytes = fetch("cheer.mp3").then(function(r){ return r.arrayBuffer(); }).catch(function(){ return null; });
+  var songBuf = null, song = null, songGain = null;
+  function loadSong(){
+    var a = audio(); if (!a || songBuf) return;
+    songBytes.then(function(b){
+      if (!b || songBuf) return;
+      a.decodeAudioData(b.slice(0), function(d){ songBuf = d; }, function(){});
+    });
+  }
+  function playSong(){
+    var a = audio(); if (!a || !songBuf) return;
+    stopSong();
+    song = a.createBufferSource(); song.buffer = songBuf;
+    songGain = a.createGain();
+    songGain.gain.setValueAtTime(.8, a.currentTime);
+    song.connect(songGain); songGain.connect(master); song.start();
+  }
+  function stopSong(){
+    if (!song) return;
+    var a = audio(), s = song, g = songGain;
+    g.gain.cancelScheduledValues(a.currentTime);
+    g.gain.setValueAtTime(g.gain.value, a.currentTime);
+    g.gain.linearRampToValueAtTime(0, a.currentTime + .25);
+    s.stop(a.currentTime + .3);
+    song = songGain = null;
+  }
+
+  /* ── 흐름: 대기 → 점화 → 펑 → 깜깜 + 껌뻑 → 응원 ── */
+  var state = "idle", timers = [];
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function groove(on){
+    [].forEach.call(document.querySelectorAll("#nightFriends .wob"), function(g){
+      g.style.animationDelay = on ? "0.12s" : g.dataset.idle;
+    });
+    body.classList.toggle("groove", on);
+  }
+  /* ── 노래 말풍선: 원래 영상 가사 자막이 바뀌는 때를 재서 맞춤 (노래 파일 기준 초)
+     a = 왼쪽 친구, b = 오른쪽 친구, c = 가운데 토끼(말풍선은 발밑). 시작은 박자(0.12 + 0.4286×n)에 붙임 */
+  var BEAT = .4286, B0 = .12;
+  function onBeat(t){ return B0 + Math.round((t - B0) / BEAT) * BEAT; }
+  var LYRICS = [
+    ["a", 1.9, 2.5, "이야아아앗하-!"],
+    ["a", 4.5, .4, "핫"], ["b", 4.5 + BEAT, .4, "핫"], ["c", 4.5 + BEAT*2, .4, "핫"], ["a", 4.5 + BEAT*3, .4, "핫"],
+    ["b", 4.5 + BEAT*4, .4, "핫"], ["c", 4.5 + BEAT*5, .4, "핫"], ["a", 4.5 + BEAT*6, .4, "핫"], ["b", 4.5 + BEAT*7, .4, "핫"],
+    ["a", 8.0, .4, "핫"], ["b", 8.0, .4, "핫"], ["c", 8.0, .4, "핫"],
+    ["b", 8.4, .5, "하 야하 이기기야하"],
+    ["a", 8.85, 2.0, "이야-"], ["b", 9.75, 1.2, "(야하야하)"],
+    ["c", 11.0, 2.0, "우-라-"], ["a", 11.45, .8, "(푸루루)"], ["b", 12.3, .8, "(푸루루)"],
+    ["a", 13.0, 1.0, "우라-"], ["b", 13.0, 1.0, "우라-"], ["c", 13.0, 1.0, "우라-"]
+  ];
+  var SPOT = { a:{ x:84, y:296 }, b:{ x:316, y:296 }, c:{ x:200, y:480 } };
+  function bubble(who, text, dur){
+    var host = $("bubbles"), sp = SPOT[who];
+    [].forEach.call(host.querySelectorAll(".bub." + who), function(n){ n.remove(); });
+    var g = el("g", { "class":"bub " + who }, host);
+    var t = el("text", { x:sp.x, y:0, "text-anchor":"middle", "font-family":"Jua", "font-size":21, fill:"#f3efe6" });
+    t.textContent = text;
+    g.appendChild(t);
+    var w = Math.max(36, t.getComputedTextLength() + 26), h = 36;
+    var top = who === "c" ? sp.y - h/2 + 6 : sp.y - h/2;
+    var left = Math.min(392 - w, Math.max(8, sp.x - w/2));
+    var tail = who === "c"
+      ? "M"+(sp.x-6)+" "+(top+1)+" L"+sp.x+" "+(top-9)+" L"+(sp.x+6)+" "+(top+1)
+      : "M"+(sp.x-6)+" "+(top+h-1)+" L"+(sp.x+4)+" "+(top+h+10)+" L"+(sp.x+7)+" "+(top+h-1);
+    var box = el("rect", { x:left, y:top, width:w, height:h, rx:12, fill:"#0c0b0a", stroke:"#f3efe6", "stroke-width":2.4 });
+    var tl = el("path", { d:tail, fill:"#0c0b0a", stroke:"#f3efe6", "stroke-width":2.4, "stroke-linejoin":"round" });
+    g.insertBefore(box, t); g.insertBefore(tl, t);
+    el("path", { d:tail.replace(/L/g, "L").split(" L")[0] + " L" + tail.split(" L")[2], stroke:"#0c0b0a", "stroke-width":3, fill:"none" }, g); // 꼬리와 상자 사이 선 지우기
+    g.appendChild(t);
+    t.setAttribute("x", left + w/2); t.setAttribute("y", top + 25);
+    later(function(){ g.remove(); }, dur * 1000);
+  }
+  function sing(){
+    LYRICS.forEach(function(l){ later(function(){ bubble(l[0], l[3], l[2]); }, onBeat(l[1]) * 1000); });
+  }
+
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+
+  /* ── 미러볼 ── 캔버스 한 장(#disco)에 공, 줄, 방을 도는 색 점, 아래 구석 조명 두 개를 그린다.
+     박자는 노래 시작(펑) 기준 0.12 + 0.4286×n 초. 공 자리는 무대 그림 바깥 빈 곳(위 → 왼쪽 → 오른쪽 순)을 재서 고른다 */
+  var disco = (function(){
+    var cv = $("disco"), cx = cv.getContext("2d"), W = 0, H = 0, raf = 0, t0 = 0, mode = "off", modeAt = 0, pos = null;
+    var COLORS = ["#4fd8ff", "#c86bff", "#ff5fb8", "#ffffff", "#7a8cff"];
+    var dots = [], tiles = [];
+    for (var i = 0; i < 110; i++) dots.push({ lon: Math.random() * Math.PI * 2, lat: (Math.random() * 2 - 1) * 1.2, r: 2 + Math.random() * 3.5, c: COLORS[i % COLORS.length], tw: Math.random() * 6 });
+    for (var la = -5; la <= 5; la++) for (var lo = 0; lo < 18; lo++) tiles.push({ lat: la / 5.6 * Math.PI / 2, lon: (lo + (la % 2) * .5) / 18 * Math.PI * 2, sp: Math.random() });
+    function size(){
+      var d = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+      var r = $("scene").getBoundingClientRect(), R, m = $("msg").getBoundingClientRect(), top = (m.height ? m.top : r.top + r.height * .14) - 14;
+      if (top >= 110) { R = Math.min(52, top * .3); pos = { x: W / 2, y: top - R - 10, R: R }; }   // 응원 문구 바로 위 가운데
+      else if (r.left >= 120) { R = Math.min(56, r.left * .3); pos = { x: r.left / 2, y: Math.min(H * .3, 150), R: R }; }
+      else if (W - r.right >= 120) { R = Math.min(56, (W - r.right) * .3); pos = { x: (r.right + W) / 2, y: Math.min(H * .3, 150), R: R }; }
+      else { var rr = Math.max(22, Math.min(32, (top - 8) / 2.4)); pos = { x: 26 + rr, y: Math.max(rr + 18, top - rr - 4), R: rr }; }   // 흔들려도 화면 끝에 안 잘리게 여유   // 자리가 없으면 왼쪽 위 구석 (오른쪽 위는 소리 버튼)
+    }
+    function beatGlow(t){ if (t < .12) return 0; var k = ((t - .12) % .4286) / .4286; return Math.exp(-k * 5); }
+    function drop(t){ // 떨어져서 두 번 통통
+      if (mode === "leave") { var u = Math.max(0, Math.min(1, (performance.now() - modeAt - 350) / 350)); return -(u * u * u) * (pos.y + pos.R * 2 + 60); }
+      var k = Math.min(1, t / .9);
+      if (k >= 1) return 0;
+      var start = -(pos.y + pos.R + 40);
+      var e = 1 - Math.pow(1 - k, 3), b = Math.sin(k * Math.PI * 3) * (1 - k) * 18;
+      return start * (1 - e) + b;
+    }
+    function frame(){
+      var now = performance.now(), t = (now - t0) / 1000, g = beatGlow(t), rot = t * 1.6;
+      cx.clearRect(0, 0, W, H);
+      var light = mode === "leave" ? Math.max(0, 1 - (now - modeAt) / 700) : Math.min(1, t / .5);
+      // 아래 구석 조명 두 개: 박자마다 좌우로 휙
+      cx.globalCompositeOperation = "lighter";
+      [[0, H, "#4fd8ff", 1], [W, H, "#ff5fb8", -1]].forEach(function(L, i){
+        var a = -Math.PI / 2 + L[3] * (.55 + .35 * Math.sin(t * 2.2 + i * 1.7));
+        for (var k = -1; k <= 1; k++) {
+          var aa = a + k * .22, len = Math.hypot(W, H);
+          cx.beginPath(); cx.moveTo(L[0], L[1]);
+          cx.lineTo(L[0] + Math.cos(aa - .045) * len, L[1] + Math.sin(aa - .045) * len);
+          cx.lineTo(L[0] + Math.cos(aa + .045) * len, L[1] + Math.sin(aa + .045) * len);
+          cx.closePath(); cx.fillStyle = L[2]; cx.globalAlpha = (.07 + .1 * g) * light; cx.fill();
+        }
+        cx.globalAlpha = (.7 + .3 * g) * light; cx.fillStyle = "#fff";
+        cx.beginPath(); cx.arc(L[0], L[1], 10 + 6 * g, 0, 7); cx.fill();
+      });
+      // 방을 도는 색 점 (공이 비추는 조각들)
+      dots.forEach(function(d){
+        var lo = d.lon + rot * .5, z = Math.cos(lo);
+        if (z < .05) return;
+        var x = W / 2 + Math.sin(lo) * W * .62, y = H * .45 + Math.sin(d.lat) * H * .55;
+        cx.globalAlpha = Math.min(1, z * 1.4) * (.35 + .55 * g + .15 * Math.sin(t * 7 + d.tw)) * light;
+        cx.fillStyle = d.c; cx.beginPath(); cx.arc(x, y, d.r * (1 + g * .6), 0, 7); cx.fill();
+      });
+      cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1;
+      // 공
+      var R = pos.R, L = pos.y + drop(t) + 10;
+      var sw = Math.sin((t - .12) / .4286 * Math.PI / 2) * .16 * Math.min(1, Math.max(0, t - 1) / 1.5);   // 두 박에 한 번 왼쪽·오른쪽
+      if (mode === "leave") sw *= Math.max(0, 1 - (now - modeAt) / 350);
+      var bx = pos.x + Math.sin(sw) * L, by = -10 + Math.cos(sw) * L;
+      var sq = t > .9 ? g * .09 : 0;   // 박자마다 쿵 (옆으로 퍼지고 위아래 납작)
+      cx.strokeStyle = "rgba(243,239,230,.55)"; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.moveTo(pos.x, -10); cx.lineTo(bx - Math.sin(sw) * (R + 6), by - Math.cos(sw) * (R + 6)); cx.stroke();
+      cx.save(); cx.translate(bx, by); cx.rotate(-sw); cx.scale(1 + sq, 1 - sq); cx.translate(-bx, -by);
+      cx.fillStyle = "#3a3a44"; cx.fillRect(bx - 6, by - R - 8, 12, 8);
+      cx.save(); cx.beginPath(); cx.arc(bx, by, R, 0, 7); cx.fillStyle = "#1b1530"; cx.fill(); cx.clip();
+      var ts = R * .2;
+      tiles.forEach(function(tl){
+        var lo = tl.lon + rot, z = Math.cos(lo) * Math.cos(tl.lat);
+        if (z <= 0) return;
+        var x = bx + Math.sin(lo) * Math.cos(tl.lat) * R, y = by + Math.sin(tl.lat) * R;
+        var side = (x - bx) / R, hueMix = (side + 1) / 2;   // 왼쪽 파랑 → 오른쪽 보라
+        var r = Math.round(70 + 150 * hueMix), gg = Math.round(170 - 90 * hueMix), b = 255;
+        var spark = Math.pow(Math.max(0, Math.sin(lo * 3 + tl.sp * 9 + t * 4)), 18);
+        var lum = .35 + .65 * z + g * .25;
+        cx.fillStyle = spark > .5 ? "#ffffff" : "rgb(" + Math.round(r * lum) + "," + Math.round(gg * lum) + "," + Math.round(b * lum) + ")";
+        var w = ts * Math.max(.25, Math.abs(Math.cos(lo))), h = ts * Math.max(.3, Math.cos(tl.lat));
+        cx.fillRect(x - w / 2 + .5, y - h / 2 + .5, w - 1, h - 1);
+      });
+      // 둥글게 보이도록 가장자리를 어둡게, 왼쪽 위에 반짝 하나
+      var sh = cx.createRadialGradient(bx - R * .35, by - R * .35, R * .1, bx, by, R);
+      sh.addColorStop(0, "rgba(255,255,255,.18)"); sh.addColorStop(.6, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.55)");
+      cx.fillStyle = sh; cx.fillRect(bx - R, by - R, R * 2, R * 2);
+      cx.restore();
+      cx.globalCompositeOperation = "lighter"; cx.globalAlpha = .5 + .5 * g; cx.fillStyle = "#fff";
+      var sx = bx - R * .42, sy = by - R * .42, k = R * (.16 + .1 * g);
+      cx.beginPath(); cx.moveTo(sx - k, sy); cx.lineTo(sx, sy - k * .25); cx.lineTo(sx + k, sy); cx.lineTo(sx, sy + k * .25); cx.closePath(); cx.fill();
+      cx.beginPath(); cx.moveTo(sx, sy - k); cx.lineTo(sx + k * .25, sy); cx.lineTo(sx, sy + k); cx.lineTo(sx - k * .25, sy); cx.closePath(); cx.fill();
+      cx.globalCompositeOperation = "source-over"; cx.globalAlpha = 1;
+      cx.strokeStyle = "rgba(243,239,230,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(bx, by, R, 0, 7); cx.stroke();
+      var gk = Math.min(1, Math.max(0, (t - 1.5) / .45));
+      if (gk > 0) {
+        var fall = (1 - Math.pow(1 - gk, 2)) - Math.sin(gk * Math.PI) * 0 , gy0 = by - R * .12 - g * R * .1;
+        var gy = gk < 1 ? -R * 2 + (gy0 + R * 2) * fall + Math.sin(gk * Math.PI * 2) * (1 - gk) * R * .3 : gy0;
+        var gw = R * .62, gh = R * .36;
+        cx.fillStyle = "#0a0a0a"; cx.strokeStyle = "rgba(243,239,230,.9)"; cx.lineWidth = 1.5;
+        [-1, 1].forEach(function(sd){
+          var x0 = bx + sd * R * .38 - gw / 2;
+          cx.beginPath(); cx.moveTo(x0, gy - gh / 2); cx.lineTo(x0 + gw, gy - gh / 2); cx.lineTo(x0 + gw * .86, gy + gh / 2); cx.lineTo(x0 + gw * .14, gy + gh / 2); cx.closePath(); cx.fill(); cx.stroke();
+          cx.save(); cx.strokeStyle = "rgba(255,255,255," + (.55 + .45 * g) + ")"; cx.lineWidth = Math.max(1.5, R * .05);
+          cx.beginPath(); cx.moveTo(x0 + gw * .2, gy + gh * .18); cx.lineTo(x0 + gw * .45, gy - gh * .3); cx.stroke(); cx.restore();
+        });
+        cx.lineWidth = Math.max(2, R * .07); cx.strokeStyle = "#0a0a0a";
+        cx.beginPath(); cx.moveTo(bx - R * .12, gy - gh * .35); cx.lineTo(bx + R * .12, gy - gh * .35); cx.stroke();
+        if (gk >= 1) {   // 씩
+          cx.strokeStyle = "rgba(243,239,230,.95)"; cx.lineWidth = Math.max(1.8, R * .06); cx.lineCap = "round";
+          cx.beginPath(); cx.moveTo(bx - R * .18, by + R * .42); cx.quadraticCurveTo(bx + R * .05, by + R * .5, bx + R * .26, by + R * .3); cx.stroke();
+        }
+      }
+      cx.restore();
+      if (mode === "leave" && now - modeAt > 760) { stop(); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function start(){
+      if (reduce) return;
+      size(); t0 = performance.now(); mode = "on"; cv.classList.add("on");
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    }
+    function leave(){ if (mode === "on") { mode = "leave"; modeAt = performance.now(); } }
+    function stop(){ cancelAnimationFrame(raf); mode = "off"; cv.classList.remove("on"); cx.clearRect(0, 0, W, H); }
+    addEventListener("resize", function(){ if (mode !== "off") size(); });
+    return { start: start, leave: leave, stop: stop };
+  })();
+
+
+  function ignite(){
+    if (state !== "idle") return;
+    state = "lit";
+    body.classList.add("lit");
+    $("hint").textContent = "치지직";
+    $("box").classList.add("shake");
+    hiss();
+    loadSong();
+    var fuse = $("fuse"), spark = $("spark"), L = fuse.getTotalLength(), t0 = performance.now(), DUR = reduce ? 300 : 1600;
+    fuse.style.strokeDasharray = L; fuse.style.strokeDashoffset = 0;
+    (function step(now){
+      var k = Math.min(1, (now - t0) / DUR);
+      var p = fuse.getPointAtLength(L * (1 - k));
+      spark.setAttribute("cx", p.x); spark.setAttribute("cy", p.y);
+      spark.setAttribute("r", 4.5 + Math.random()*2.5);
+      fuse.style.strokeDashoffset = -L * k; // 탄 만큼 심지가 짧아짐
+      if (k < 1) requestAnimationFrame(step); else explode();
+    })(t0);
+  }
+
+  function explode(){
+    state = "boom";
+    boom();
+    if (navigator.vibrate && !muted) navigator.vibrate([60, 40, 120]);
+    var fl = $("flash"); fl.classList.remove("on"); void fl.offsetWidth; fl.classList.add("on");
+    body.classList.add("dark");
+    $("box").classList.remove("shake");
+    playSong();             // 펑과 함께 하이라이트(쾅 들어오는 부분)부터
+    disco.start();          // 미러볼 툭
+    if (songBuf) {          // 노래 첫 박(0.12초)에 고개가 내려가도록 맞춰 시작, 노래 끝나면 원래 흔들림
+      groove(true);
+      sing();
+      later(function(){ groove(false); disco.leave(); }, songBuf.duration * 1000 - 1200);
+    } else {
+      later(function(){ disco.leave(); }, 2600);
+    }
+    later(function(){ body.classList.add("said"); }, 1300);
+    // 입력·버튼은 노래가 끝나야 아래에서 올라옴 (노래를 못 틀었으면 3초 뒤)
+    later(function(){ body.classList.add("done"); state = "done"; }, songBuf ? songBuf.duration * 1000 - 300 : 2800);
+  }
+
+  function reset(){
+    timers.forEach(clearTimeout); timers = [];
+    stopSong();
+    groove(false);
+    disco.stop();
+    $("bubbles").textContent = "";
+    body.classList.remove("lit", "dark", "said", "done");
+    var fuse = $("fuse"); fuse.style.strokeDasharray = ""; fuse.style.strokeDashoffset = "";
+    $("spark").setAttribute("r", 0);
+    $("hint").textContent = FROM ? FROM + "님이 보낸 폭죽이에요\n상자를 눌러 주세요" : "상자를 눌러 불을 붙여 주세요";
+    $("note").textContent = "";
+    state = "idle";
+  }
+
+  // 입력칸 글자 수: maxlength 는 이모지를 2글자로 세서 글자 단위로 따로 막는다 (한글 조합 중에는 건드리지 않음)
+  [["msgIn", 40], ["fromIn", 10]].forEach(function(p){
+    var el = $(p[0]);
+    el.addEventListener("input", function(e){
+      if (e.isComposing) return;
+      var ch = Array.from(el.value);
+      if (ch.length > p[1]) el.value = ch.slice(0, p[1]).join("");
+    });
+    el.addEventListener("compositionend", function(){ var ch = Array.from(el.value); if (ch.length > p[1]) el.value = ch.slice(0, p[1]).join(""); });
+  });
+  $("box").addEventListener("click", ignite);
+  $("box").addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ignite(); } });
+  $("again").addEventListener("click", reset);
+
+  // 보내기: 이름과 문구를 주소에 담아 공유 (서버 저장 없음)
+  function makeLink(){
+    var u = new URL(location.origin + "/cheer");
+    var from = clean($("fromIn").value, 10), m = clean($("msgIn").value, 40);
+    if (from) u.searchParams.set("from", from);
+    if (m) u.searchParams.set("m", m);
+    return u.toString();
+  }
+  // 복사: 기본 복사 기능이 막힌 곳(카톡 안 브라우저 등)은 숨은 글상자로 한 번 더
+  function copyText(text){
+    function old(){
+      var t = document.createElement("textarea");
+      t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+      var ok = false; try { ok = document.execCommand("copy"); } catch(e) {}
+      document.body.removeChild(t);
+      return ok ? Promise.resolve() : Promise.reject();
+    }
+    return navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text).catch(old) : old();
+  }
+  var copyTimer = null;
+  $("copy").addEventListener("click", function(){
+    var link = makeLink(), note = $("note");
+    copyText(link).then(function(){
+      $("copyLabel").textContent = "복사됨";
+      note.textContent = "링크를 복사했어요. 친구에게 붙여 넣어 주세요";
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function(){ $("copyLabel").textContent = "링크 복사"; }, 2000);
+    }, function(){ note.textContent = link; });
+  });
+;;
+})();
+</script>
+</body>
+</html>

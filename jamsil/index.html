@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>잠실 내 자리 미리 앉기</title>
+<meta name="claude:search" content="야구장 좌석 예매 콘셉트 프로토타입. 실사풍 상공 사진에서 구역을 누르면 드론처럼 줌인하며 구역, 블록, 좌석 순서로 들어가고, 고른 좌석의 시야 사진과 티켓 카드를 보여준다. 세로형 모바일 릴스 같은 화면.">
+<!-- 사진 주소(aerial.jpg 등)가 /jamsil/ 기준으로 풀리게. 글꼴은 사이트 보안 설정이 구글 글꼴을 막아서 폰·PC 기본 한글 글꼴로 -->
+<base href="/jamsil/">
+<style>
+/* VOICE: 릴스처럼 손가락 하나로 경기장 속으로 빨려 들어가는 콘셉트 데모
+   IDEA: 드론이 잠실 상공에서 내려와 내 좌석에 앉는 한 컷 — 상공 → 구역 → 좌석 → 티켓 → 시야
+   PICTURE: 전체 화면 실사 사진, 줌인 전환
+   COLOUR and TYPE: 사진이 주인공, 어두운 반투명 시트, 포인트 #ff5a1f / Noto Sans KR 900
+   LAYOUT: 상단 제목+경로 칩, 하단 시트 */
+:root{color-scheme:dark;--ink:#f5f6f7;--mut:#a9aeb6;--acc:#ff5a1f;--card:rgba(16,18,22,.9)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#040506;color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#app{position:relative;max-width:460px;height:100dvh;margin:0 auto;overflow:hidden;background:#0b0d10}
+.scr{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .5s}
+.scr.on{visibility:visible;opacity:1}
+.stage{position:absolute;transform-origin:50% 50%;will-change:transform}
+.stage>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700;font-size:16px;white-space:nowrap}
+.btn:disabled{background:#3a3d44;color:#8b9098}.btn.ghost{background:rgba(255,255,255,.14)}
+.sheet{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:14px 16px;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.sheet h2{margin:0;font-size:19px;font-weight:900;line-height:1.3}.sheet p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.srow{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:10px}
+.note{font-size:13px;color:#858b94}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+.top{position:absolute;inset:0 0 auto;padding:14px 60px 30px;text-align:center;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none;z-index:6}
+.top small{display:block;font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;min-height:24px}
+.chip{font-size:13px;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.45);font-weight:700;white-space:nowrap;backdrop-filter:blur(6px)}
+.chip:last-child{background:var(--acc)}
+#app[data-step=view] .chips{display:none}
+.back{position:absolute;top:10px;left:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.4);z-index:7;display:grid;place-items:center;visibility:hidden}
+</style>
+<div class="top"><small>잠실야구장</small><div class="chips" id="chips"></div></div>
+<button class="back" id="back" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<style>
+.hs{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:44px;height:44px;display:grid;place-items:center;z-index:2}
+.hs i{width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid #fff;animation:pulse 2s infinite}
+.hs span{position:absolute;top:50%;left:34px;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:700;background:rgba(10,12,15,.72);padding:2px 8px;border-radius:8px;pointer-events:none}
+.hs.r span{left:auto;right:34px}.hs.c span{left:50%;top:40px;transform:translateX(-50%)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.leg{display:flex;gap:6px;overflow-x:auto;margin:10px -4px 0;padding:0 4px 2px;scrollbar-width:none}
+.leg button{flex:none;display:flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.1);border-radius:10px;min-height:44px;padding:4px 10px;font-size:14px;font-weight:700}
+.leg i{width:12px;height:12px;border-radius:4px}.leg em{font-style:normal;color:var(--mut);font-weight:400}
+</style>
+<section class="scr on" id="aer">
+  <div class="stage" id="stA"><img src="aerial.jpg" alt="위에서 내려다본 잠실야구장 (AI 생성 이미지)"></div>
+  <div class="sheet"><h2>어디에 앉아볼까요?</h2><p>사진 속 점이나 아래 구역을 눌러 들어가 보세요.</p><div class="leg" id="leg"></div>
+  <div class="note" style="margin-top:6px">AI로 만든 실사풍 이미지예요. 가격·블록·잔여석은 예시입니다.</div></div>
+</section>
+
+<style>
+#ov{position:absolute;inset:0;width:100%;height:100%}
+#ov .dim{fill:rgba(6,8,12,.6);opacity:0;transition:opacity .4s;pointer-events:none}
+#ov.has .dim{opacity:1}
+#ov .bk{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.8);stroke-width:1.5px;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:fill .25s,stroke .25s;animation:draw .9s ease-out both}
+#ov .bk:hover{fill:rgba(255,255,255,.16);stroke-dasharray:none}
+#ov .bk.sel{fill:rgba(255,90,31,.12);stroke:var(--acc);stroke-width:3px;stroke-dasharray:none;filter:drop-shadow(0 0 6px rgba(255,90,31,.9))}
+#ov.has .bk:not(.sel){fill:transparent;stroke:rgba(255,255,255,.35)}
+@keyframes draw{from{opacity:0}to{opacity:1}}
+.bl{position:absolute;transform:translate(-50%,-50%);z-index:2;border:0;font-size:13px;font-weight:900;color:#fff;background:rgba(12,14,18,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px;padding:5px 11px;white-space:nowrap;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:background .25s,transform .25s}
+.bl em{font-style:normal;font-weight:700;display:none}
+.bl.sel{background:var(--acc);transform:translate(-50%,-50%) scale(1.08)}.bl.sel em{display:inline}
+#ov.has~.bl:not(.sel){opacity:.55}
+</style>
+<section class="scr" id="sec">
+  <div class="stage" id="stS"><img id="secImg" alt=""><svg id="ov" viewBox="0 0 640 1144" preserveAspectRatio="none"></svg></div>
+  <div class="sheet"><div class="srow" style="margin:0"><div><h2 id="zT"></h2><p id="zP"></p></div><button class="btn" id="toSeats" disabled>좌석 고르기</button></div></div>
+</section>
+
+<style>
+.seat{position:absolute;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:18px;transition:background .25s,box-shadow .25s}
+.seat i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.25),0 2px 10px rgba(0,0,0,.45);transition:transform .2s,background .2s;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}
+.seat:hover i{transform:scale(1.3)}
+.seat.x{cursor:default}.seat.x i{display:none}
+.seat.sel{background:rgba(255,90,31,.16);box-shadow:inset 0 0 0 3px var(--acc),0 0 34px rgba(255,90,31,.55)}
+.seat.sel i{background:var(--acc);box-shadow:0 0 0 4px #fff,0 2px 10px rgba(0,0,0,.45);transform:scale(1.2)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.tip{position:absolute;z-index:3;background:#fff;color:#14161a;border-radius:12px;padding:6px 12px;font-size:13px;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;text-align:center}
+.tip b{font-size:15px;display:block}.tip em{font-style:normal;color:#8a9098}.tip.ok em{color:var(--acc);font-weight:700}.tip.lo{transform:translate(-50%,0)}
+</style>
+<section class="scr" id="seats">
+  <div class="stage" id="stC"><img id="seatImg" alt=""></div>
+  <div class="sheet"><div class="srow" style="margin:0"><div><h2 id="sT"></h2><p id="sP"></p></div><button class="btn" id="toTk" disabled>이 자리 앉아보기</button></div></div>
+</section>
+
+<style>
+#tk{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;visibility:hidden;opacity:0;transition:opacity .35s}
+#tk.on{visibility:visible;opacity:1}#tk .card{transform:translateY(24px) scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1)}#tk.on .card{transform:none}
+.card{background:#fff;color:#14161a;border-radius:22px;width:100%;max-width:390px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.card .hd{display:flex;justify-content:space-between;font-size:13px;color:#7a7f87;font-weight:700}.card .hd span:last-child{color:var(--acc)}
+.card h3{margin:4px 0 0;font-size:24px;font-weight:900;line-height:1.2}.card .sub{font-size:14px;color:#5d636b}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #eceef0;margin:12px 0;padding:8px 0;text-align:center}
+.nums small{display:block;font-size:12px;color:#8a9098}.nums b{font-size:28px;font-weight:900;line-height:1.2}
+.mw{position:relative;height:210px;border-radius:12px;overflow:hidden}.mw img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+.mw span{position:absolute;top:8px;left:8px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:1px 7px}
+.pay{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;margin-top:12px;font-size:13px;color:#5d636b}.pay b{font-size:22px;color:#14161a;font-weight:900;white-space:nowrap}
+.up{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;background:#14161a;color:#fff;border:0;border-radius:12px;min-height:52px;padding:6px 14px;text-align:left}
+.up small{display:block;font-size:12px;color:#9aa0a8}.up b{color:var(--acc);white-space:nowrap}
+.acts{display:flex;gap:8px;margin-top:12px}.acts .btn{flex:1}.acts .ghost{background:#eef0f2;color:#14161a;flex:0 0 auto}
+.toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;font-size:14px;padding:8px 14px;border-radius:10px;opacity:0;transition:opacity .2s;z-index:9;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+</style>
+<div id="tk" role="dialog" aria-label="좌석 티켓"><div class="card">
+  <div class="hd"><span>모바일 티켓 미리보기</span><span>콘셉트</span></div>
+  <h3>잠실야구장</h3><div class="sub" id="tS"></div>
+  <div class="nums"><div><small>블록</small><b id="tB"></b></div><div><small>열</small><b id="tR"></b></div><div><small>좌석</small><b id="tN"></b></div></div>
+  <div class="mw"><img id="mini" alt="내 자리 시야 미리보기"><span>내 자리에서 보는 시야</span></div>
+  <div class="pay"><span id="tD"></span><span style="white-space:nowrap">결제 금액 <b id="tP"></b></span></div>
+  <button class="up" id="tU"></button>
+  <div class="acts"><button class="btn ghost" id="tC">닫기</button><button class="btn" id="toView">내 자리 시야 크게 보기</button></div>
+</div></div>
+
+<style>#hint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:8px;background:rgba(10,12,15,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700;pointer-events:none;transition:opacity .4s;animation:nudge 1.6s ease-in-out 1s 2}
+#hint.off{opacity:0}@keyframes nudge{50%{transform:translate(calc(-50% + 14px),-50%)}}
+#stV{cursor:grab}#stV:active{cursor:grabbing}
+#stV img{border-radius:0}#view .stage{touch-action:none}#view .vs{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 14px;border-radius:14px;left:50%;right:auto;transform:translateX(-50%);width:min(calc(100% - 20px),380px)}
+#view .vs>div{flex:1}#view .vs h2{font-size:14px;line-height:1.3}#view .vs p{font-size:12px;margin:0}
+#view .vs .btn{min-height:44px;padding:0 12px;font-size:13px;border-radius:10px}</style>
+<section class="scr" id="view">
+  <div id="hint"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>끌어서 둘러보기</div>
+  <div class="stage" id="stV"><img id="povImg" alt=""></div>
+  <div class="sheet vs"><div><h2 id="vT"></h2><p id="vP"></p></div><button class="btn ghost" id="vB">다른 자리</button></div>
+</section>
+<div class="toast" id="toast"></div>
+</div>
+<!-- 눕힌 폰: 세로 사진이라 좌석 대부분이 화면 밖으로 잘려 고를 수 없다 → 세로로 돌려 달라고 안내 (2026-12-10) -->
+<style>
+#rot{display:none;position:fixed;inset:0;z-index:20;background:#0b0d10;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#rot b{font-size:18px;font-weight:700}#rot span{font-size:14px;color:var(--mut)}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rot{display:flex}}
+</style>
+<div id="rot" role="alert"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f5f6f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><b>휴대폰을 세로로 돌려 주세요</b><span>세로 화면에서 내 자리를 고를 수 있어요</span></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const rad=d=>d*Math.PI/180,won=n=>'₩'+n.toLocaleString('ko-KR');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Z=[
+ {id:'table',name:'테이블석',col:'#1d4ea3',price:50000,lvl:'low',r:[[155,205]]},
+ {id:'blue',name:'블루석',col:'#2f8ad8',price:22000,lvl:'low',r:[[120,155],[205,240]]},
+ {id:'orange',name:'오렌지석',col:'#f2762e',price:20000,lvl:'low',r:[[85,120],[240,275]]},
+ {id:'red',name:'레드석',col:'#d8343b',price:17000,lvl:'low',r:[[56,85],[275,304]]},
+ {id:'navy',name:'네이비석',col:'#2a3866',price:14000,lvl:'up',r:[[75,285]]},
+ {id:'green',name:'외야그린석',col:'#3f9c5c',price:9000,lvl:'out',r:[[-42,42]]}];
+const ZI=Object.fromEntries(Z.map(z=>[z.id,z]));
+const HS=[['table',0,318,800,'테이블석','c'],['blue',0,455,745,'블루 1루','r'],['blue',1,185,745,'블루 3루',''],['orange',0,505,640,'오렌지 1루','r'],['orange',1,135,640,'오렌지 3루',''],['red',0,560,450,'레드 1루','r'],['red',1,80,450,'레드 3루',''],['navy',0,318,872,'네이비 2층','c'],['green',0,318,270,'외야그린','c']];
+/* block outlines on each zone photo, and the big seats visible on each close-up photo (640×1144 px; 1 = already sold, grey in the photo) */
+const BLK={"orange":[[[0,432],[240,428],[25,700],[-20,690]],[[250,420],[520,416],[362,760],[22,718]],[[548,410],[660,408],[660,800],[418,800]]],"table":[[[-20,205],[95,205],[70,610],[-20,610]],[[178,200],[468,200],[500,615],[140,615]],[[545,205],[660,205],[660,610],[580,610]]],"blue":[[[0,400],[165,400],[60,790],[-20,790]],[[238,398],[472,398],[562,792],[125,792]],[[535,398],[660,398],[660,770],[625,770]]],"green":[[[0,190],[95,190],[160,640],[0,640]],[[125,190],[455,190],[515,640],[195,640]],[[500,190],[640,190],[660,640],[560,640]]],"red":[[[240,330],[560,250],[520,430],[300,470]],[[470,600],[475,630],[475,680],[300,1035],[240,1140],[150,1140],[150,1040],[155,940],[170,870],[215,795],[355,600]],[[555,605],[635,605],[640,685],[640,1140],[400,1140],[400,1070],[422,960],[450,865],[500,730]]],"navy":[[[0,770],[40,505],[135,505],[185,590],[185,690],[165,770],[135,880],[100,1000],[0,1000]],[[155,1100],[155,1000],[165,910],[185,810],[230,660],[270,560],[310,560],[310,610],[300,1100]],[[480,1140],[380,1140],[370,1080],[325,780],[325,730],[380,730],[470,790],[495,875],[510,930],[510,990]]]};
+const SP={orange:[[[45,75,205,235],[215,75,390,235],[405,75,550,235,1],[560,75,640,235]],[[95,255,265,470],[275,255,445,470],[455,255,630,470]],[[45,515,240,745,1],[255,515,460,745],[465,515,640,745]],[[40,835,320,1144],[330,835,615,1144]]],
+ red:[[[15,100,150,255],[160,100,300,255,1],[305,105,450,260],[455,105,605,265]],[[90,300,255,500],[265,305,435,500],[440,315,600,510,1]],[[65,580,265,800],[270,585,465,805],[470,590,640,810]],[[45,860,265,1110,1],[275,865,505,1115],[505,875,640,1120]]],
+ green:[[[0,115,120,230],[120,105,235,235],[230,95,340,220],[335,90,440,210],[435,80,545,200,1],[530,75,640,190]],[[25,275,180,430],[175,250,320,410],[310,240,445,385],[440,225,590,370]],[[80,470,265,650,1],[250,440,440,640],[405,410,600,620]],[[100,760,330,1010],[300,700,530,960],[480,665,640,900,1]]],
+ blue:[[[0,105,150,255,1],[125,80,280,230],[250,60,380,200],[355,40,480,170],[455,20,590,150]],[[50,245,225,400],[190,210,330,350],[305,180,450,320],[425,150,570,290]],[[20,440,235,600],[190,395,400,560],[340,355,540,500],[490,320,640,460,1]],[[30,660,290,880],[235,605,470,820],[410,555,640,760]],[[225,920,500,1144],[430,845,640,1060]]],
+ navy:[[[35,120,200,270,1],[200,105,370,250],[355,95,500,240],[495,85,640,225]],[[55,270,250,470],[240,250,430,440],[425,235,610,420]],[[0,530,195,790],[165,495,420,760],[385,465,610,720,1]],[[0,870,190,1144,1],[170,820,460,1144],[445,770,640,1144]]],
+ table:[[[0,85,110,220],[120,75,250,200,1],[245,60,380,200],[365,50,495,180]],[[0,255,165,420],[165,235,330,400],[310,210,450,380],[440,190,580,350]],[[80,505,280,750],[255,470,450,700],[420,430,610,660,1]],[[0,940,195,1144,1],[185,855,410,1144],[400,785,640,1080]]]};
+const ROWS={low:25,up:16,out:20};
+const nrm=a=>((a+180)%360+360)%360-180;
+const fence=a=>{const t=Math.min(Math.abs(nrm(a)),45);return 100+25*Math.cos(rad(2*t))};
+const rin=a=>{const t=Math.abs(nrm(a));return Math.min(18/Math.sin(rad(Math.max(t-45,1))),112)};
+const geo=(l,a,t)=>l==='low'?[rin(a)+t*24,1.5+t*11]:l==='up'?[rin(a)+26+t*16,16+t*13]:[fence(a)+3+t*20,1+t*9];
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const B=[];
+Z.forEach(z=>z.r.forEach(([a0,a1],ri)=>{const w=(a1-a0)/3;for(let i=0;i<3;i++)B.push({z,ri,k:i,a0:a0+i*w,a1:a0+(i+1)*w})}));
+const cnt={low:201,up:301,out:401};[...B].sort((p,q)=>p.a0-q.a0).forEach(b=>{b.no=cnt[b.z.lvl]++});
+const mid=b=>(b.a0+b.a1)/2;
+const rLabel=(z,ri)=>z.id==='table'?'중앙':z.id==='navy'?'2층':z.id==='green'?'':(ri?'3루':'1루');
+const zname=(z,ri)=>`${rLabel(z,ri)} ${z.name}`.trim();
+const left=b=>Math.round((b.z.id==='table'?14:60)+rng(b.no*131)()*(b.z.id==='table'?40:220));
+const seatInfo=(b,row,s)=>{const a=b.a1-Math.min(s-.5,13.5)/14*(b.a1-b.a0),[R,h]=geo(b.z.lvl,a,Math.min(row-.5,ROWS[b.z.lvl]-1)/ROWS[b.z.lvl]);return`홈플레이트까지 약 ${Math.round(R)}m · 눈높이 약 ${Math.round(h+1.15)}m`};
+const seatsFor=b=>{const R=SP[b.z.id],r0=4+b.k*3,s0=3+b.k*2;return R.flatMap((row,i)=>row.map((q,j)=>({q,x:!!q[4],row:r0+R.length-1-i,seat:s0+j,id:i+'-'+j})))};
+const blocksOf=(z,ri)=>{const bl=B.filter(b=>b.z===z&&b.ri===ri),flip=ri===1&&z.id!=='navy';return BLK[z.id].map((pts,k)=>({b:bl[flip?2-k:k],pts}))};
+
+function fit(st,aer){const W=app.clientWidth,H=app.clientHeight,s=Math.max(W/640,H/1144)*(st.id==='stV'?1.12:1),w=640*s,h=1144*s;let top=(H-h)/2;if(aer)top=Math.min(0,Math.max(H-h,H-175-872*s));Object.assign(st.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:top+'px'})}
+const fitAll=()=>{['stA','stS','stC','stV'].forEach(id=>fit($('#'+id),id==='stA'));if(S.step==='view')pan(LK.x,LK.y)};
+function dive(st,xp,yp,next,cb){if(RM){cb();return}st.style.transition='transform .75s cubic-bezier(.5,0,.75,0)';st.style.transformOrigin=xp+'% '+yp+'%';st.style.transform='scale(2.8)';
+ const nx=next.querySelector('.stage');nx.style.transition='none';nx.style.transform='scale(1.3)';
+ setTimeout(()=>{cb();requestAnimationFrame(()=>{nx.style.transition='transform 1.1s cubic-bezier(.2,.7,.2,1)';nx.style.transform=nx.id==='stV'?`translate(${LK.x}px,${LK.y}px)`:'none'});setTimeout(()=>{st.style.transition='none';st.style.transform='none'},600)},620)}
+
+$('#stA').insertAdjacentHTML('beforeend',HS.map(([z,ri,x,y,lab,c],i)=>`<button class="hs ${c}" data-i="${i}" style="left:${x/6.4}%;top:${y/11.44}%;--c:${ZI[z].col}" aria-label="${lab} 들어가기"><i></i><span>${lab}</span></button>`).join(''));
+$('#leg').innerHTML=HS.map(([z,,,,lab],i)=>`<button data-i="${i}"><i style="background:${ZI[z].col}"></i>${lab}<em>${won(ZI[z].price)}</em></button>`).join('');
+
+const S={step:'aerial',z:null,ri:0,b:null,row:0,seat:0,pan:0};let BL=[];
+const ov=$('#ov');
+function enterZone(i){const [zid,ri,x,y]=HS[i],z=ZI[zid];S.z=z;S.ri=ri;S.b=null;S.row=0;
+ $('#secImg').src=`sec-${z.id}.jpg`;$('#secImg').alt=`${zname(z,ri)} 관중석 (AI 생성 이미지)`;
+ BL=blocksOf(z,ri);const P=pts=>pts.map(p=>p.join(',')).join(' ');
+ ov.classList.remove('has');
+ ov.innerHTML=`<defs><mask id="mk"><rect width="640" height="1144" fill="#fff"/><polygon id="mh" fill="#000" points=""/></mask></defs><rect class="dim" width="640" height="1144" mask="url(#mk)"/>`+BL.map((o,k)=>`<polygon class="bk" data-k="${k}" style="animation-delay:${.15+k*.12}s" points="${P(o.pts)}"/>`).join('');
+ $('#stS').querySelectorAll('.bl').forEach(e=>e.remove());
+ $('#stS').insertAdjacentHTML('beforeend',BL.map((o,k)=>{const v=o.pts.map(p=>[Math.min(560,Math.max(80,p[0])),p[1]]),cx=v.reduce((a,p)=>a+p[0],0)/v.length,cy=v.reduce((a,p)=>a+p[1],0)/v.length;return`<button class="bl" data-k="${k}" style="left:${cx/6.4}%;top:${cy/11.44}%">블록 ${o.b.no}<em> · 잔여 ${left(o.b)}석</em></button>`}).join(''));
+ sheetZ();dive($('#stA'),x/6.4,y/11.44,$('#sec'),()=>go('zone'))}
+$('#stA').addEventListener('click',e=>{const k=e.target.closest('.hs');if(k)enterZone(+k.dataset.i)});
+$('#leg').addEventListener('click',e=>{const k=e.target.closest('button');if(k)enterZone(+k.dataset.i)});
+function pickBlock(k){const o=BL[k];S.b=o.b;S.row=0;ov.classList.add('has');$('#mh').setAttribute('points',o.pts.map(p=>p.join(',')).join(' '));
+ ov.querySelectorAll('.bk').forEach(e=>e.classList.toggle('sel',+e.dataset.k===k));$('#stS').querySelectorAll('.bl').forEach(e=>e.classList.toggle('sel',+e.dataset.k===k));sheetZ()}
+$('#stS').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(k&&S.step==='zone')pickBlock(+k.dataset.k)});
+function sheetZ(){const z=S.z;$('#zT').textContent=S.b?`블록 ${S.b.no}`:zname(z,S.ri);$('#zP').textContent=S.b?`${zname(z,S.ri)} · 잔여 ${left(S.b)}석 · ${won(z.price)}`:`${won(z.price)} · 블록을 눌러 골라보세요`;$('#toSeats').disabled=!S.b;chips()}
+$('#toSeats').onclick=()=>{const o=BL.find(o=>o.b===S.b),v=o.pts.map(p=>[Math.min(560,Math.max(80,p[0])),p[1]]),cx=v.reduce((a,p)=>a+p[0],0)/v.length,cy=v.reduce((a,p)=>a+p[1],0)/v.length;
+ S.row=0;$('#seatImg').src=`seat-${S.z.id}.jpg`;$('#seatImg').alt=`${S.z.name} 좌석 (AI 생성 이미지)`;buildSeats();dive($('#stS'),cx/6.4,cy/11.44,$('#seats'),()=>go('seats'))};
+function buildSeats(){const st=$('#stC');st.querySelectorAll('.seat,.tip').forEach(e=>e.remove());
+ st.insertAdjacentHTML('beforeend',seatsFor(S.b).map((t,n)=>{const[x0,y0,x1,y1]=t.q;return`<button class="seat${t.x?' x':''}${S.row===t.row&&S.seat===t.seat?' sel':''}" data-id="${t.id}" style="left:${x0/6.4}%;top:${y0/11.44}%;width:${(x1-x0)/6.4}%;height:${(y1-y0)/11.44}%;--d:${(.5+n*.04).toFixed(2)}s" aria-label="${t.row}열 ${t.seat}번${t.x?' 판매 완료':''}"><i></i></button>`}).join('')+'<div class="tip" hidden></div>');seatBar()}
+function tip(t,ok){const p=$('#stC .tip'),[x0,y0,x1,y1]=t.q,lo=y0<330;p.hidden=false;p.className='tip'+(ok?' ok':'')+(lo?' lo':'');p.style.left=Math.min(84,Math.max(16,(x0+x1)/2/6.4))+'%';p.style.top=lo?`calc(${y1/11.44}% + 8px)`:`calc(${y0/11.44}% + 10px)`;p.innerHTML=`<b>${t.row}열 ${t.seat}번</b><em>${ok?'내 자리로 선택':'이미 판매된 자리'}</em>`}
+function seatBar(){const ok=S.row>0;$('#sT').textContent=ok?`${S.row}열 ${S.seat}번`:`블록 ${S.b.no}`;$('#sP').textContent=ok?`블록 ${S.b.no} · ${won(S.z.price)}`:'하얀 점이 있는 의자가 빈 자리예요';$('#toTk').disabled=!ok;chips()}
+$('#stC').addEventListener('click',e=>{const k=e.target.closest('.seat');if(!k)return;const t=seatsFor(S.b).find(v=>v.id===k.dataset.id);
+ if(t.x){tip(t,0);return}$('#stC').querySelectorAll('.seat.sel').forEach(x=>x.classList.remove('sel'));k.classList.add('sel');S.row=t.row;S.seat=t.seat;tip(t,1);seatBar()});
+$('#toTk').onclick=()=>{fillTicket();go('ticket')};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1700)}
+function fillTicket(){const b=S.b,z=b.z;$('#tS').textContent=zname(z,S.ri);$('#tB').textContent=b.no;$('#tR').textContent=S.row;$('#tN').textContent=S.seat;$('#tP').textContent=won(z.price);$('#tD').textContent=seatInfo(b,S.row,S.seat);
+ $('#mini').src=`pov-${z.id}.jpg`;$('#povImg').src=`pov-${z.id}.jpg`;$('#povImg').alt=`${z.name}에서 본 시야 (AI 생성 이미지)`;
+ const T=ZI.table,U=$('#tU');if(z===T){U.innerHTML=`<span>최고 등급 좌석이에요<small>테이블석 · 홈플레이트 바로 뒤</small></span>`;U.disabled=true}else{U.disabled=false;U.innerHTML=`<span>테이블석으로 바꿔보기<small>홈플레이트 바로 뒤, 비슷한 열</small></span><b>+${won(T.price-z.price)}</b>`}}
+$('#tC').onclick=()=>go('seats');
+$('#tU').onclick=()=>{const T=B.find(b=>b.z.id==='table'&&b.k===1),free=seatsFor(T).filter(t=>!t.x),p=free.reduce((a,t)=>Math.abs(t.row-S.row)+Math.abs(t.seat-S.seat)<Math.abs(a.row-S.row)+Math.abs(a.seat-S.seat)?t:a);
+ S.z=T.z;S.ri=0;S.b=T;S.row=p.row;S.seat=p.seat;$('#seatImg').src='seat-table.jpg';buildSeats();fillTicket();chips();toast('테이블석으로 바꿨어요')};
+$('#toView').onclick=()=>{S.pan=0;LK.x=LK.y=0;$('#hint').classList.remove('off');$('#vT').textContent=`${zname(S.z,S.ri)} · 블록 ${S.b.no} ${S.row}열 ${S.seat}번`;$('#vP').textContent=seatInfo(S.b,S.row,S.seat);$('#tk').classList.remove('on');dive($('#stC'),50,30,$('#view'),()=>go('view'))};
+$('#vB').onclick=()=>go('seats');
+
+/* drag to look around: the photo slides under the finger with a little glide after release */
+const LK={x:0,y:0,vx:0,vy:0,raf:0};
+const pan=(x,y=LK.y)=>{const st=$('#stV'),mx=Math.max(0,(st.offsetWidth-app.clientWidth)/2),my=Math.max(0,(st.offsetHeight-app.clientHeight)/2);LK.x=Math.max(-mx,Math.min(mx,x));LK.y=Math.max(-my,Math.min(my,y));S.pan=LK.x;st.style.transition='none';st.style.transform=`translate(${LK.x}px,${LK.y}px)`};
+{let d=null,last=null;const st=$('#stV');
+ st.addEventListener('pointerdown',e=>{cancelAnimationFrame(LK.raf);d=[e.clientX,e.clientY,LK.x,LK.y];last=[e.clientX,e.clientY,performance.now()];LK.vx=LK.vy=0;st.setPointerCapture(e.pointerId);$('#hint').classList.add('off')});
+ st.addEventListener('pointermove',e=>{if(!d)return;const t=performance.now(),dt=Math.max(1,t-last[2]);LK.vx=(e.clientX-last[0])/dt*16;LK.vy=(e.clientY-last[1])/dt*16;last=[e.clientX,e.clientY,t];pan(d[2]+e.clientX-d[0],d[3]+e.clientY-d[1])});
+ const end=()=>{if(!d)return;d=null;if(RM)return;const glide=()=>{LK.vx*=.92;LK.vy*=.92;pan(LK.x+LK.vx,LK.y+LK.vy);if(Math.abs(LK.vx)+Math.abs(LK.vy)>.3)LK.raf=requestAnimationFrame(glide)};LK.raf=requestAnimationFrame(glide)};
+ st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end)}
+function chips(){const c=[];if(S.step!=='aerial'&&S.z){c.push(zname(S.z,S.ri));if(S.b)c.push(`블록 ${S.b.no}`);if(S.row&&S.step!=='zone'){c.push(`${S.row}열`);c.push(`${S.seat}번`)}}
+ $('#chips').innerHTML=c.map(x=>`<span class="chip">${x}</span>`).join('')}
+function go(s){S.step=s;app.dataset.step=s;const scr={aerial:'aer',zone:'sec',seats:'seats',ticket:'seats',view:'view'}[s];['aer','sec','seats','view'].forEach(i=>$('#'+i).classList.toggle('on',i===scr));
+ $('#tk').classList.toggle('on',s==='ticket');$('#back').style.visibility=s==='aerial'?'hidden':'visible';if(s==='zone')sheetZ();chips()}
+$('#back').onclick=()=>{const s=S.step;if(s==='zone'){S.z=null;S.b=null;S.row=0;go('aerial')}else if(s==='seats'){S.row=0;go('zone')}else if(s==='ticket')go('seats');else if(s==='view'){fillTicket();go('ticket')}};
+addEventListener('resize',fitAll);fitAll();
+}
+</script>
+<script>
+/* 방문 기록: /api/visit 에 경로(/jamsil)와 ?from= 꼬리표만 보낸다. 같은 브라우저는 하루(한국 시간)에 한 번만 (public/mallang 과 같은 방식) */
+(function(){try{var day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),k='visit-day:/jamsil';
+  try{if(localStorage.getItem(k)===day)return;localStorage.setItem(k,day);}catch(e){}
+  var body=JSON.stringify({path:'/jamsil',from:new URLSearchParams(location.search).get('from')});
+  if(navigator.sendBeacon)navigator.sendBeacon('/api/visit',new Blob([body],{type:'application/json'}));
+  else fetch('/api/visit',{method:'POST',body:body,keepalive:true,headers:{'content-type':'application/json'}});}catch(e){}})();
+</script>
+</body>
+</html>
