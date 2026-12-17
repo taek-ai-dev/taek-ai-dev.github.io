@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script>(function(){
+var F="https://aimcswldllmydxjopdtx.supabase.co/functions/v1/taek";
+function m(u){return typeof u==="string"&&u.indexOf("/api/")===0?F+u.slice(4):u}
+var of=window.fetch;window.fetch=function(i,o){if(typeof i==="string")i=m(i);else if(i instanceof URL&&i.origin===location.origin&&i.pathname.indexOf("/api/")===0)i=F+i.pathname.slice(4)+i.search;return of.call(this,i,o)};
+if(navigator.sendBeacon){var ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){var t=m(u);if(t!==u&&d instanceof Blob)d=new Blob([d],{type:"text/plain"});return ob(t,d)}}
+var STATIC=/^\/(cheer|jamsil|gwanghwamun|mallang|jikgwan)(\/|$)/;
+document.addEventListener("submit",function(e){var f=e.target,w=f&&f.querySelector&&f.querySelector('[name="word"]');if(!w)return;e.preventDefault();e.stopImmediatePropagation();
+var en=location.pathname.indexOf("/en")===0,b=f.querySelector("button[type=submit],button"),msg=document.getElementById("fb-word-msg");
+if(!msg){msg=document.createElement("p");msg.id="fb-word-msg";msg.setAttribute("role","alert");msg.className="mt-3 text-center text-sm text-coral";f.appendChild(msg)}msg.textContent="";if(b)b.disabled=true;
+of.call(window,F+"/word",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({word:String(w.value||"").slice(0,80)})}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.ok){var to=j.to,p=(en&&!STATIC.test(to)?"/en":"")+to;location.href=p+(to==="/cheer"?"?via=word":"?from=ig_word");return}
+msg.textContent=j&&j.reason==="busy"?(en?"Too many tries. Please try again in a moment":"너무 여러 번 시도했어요. 잠시 뒤 다시 해 주세요"):(en?"That password doesn't match. Type the word from the DM exactly":"맞는 암호가 아니에요. DM에 적힌 단어를 그대로 넣어 주세요");if(b)b.disabled=false
+}).catch(function(){msg.textContent=en?"Please try again":"잠시 뒤 다시 해 주세요";if(b)b.disabled=false})},true);
+})();</script>
 <meta charset="utf-8">
 <base href="/mallang/">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
