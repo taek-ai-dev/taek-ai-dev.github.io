@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script>(function(){
+var F="https://aimcswldllmydxjopdtx.supabase.co/functions/v1/taek";
+function m(u){return typeof u==="string"&&u.indexOf("/api/")===0?F+u.slice(4):u}
+var of=window.fetch;window.fetch=function(i,o){if(typeof i==="string")i=m(i);else if(i instanceof URL&&i.origin===location.origin&&i.pathname.indexOf("/api/")===0)i=F+i.pathname.slice(4)+i.search;return of.call(this,i,o)};
+if(navigator.sendBeacon){var ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){var t=m(u);if(t!==u&&d instanceof Blob)d=new Blob([d],{type:"text/plain"});return ob(t,d)}}
+var STATIC=/^\/(cheer|jamsil|gwanghwamun|mallang|jikgwan|game)(\/|$)/;
+document.addEventListener("submit",function(e){var f=e.target,w=f&&f.querySelector&&f.querySelector('[name="word"]');if(!w)return;e.preventDefault();e.stopImmediatePropagation();
+var en=location.pathname.indexOf("/en")===0,b=f.querySelector("button[type=submit],button"),msg=document.getElementById("fb-word-msg");
+if(!msg){msg=document.createElement("p");msg.id="fb-word-msg";msg.setAttribute("role","alert");msg.className="mt-3 text-center text-sm text-coral";f.appendChild(msg)}msg.textContent="";if(b)b.disabled=true;
+of.call(window,F+"/word",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({word:String(w.value||"").slice(0,80)})}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.ok){var to=j.to,p=(en&&!STATIC.test(to)?"/en":"")+to;location.href=p+(to==="/cheer"?"?via=word":"?from=ig_word");return}
+msg.textContent=j&&j.reason==="busy"?(en?"Too many tries. Please try again in a moment":"너무 여러 번 시도했어요. 잠시 뒤 다시 해 주세요"):(en?"That password doesn't match. Type the word from the DM exactly":"맞는 암호가 아니에요. DM에 적힌 단어를 그대로 넣어 주세요");if(b)b.disabled=false
+}).catch(function(){msg.textContent=en?"Please try again":"잠시 뒤 다시 해 주세요";if(b)b.disabled=false})},true);
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엑셀 홈런 더비</title>
+<meta name="claude:search" content="엑셀 스프레드시트와 똑같이 생긴 화면 속에서 몰래 하는 3이닝 야구 경기 게임입니다. KBO 10개 구단 스타 타자·투수를 골라 키보드로 치고 던집니다. 분산형 차트 안에서 날아오는 데이터 포인트를 타이밍 맞춰 쳐서 120m 목표선을 넘기고, 분기마다 홈런 목표를 채우며 점수를 쌓습니다. 셀 선택, 편집, 수식, 시트 전환이 실제 엑셀처럼 동작하고, 팀장 커서가 다가오면 ESC로 업무 화면으로 숨어야 합니다. 엑셀 위장 게임, 회사에서 몰래 하는 게임.">
+<style>
+:root{color-scheme:light dark;--xl:#217346;--bg:light-dark(#fff,#1f1f1f);--ink:light-dark(#1f1f1f,#e8e8e8);--sub:light-dark(#605e5c,#a8a8a8);--line:light-dark(#e1e1e1,#3a3a3a);--hd:light-dark(#f3f3f3,#2b2b2b);--hdl:light-dark(#d4d4d4,#444);--rib:light-dark(#f8f8f8,#292929);--hon:light-dark(#d2d2d2,#3c3c3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",Calibri,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tb{background:var(--xl);color:#fff;display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;flex:none;white-space:nowrap}
+.tb .logo{width:20px;height:20px;border-radius:3px;background:#fff;color:var(--xl);font-weight:700;display:grid;place-items:center;flex:none;cursor:pointer;background-size:cover;background-position:center}.tb .logo.img{background-color:transparent;color:transparent;width:22px;height:22px}
+.tb .qa{display:flex;gap:10px;opacity:.9;flex:none;align-items:center}
+.tog{width:28px;height:14px;border-radius:7px;background:#fff;position:relative;display:inline-block;vertical-align:middle}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--xl)}
+.tb .fn{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.tb .fn small{opacity:.75;margin-left:6px}
+.av{width:24px;height:24px;border-radius:50%;background:#d83b01;color:#fff;font-size:11px;font-weight:700;display:none;place-items:center;border:2px solid #fff;flex:none}
+.av.on{display:grid;animation:pulse .8s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 5px #ffb36b88}}
+.tb .me{width:24px;height:24px;border-radius:50%;background:#5c2d91;color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+.tb .srch{background:#ffffff26;border-radius:4px;padding:3px 10px;width:200px;opacity:.85;flex:none}
+.tb .win{display:flex;gap:18px;padding-left:8px;flex:none}
+.tabs{background:var(--xl);color:#fff;display:flex;gap:2px;padding:0 6px;flex:none;overflow:hidden;white-space:nowrap}
+.tabs button{flex:none;padding:5px 11px;font-size:13px;color:#fff}
+.tabs button.on{background:var(--rib);color:var(--xl);border-radius:4px 4px 0 0;font-weight:600}
+.rib{background:var(--rib);border-bottom:1px solid var(--hdl);display:flex;height:82px;padding:4px 6px;flex:none;overflow:hidden;white-space:nowrap}
+.grp{flex:none;display:flex;flex-direction:column;justify-content:space-between;padding:0 10px;border-right:1px solid var(--line)}
+.grp .r{display:flex;gap:4px;align-items:center}
+.grp .n{font-size:11px;color:var(--sub);text-align:center}
+.ib{min-width:24px;height:24px;border-radius:3px;display:grid;place-items:center;font-size:12px;padding:0 4px}
+.ib:hover,.big:hover,[data-cmd]:hover{background:var(--hd)}
+.ib.act,.big.act{background:light-dark(#c8e0d0,#2f4a39);box-shadow:inset 0 0 0 1px var(--xl)}
+.ants{position:absolute;pointer-events:none;z-index:3;display:none;background:linear-gradient(90deg,var(--xl) 50%,transparent 0) repeat-x top/8px 2px,linear-gradient(90deg,var(--xl) 50%,transparent 0) repeat-x bottom/8px 2px,linear-gradient(0deg,var(--xl) 50%,transparent 0) repeat-y left/2px 8px,linear-gradient(0deg,var(--xl) 50%,transparent 0) repeat-y right/2px 8px;animation:ants .5s linear infinite}
+@keyframes ants{to{background-position:8px 0,-8px 100%,0 -8px,100% 8px}}
+.cmenu{position:fixed;z-index:50;display:none;background:var(--bg);border:1px solid var(--hdl);box-shadow:2px 3px 10px #0003;padding:4px 0;min-width:220px;font-size:13px}
+.cmenu .mi{display:flex;justify-content:space-between;gap:24px;padding:5px 16px 5px 28px;cursor:default;white-space:nowrap}
+.cmenu .mi:hover{background:var(--hd)}.cmenu .mi.dis{color:var(--sub)}.cmenu small{color:var(--sub)}
+.cmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.big{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:2px 4px;border-radius:3px}
+.big i{width:28px;height:28px;border-radius:4px;display:block}.big .bgi{display:block}.svi{display:inline-block;vertical-align:-3px;flex:none}.ib.wide{display:flex;gap:4px;padding:0 6px}.ib{color:var(--ink)}.sb button,.sb span{display:inline-flex;align-items:center;gap:4px}.sb .vw{gap:8px}.zs{display:inline-block;width:80px;height:1px;background:var(--sub);position:relative;margin:0 2px}.zs b{position:absolute;left:50%;top:-5px;width:3px;height:11px;background:var(--sub)}.fx .ic{display:flex;align-items:center;gap:8px}.side span{color:var(--ink)}.sh .nav{display:flex;letter-spacing:0;gap:4px}.tb .win span,.tb .qa span{display:inline-flex;align-items:center}.tb .srch{display:flex;align-items:center;gap:6px}
+.dd{border:1px solid var(--hdl);background:var(--bg);height:22px;padding:0 6px;display:flex;align-items:center;justify-content:space-between;border-radius:2px;font-size:12px}
+@media(max-width:700px){.tb .srch,.tb .qa,.tb .win,.tb .me{display:none}.rib{height:62px}.grp .n{display:none}}
+</style>
+<div class="tb">
+  <div class="logo" id="applogo" title="클릭해서 내 이미지로 바꾸기 · 우클릭으로 기본값">X</div><input type="file" id="applf" accept="image/*" hidden>
+  <div class="qa"><span>자동 저장 <i class="tog"></i></span><span data-cmd="save" title="저장 (Ctrl+S)"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h10l3 3v11H3V3z"/><path d="M6 3v4h7V3"/><rect x="6" y="11" width="8" height="6"/></svg></span><span data-cmd="undo" title="실행 취소 (Ctrl+Z)"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></span><span data-cmd="redo" title="다시 실행 (Ctrl+Y)"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l4 4-4 4"/><path d="M17 9H8a5 5 0 000 10h2"/></svg></span></div>
+  <div class="fn">2026_4분기_실적보고_최종_진짜최종.xlsx <small id="saved">· 저장됨</small></div>
+  <div class="av" id="av" title="김팀장">김팀</div>
+  <div class="me">나</div>
+  <div class="srch"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></svg> 검색 (Alt+Q)</div>
+  <div class="win"><span><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12"/></svg></span><span><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="11" height="11"/></svg></span><span><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 10M15 5L5 15"/></svg></span></div>
+</div>
+<div class="tabs" id="tabs"><button>파일</button><button class="on">홈</button><button>삽입</button><button>그리기</button><button>페이지 레이아웃</button><button>수식</button><button>데이터</button><button>검토</button><button>보기</button><button>도움말</button></div>
+<div class="rib">
+  <div class="grp"><div class="r"><div class="big" data-cmd="paste" title="붙여넣기 (Ctrl+V)"><svg class="bgi" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linejoin="round"><rect x="5" y="5" width="16" height="21" rx="1.5" fill="#f3e6cf" stroke="#8a6d3b"/><rect x="9" y="3" width="8" height="4" rx="1" fill="#fff" stroke="#8a6d3b"/><rect x="13" y="11" width="13" height="16" rx="1" fill="#fff" stroke="#2b579a"/><path d="M16 16h7M16 19h7M16 22h5" stroke="#2b579a"/></svg>붙여넣기</div><div style="display:flex;flex-direction:column;gap:2px"><span class="ib" data-cmd="cut" title="잘라내기 (Ctrl+X)"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14.5" r="2.5"/><circle cx="14" cy="14.5" r="2.5"/><path d="M7.5 12.5L14 3M12.5 12.5L6 3"/></svg></span><span class="ib" data-cmd="copy" title="복사 (Ctrl+C)"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="9" height="11" rx="1"/><path d="M5 14H4V3h9v1"/></svg></span></div></div><div class="n">클립보드</div></div>
+  <div class="grp"><div class="r"><span class="dd" style="width:110px">맑은 고딕<small>⌄</small></span><span class="dd" style="width:42px">11<small>⌄</small></span><span class="ib" data-cmd="fs+" title="글꼴 크기 크게">가<sup>+</sup></span><span class="ib" data-cmd="fs-" title="글꼴 크기 작게">가<sup>-</sup></span></div><div class="r"><b class="ib" data-cmd="b" title="굵게 (Ctrl+B)">가</b><i class="ib" data-cmd="i" title="기울임꼴 (Ctrl+I)">가</i><u class="ib" data-cmd="u" title="밑줄 (Ctrl+U)">가</u><span class="ib" data-cmd="bd" title="테두리"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14"/><path d="M10 3v14M3 10h14" stroke-dasharray="1.5 1.5"/></svg></span><span class="ib" data-cmd="fill" title="채우기 색" style="border-bottom:3px solid #ffff00"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l6-6 6 6-6 6z"/><path d="M16 11s2 2.5 2 3.5a2 2 0 01-4 0c0-1 2-3.5 2-3.5z" fill="currentColor" stroke="none"/></svg></span><span class="ib" data-cmd="col" title="글꼴 색" style="border-bottom:3px solid #c00000">가</span></div><div class="n">글꼴</div></div>
+  <div class="grp"><div class="r"><span class="ib" data-cmd="al-left" title="왼쪽 맞춤"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h14M3 9h9M3 13h14M3 17h9"/></svg></span><span class="ib" data-cmd="al-center" title="가운데 맞춤"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h14M5.5 9h9M3 13h14M5.5 17h9"/></svg></span><span class="ib" data-cmd="al-right" title="오른쪽 맞춤"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h14M8 9h9M3 13h14M8 17h9"/></svg></span><span class="ib wide"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h14M3 10h11a3 3 0 010 6h-4"/><path d="M12 14l-2 2 2 2"/><path d="M3 15h4"/></svg> 텍스트 줄 바꿈</span></div><div class="r"><span class="ib" title="내어쓰기"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h8M9 9h8M9 13h8M3 17h14M6 8l-3 2.5L6 13"/></svg></span><span class="ib" title="들여쓰기"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h8M9 9h8M9 13h8M3 17h14M3 8l3 2.5L3 13"/></svg></span><span class="ib wide"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11"/><path d="M6 10h8M8 8l-2 2 2 2M12 8l2 2-2 2"/></svg> 병합하고 가운데 맞춤</span></div><div class="n">맞춤</div></div>
+  <div class="grp"><div class="r"><span class="dd" style="width:96px">일반<small>⌄</small></span></div><div class="r"><span class="ib" data-cmd="won" title="회계 표시 형식">₩</span><span class="ib" data-cmd="pct" title="백분율 스타일">%</span><span class="ib" data-cmd="comma" title="쉼표 스타일">,</span><span class="ib" data-cmd="dec+" title="자릿수 늘림">.0</span><span class="ib" data-cmd="dec-" title="자릿수 줄임">.00</span></div><div class="n">표시 형식</div></div>
+  <div class="grp"><div class="r"><div class="big"><svg class="bgi" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linejoin="round"><rect x="3" y="4" width="24" height="22" fill="#fff" stroke="#7a7a7a"/><rect x="6" y="8" width="14" height="3.5" fill="#63be7b"/><rect x="6" y="13.5" width="9" height="3.5" fill="#ffc000"/><rect x="6" y="19" width="17" height="3.5" fill="#f8696b"/></svg>조건부 서식</div><div class="big"><svg class="bgi" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linejoin="round"><rect x="3" y="5" width="24" height="20" fill="#fff" stroke="#7a7a7a"/><rect x="3" y="5" width="24" height="5" fill="#4472c4"/><rect x="3" y="15" width="24" height="5" fill="#d9e1f2"/><path d="M11 5v20M19 5v20" stroke="#7a7a7a" stroke-width=".8"/></svg>표 서식</div><div class="big"><svg class="bgi" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linejoin="round"><rect x="3" y="6" width="11" height="8" fill="#c6efce" stroke="#6aa86f"/><rect x="16" y="6" width="11" height="8" fill="#ffc7ce" stroke="#c76a73"/><rect x="3" y="16" width="11" height="8" fill="#fff2cc" stroke="#c9a640"/><rect x="16" y="16" width="11" height="8" fill="#d9e1f2" stroke="#6f8ac4"/></svg>셀 스타일</div></div><div class="n">스타일</div></div>
+  <div class="grp"><div class="r"><div class="big" data-cmd="ins" title="행 삽입"><svg class="bgi" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linejoin="round"><rect x="4" y="5" width="18" height="20" fill="#fff" stroke="#7a7a7a"/><path d="M4 11.5h18M4 18h18M13 5v20" stroke="#7a7a7a" stroke-width=".8"/><circle cx="22" cy="21" r="5" fill="#217346"/><path d="M22 18.5v5M19.5 21h5" stroke="#fff" stroke-width="1.6"/></svg>삽입</div><div class="big" data-cmd="del" title="행 삭제"><svg class="bgi" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linejoin="round"><rect x="4" y="5" width="18" height="20" fill="#fff" stroke="#7a7a7a"/><path d="M4 11.5h18M4 18h18M13 5v20" stroke="#7a7a7a" stroke-width=".8"/><circle cx="22" cy="21" r="5" fill="#c42b1c"/><path d="M20 19l4 4M24 19l-4 4" stroke="#fff" stroke-width="1.6"/></svg>삭제</div><div class="big"><svg class="bgi" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke-linejoin="round"><rect x="4" y="5" width="18" height="20" fill="#fff" stroke="#7a7a7a"/><path d="M4 11.5h18M4 18h18M13 5v20" stroke="#7a7a7a" stroke-width=".8"/><circle cx="22" cy="21" r="4.5" fill="#fff" stroke="#555" stroke-width="1.4"/><circle cx="22" cy="21" r="1.5" fill="#555"/></svg>서식</div></div><div class="n">셀</div></div>
+  <div class="grp" style="border:0"><div class="r"><span class="ib wide" data-cmd="sum" title="자동 합계 (Alt+=)"><b style="font:600 15px/1 serif">Σ</b> 자동 합계 ⌄</span></div><div class="r"><span class="ib wide"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v14M2.5 14.5L5 17l2.5-2.5"/><path d="M10 4h7l-3 4v4l-1 1V8z"/></svg> 정렬 및 필터</span><span class="ib wide"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></svg> 찾기 및 선택</span></div><div class="n">편집</div></div>
+</div>
+
+<style>
+.fx{display:flex;align-items:center;height:30px;border-bottom:1px solid var(--hdl);background:var(--bg);flex:none}
+.nb{width:96px;height:22px;margin:0 6px;border:1px solid var(--hdl);display:flex;align-items:center;padding:0 6px;flex:none;white-space:nowrap;overflow:hidden}
+.fx .ic{color:var(--sub);padding:0 10px;border-right:1px solid var(--line);letter-spacing:6px;flex:none}
+.fv{flex:1;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Consolas,"Noto Sans Mono",monospace}
+</style>
+<div class="fx"><div class="nb" id="nb">A1</div><div class="ic"><svg class="svi" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 10M15 5L5 15"/></svg><svg class="svi" width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg><i style="font-family:serif;letter-spacing:0">fx</i></div><div class="fv" id="fv"></div></div>
+
+<style>
+.wrap{flex:1;overflow:auto;position:relative;background:var(--bg)}
+table.g{border-collapse:collapse;table-layout:fixed}
+.g th{background:var(--hd);color:var(--sub);font-weight:400;border:1px solid var(--hdl);height:22px;position:sticky;top:0;z-index:4;font-size:12px}
+.g td.rh{position:sticky;left:0;z-index:4;background:var(--hd);color:var(--sub);text-align:center;border:1px solid var(--hdl);font-size:12px}
+.g th.rh{left:0;z-index:5}
+.g th.on,.g td.rh.on{background:var(--hon);color:var(--xl);font-weight:700;border-bottom-color:var(--xl)}
+.g td{border:1px solid var(--line);height:22px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;cursor:cell}
+.g td.n{text-align:right;font-variant-numeric:tabular-nums}
+.g td.b{font-weight:700}.g td.t{font-size:15px;font-weight:700}
+.g td.h{background:light-dark(#d9e1f2,#28324a);font-weight:600;text-align:center}
+.g td.gh{background:light-dark(#e2efda,#243a2a);font-weight:600;text-align:center}
+.g td.tot{border-top:2px solid light-dark(#4472c4,#6c8fd6);font-weight:600}
+.g td.hr{background:light-dark(#fce4d6,#4a2e1f);color:light-dark(#c55a11,#f4a46e);font-weight:700}
+.g td.ok{color:light-dark(#006100,#7fd48f);background:light-dark(#c6efce,#1f3a26)}
+.g td.bad{color:light-dark(#9c0006,#ff9a9a);background:light-dark(#ffc7ce,#4a1f24)}
+.g td.me{background:light-dark(#fff2cc,#4a4020);font-weight:700}
+.g td.note{color:var(--sub);font-size:11px}
+.g td.t,.g td.note{overflow:visible;text-overflow:clip}
+.g td.fl{animation:fl 1s}
+@keyframes fl{from{background:#ffeb84}}
+.g td.cm::after{content:"";position:absolute;right:0;top:0;border:4px solid transparent;border-top-color:#c00000;border-right-color:#c00000}
+.g td.cf{transition:background .15s}
+.sel{position:absolute;border:2px solid var(--xl);pointer-events:none;z-index:1;background:light-dark(#2173460f,#21734620)}
+.sel::after{content:"";position:absolute;right:-5px;bottom:-5px;width:7px;height:7px;background:var(--xl);border:1px solid var(--bg)}
+.ed{position:absolute;z-index:3;border:2px solid var(--xl);font:inherit;padding:0 3px;background:var(--bg);color:var(--ink);outline:0}
+.pres{position:absolute;border:2px solid #d83b01;z-index:3;pointer-events:none;display:none;transition:left .3s linear,top .3s linear}
+.pres span{position:absolute;left:-2px;bottom:100%;background:#d83b01;color:#fff;font-size:11px;padding:0 5px;white-space:nowrap;border-radius:2px 2px 2px 0}
+.tip{position:absolute;z-index:6;background:light-dark(#fffbe6,#3a3520);border:1px solid #b8a85a;padding:6px 8px;font-size:12px;width:190px;box-shadow:2px 2px 4px #0003;display:none;white-space:normal}
+.tip b{display:block}
+</style>
+<div class="wrap" id="wrap">
+  <table class="g" id="g"></table>
+  <div class="sel" id="sel"></div>
+  <div class="pres" id="pres"><span>김팀장</span></div>
+  <div class="tip" id="tip"></div>
+
+<style>
+.ch{position:absolute;background:var(--bg);border:1px solid light-dark(#bfbfbf,#555);box-shadow:0 1px 3px #0002;display:flex;flex-direction:column;z-index:2;cursor:pointer;touch-action:manipulation}
+.ch.on{outline:1px solid #a6a6a6}
+.ch .hd{position:absolute;width:7px;height:7px;background:var(--bg);border:1px solid #7f7f7f;display:none}
+.ch.on .hd{display:block}
+.ch .hd{z-index:3;touch-action:none}.ch .hd::after{content:"";position:absolute;inset:-9px}
+.ch .hd[data-d=nw],.ch .hd[data-d=se]{cursor:nwse-resize}.ch .hd[data-d=ne],.ch .hd[data-d=sw]{cursor:nesw-resize}.ch .hd[data-d=n],.ch .hd[data-d=s]{cursor:ns-resize}.ch .hd[data-d=e],.ch .hd[data-d=w]{cursor:ew-resize}
+.ch .t{text-align:center;font-size:15px;color:light-dark(#595959,#c8c8c8);padding:8px 8px 0}
+.ch .st{text-align:center;font-size:11px;color:var(--sub);min-height:16px;padding:0 6px}
+.ch canvas{flex:1;width:100%;display:block;min-height:0}
+.ch .lg{display:flex;justify-content:center;gap:14px;font-size:11px;color:var(--sub);padding:2px 0 8px;flex-wrap:wrap}
+.ch .lg i{display:inline-block;vertical-align:middle;margin-right:4px}
+.kgd{position:absolute;z-index:2;background:var(--bg);border:1px solid light-dark(#bfbfbf,#555);box-shadow:0 1px 3px #0002;box-sizing:border-box;display:none}.kg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--sub);padding:6px 8px}
+.kg span{white-space:nowrap}.kg kbd{font:600 10px/1 inherit;border:1px solid var(--hdl);border-bottom-width:2px;border-radius:3px;padding:2px 5px;margin-right:3px;background:var(--hd);color:var(--ink)}
+.side{position:absolute;right:-30px;top:6px;display:none;flex-direction:column;gap:4px}
+.ch.on .side{display:flex}
+.side span{width:24px;height:24px;border:1px solid #bfbfbf;background:var(--bg);display:grid;place-items:center;font-size:13px;color:var(--sub)}
+.ch.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,2px)}}
+</style>
+  <div class="ch on" id="ch">
+    <span class="hd" data-d="nw" style="left:-4px;top:-4px"></span><span class="hd" data-d="ne" style="right:-4px;top:-4px"></span><span class="hd" data-d="sw" style="left:-4px;bottom:-4px"></span><span class="hd" data-d="se" style="right:-4px;bottom:-4px"></span><span class="hd" data-d="n" style="left:calc(50% - 4px);top:-4px"></span><span class="hd" data-d="s" style="left:calc(50% - 4px);bottom:-4px"></span><span class="hd" data-d="w" style="left:-4px;top:calc(50% - 4px)"></span><span class="hd" data-d="e" style="right:-4px;top:calc(50% - 4px)"></span>
+    <div class="side"><span title="차트 요소"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg></span><span title="차트 스타일"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l3 3-7 7-3-3z"/><path d="M7 10l-2 .5c-1.5.5-1.5 2-1.5 3.5-0 1 0 2.5-1 2.5 3 0 6 0 6.5-3l.5-2"/></svg></span><span title="차트 필터"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14l-5.5 6.5V16l-3-1.5v-4z"/></svg></span></div>
+    <div class="t" id="ct">분기별 KPI 추이</div>
+    <div class="st" id="cs"></div>
+    <canvas id="cv"></canvas>
+    <div class="lg" id="lg"></div>
+  </div>
+  <div class="kgd" id="kgd"><div class="kg" id="kg"></div></div>
+</div>
+
+<style>
+.sh{display:flex;align-items:center;height:30px;background:var(--hd);border-top:1px solid var(--hdl);flex:none;white-space:nowrap;overflow:hidden}
+.sh .nav{color:var(--sub);padding:0 10px;letter-spacing:8px;flex:none}
+.sh button{flex:none;padding:0 14px;height:100%;color:var(--sub)}
+.sh button.on{background:var(--bg);color:var(--xl);font-weight:700;border-bottom:3px solid var(--xl)}
+.sb{display:flex;align-items:center;gap:18px;height:24px;background:var(--hd);border-top:1px solid var(--line);padding:0 12px;font-size:12px;color:var(--sub);flex:none;white-space:nowrap;overflow:hidden}
+.sb>*{flex:none}.sb .sp{flex:1}
+.sb #msg.warn{color:#d83b01;font-weight:700}
+@media(max-width:700px){.sb .m{display:none}}
+</style>
+<div class="sh" id="sh"><span class="nav"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg></span><button class="on" data-s="s1">4분기 실적</button><button data-s="s2">월별 매출</button><button data-s="s3">사내 랭킹</button><span style="padding:0 10px;color:var(--sub);display:flex"><svg class="svi" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v7M6.5 10h7"/></svg></span></div>
+<div class="sb"><span id="msg">준비</span><span class="m"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="6" r="1" fill="currentColor"/><path d="M6.5 8.5h7M10 8.5v3l-2 3.5M10 11.5l2 3.5"/></svg> 접근성: 계속 진행 가능</span><span class="sp"></span><span id="stat"></span><button id="lgb" title="선택 중인 팀의 엠블럼 이미지를 내 파일로 바꾸기 (L)"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="1"/><circle cx="7.5" cy="8" r="1.5"/><path d="M3 14l4-4 3 3 2-2 5 5"/></svg> 엠블럼</button><input type="file" id="lgf" accept="image/*" hidden><button id="pz" title="일시정지 (P)"><svg class="svi" width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v10M13 5v10"/></svg> 일시정지</button><button id="snd" title="소리"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13 8l4 4M17 8l-4 4"/></svg></button><span class="m vw"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12"/><path d="M3 8h14M3 12h14M8 4v12M12 4v12"/></svg><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14"/><rect x="6" y="5.5" width="8" height="9"/></svg><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12"/><path d="M10 4v12" stroke-dasharray="2 1.5"/><path d="M3 10h14" stroke-dasharray="2 1.5"/></svg></span><span class="m zm"><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12"/></svg><i class="zs"><b></b></i><svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"/></svg> 100%</span></div>
+
+<script>
+{
+// ---------- 시트 / 셀 모델 ----------
+const COLS="ABCDEFGHIJKLMNOP".split(""),NR=40,CWD={A:96};
+const g=document.getElementById("g"),wrap=document.getElementById("wrap");
+let h='<colgroup><col style="width:40px">'+COLS.map(c=>`<col style="width:${CWD[c]||76}px">`).join("")+'</colgroup><tr><th class="rh"></th>'+COLS.map(c=>`<th data-c="${c}">${c}</th>`).join("")+"</tr>";
+for(let r=1;r<=NR;r++)h+=`<tr><td class="rh" data-r="${r}">${r}</td>`+COLS.map(c=>`<td id="${c}${r}"></td>`).join("")+"</tr>";
+g.innerHTML=h;g.style.width=40+COLS.reduce((a,c)=>a+(CWD[c]||76),0)+"px";
+const S={s1:{},s2:{},s3:{}};let act="s1";
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+function put(s,ref,v,c,f,st,note){S[s][ref]={v:String(v),c:c||"",f:f??String(v),st:st||"",note};if(s===act)paint(ref)}
+function paint(ref){const e=document.getElementById(ref),d=S[act][ref];if(!e)return;
+ e.textContent=d?(d.fx&&d.fx.nf!=null?fmtNum(d):d.v):"";e.className=d?d.c:"";e.style.cssText=d?d.st+FX_CSS(d.fx):"";if(d&&d.note)e.classList.add("cm");e.dataset.note=d&&d.note?d.note:""}
+function flash(ref){if(act!=="s1")return;const e=document.getElementById(ref);e.classList.remove("fl");void e.offsetWidth;e.classList.add("fl")}
+function renderAll(){for(const c of COLS)for(let r=1;r<=NR;r++)paint(c+r)}
+
+// s1: 4분기 실적 + 타구 기록 (예시 데이터)
+put("s1","A1","2026년 4분기 영업 실적 보고","t");
+["지역","10월","11월","12월","합계","달성률"].forEach((t,i)=>put("s1","ABCDEF"[i]+"2",t,"h"));
+const D=[["서울",4820,5110,5390,15800],["경기",3910,4020,4475,12900],["부산",2140,2205,2380,6900],["대구",1630,1712,1801,5100],["인천",1480,1530,1655,4600],["광주",960,1012,1090,3100],["대전",1010,1055,1120,3300]];
+const tot=[0,0,0,0];
+D.forEach((d,i)=>{const r=i+3,s=d[1]+d[2]+d[3],p=s/d[4]*100;put("s1","A"+r,d[0]);
+ [1,2,3].forEach(k=>{put("s1","BCD"[k-1]+r,fmt(d[k]),"n",d[k]);tot[k-1]+=d[k]});tot[3]+=s;
+ put("s1","E"+r,fmt(s),"n",`=SUM(B${r}:D${r})`,"",i===0?"박과장:\n12월 서울 수치 한 번 더 확인 부탁드려요":null);
+ const w=Math.min(100,(p-90)*7);put("s1","F"+r,p.toFixed(1)+"%","n",`=E${r}/목표!E${r}`,`background:linear-gradient(90deg,${p>=100?"#63be7b":"#5b9bd5"}66 ${w}%,transparent ${w}%)`)});
+put("s1","A10","합계","tot b");"BCDE".split("").forEach((c,i)=>put("s1",c+"10",fmt(tot[i]),"n tot",`=SUM(${c}3:${c}9)`));put("s1","F10","","tot");
+put("s1","A11","단위: 백만원 · 예시 데이터","note");
+put("s1","H1","타구 기록","t");
+["타석","구종","비거리(m)","결과","점수"].forEach((t,i)=>put("s1","HIJKL"[i]+"2",t,"gh"));
+for(let i=1;i<=10;i++)put("s1","H"+(i+2),i,"n");
+const SUMR=[["H13","홈런 / 목표"],["H14","분기 점수"],["H15","누적 점수"],["H16","최고 점수"]];
+SUMR.forEach(([r,t],i)=>put("s1",r,t,i?"b":"tot b"));"IJK".split("").forEach(c=>put("s1",c+"13","","tot"));
+
+// s2: 월별 매출 (업무 화면)
+put("s2","A1","2026년 월별 매출 추이","t");
+["월","매출(억)","전년(억)","증감률"].forEach((t,i)=>put("s2","ABCD"[i]+"2",t,"h"));
+const M=[31,33,32,35,37,36,39,41,40,43,45,48],P=[28,29,30,30,31,33,33,35,36,37,38,40];
+M.forEach((v,i)=>{const r=i+3,g2=(v/P[i]-1)*100;put("s2","A"+r,(i+1)+"월","",null,"text-align:center");put("s2","B"+r,v,"n");put("s2","C"+r,P[i],"n");put("s2","D"+r,(g2>0?"+":"")+g2.toFixed(1)+"%","n "+(g2>=10?"ok":""),`=B${r}/C${r}-1`)});
+put("s2","A15","합계","tot b");put("s2","B15",M.reduce((a,b)=>a+b),"n tot","=SUM(B3:B14)");put("s2","C15",P.reduce((a,b)=>a+b),"n tot","=SUM(C3:C14)");put("s2","D15","+12.6%","n tot ok","=B15/C15-1");
+put("s2","A16","예시 데이터","note");
+
+// s3: 구단별 전적 (내 기록)
+let best=0;
+function rank(){for(let r=1;r<=14;r++)"ABCDEF".split("").forEach(c=>delete S.s3[c+r]);
+ put("s3","A1","구단별 실적 현황 (내 전적)","t");["구단","승","패","무","승률","비고"].forEach((t,i)=>put("s3","ABCDEF"[i]+"2",t,"h"));
+ let RC={};try{RC=JSON.parse(localStorage.getItem("xlbb_rec")||"{}")}catch(e){}
+ const L=TEAMS.map(t=>{const r=RC[t.co]||[0,0,0],g=r[0]+r[1];return[t.co,r,g?r[0]/g:-1,t.nm]}).sort((a,b)=>b[2]-a[2]);
+ L.forEach((x,i)=>{const r=i+3,has=x[1][0]+x[1][1]+x[1][2]>0;put("s3","A"+r,x[0],has?"b":"");x[1].forEach((v,j)=>put("s3","BCD"[j]+r,v,"n"));put("s3","E"+r,x[2]<0?"-":x[2].toFixed(3),"n "+(x[2]>=.5?"ok":x[2]>=0?"bad":""));put("s3","F"+r,x[3],"note")});
+ put("s3","A14","선택한 구단으로 치른 경기 전적","note")}
+
+// ---------- 선택 / 편집 ----------
+const nb=document.getElementById("nb"),fv=document.getElementById("fv"),selB=document.getElementById("sel"),stat=document.getElementById("stat"),ch=document.getElementById("ch"),msgE=document.getElementById("msg");
+let A=[0,1],B=[0,1],chartSel=true,editing=null,drag=false;
+const ref=(c,r)=>COLS[c]+r,parseRef=s=>[COLS.indexOf(s[0]),+s.slice(1)];
+const num=v=>{if(v==null)return null;const s=String(v).replace(/,/g,"");return /^[+-]?\d+(\.\d+)?(%|m|억)?$/.test(s)?parseFloat(s):null};
+function rng(){return[Math.min(A[0],B[0]),Math.min(A[1],B[1]),Math.max(A[0],B[0]),Math.max(A[1],B[1])]}
+function drawSel(){
+ g.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));
+ if(chartSel){selB.style.display="none";ch.classList.add("on");return}
+ ch.classList.remove("on");selB.style.display="block";
+ const[c0,r0,c1,r1]=rng(),a=document.getElementById(ref(c0,r0)),b=document.getElementById(ref(c1,r1));
+ selB.style.left=a.offsetLeft-1+"px";selB.style.top=a.offsetTop-1+"px";selB.style.width=b.offsetLeft+b.offsetWidth-a.offsetLeft+2+"px";selB.style.height=b.offsetTop+b.offsetHeight-a.offsetTop+2+"px";
+ for(let c=c0;c<=c1;c++)g.querySelector(`th[data-c="${COLS[c]}"]`).classList.add("on");
+ for(let r=r0;r<=r1;r++)g.querySelector(`td[data-r="${r}"]`).classList.add("on");
+ nb.textContent=c0===c1&&r0===r1?ref(c0,r0):`${ref(c0,r0)}:${ref(c1,r1)}`;
+ const d=S[act][ref(A[0],A[1])];fv.textContent=d?d.f:"";
+ let s=0,n=0,cnt=0;for(let c=c0;c<=c1;c++)for(let r=r0;r<=r1;r++){const d2=S[act][ref(c,r)];if(d2&&d2.v!==""){cnt++;const x=num(d2.v);if(x!=null){s+=x;n++}}}
+ ribbonState();showAnts();
+ stat.textContent=cnt>1?(n?`평균: ${(s/n).toLocaleString("ko-KR",{maximumFractionDigits:2})}   개수: ${cnt}   합계: ${s.toLocaleString("ko-KR",{maximumFractionDigits:2})}`:`개수: ${cnt}`):""}
+function selectCell(c,r,ext){c=Math.max(0,Math.min(COLS.length-1,c));r=Math.max(1,Math.min(NR,r));chartSel=false;if(!ext)A=[c,r];B=[c,r];drawSel();
+ const e=document.getElementById(ref(c,r)),L=e.offsetLeft-40,T=e.offsetTop-22;
+ if(L<wrap.scrollLeft)wrap.scrollLeft=L;else if(L+e.offsetWidth>wrap.scrollLeft+wrap.clientWidth-40)wrap.scrollLeft=L+e.offsetWidth-wrap.clientWidth+40;
+ if(T<wrap.scrollTop)wrap.scrollTop=T;else if(T+e.offsetHeight>wrap.scrollTop+wrap.clientHeight-22)wrap.scrollTop=T+e.offsetHeight-wrap.clientHeight+22}
+g.addEventListener("pointerdown",e=>{const t=e.target.closest("td[id]");if(!t)return;commit();const[c,r]=parseRef(t.id);chartSel=false;if(e.shiftKey)B=[c,r];else{A=[c,r];B=[c,r]}drag=true;drawSel()});
+g.addEventListener("pointermove",e=>{if(!drag)return;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("td[id]");if(t){const p=parseRef(t.id);if(p[0]!==B[0]||p[1]!==B[1]){B=p;drawSel()}}});
+addEventListener("pointerup",()=>drag=false);
+g.addEventListener("dblclick",e=>{const t=e.target.closest("td[id]");if(t)edit(null)});
+const tip=document.getElementById("tip");
+g.addEventListener("pointerover",e=>{const t=e.target.closest("td.cm");if(!t){tip.style.display="none";return}const[n,...m]=t.dataset.note.split("\n");tip.innerHTML="";const b=document.createElement("b");b.textContent=n;tip.append(b,m.join(" "));tip.style.left=t.offsetLeft+t.offsetWidth+6+"px";tip.style.top=t.offsetTop+"px";tip.style.display="block"});
+
+const ed=document.createElement("input");ed.className="ed";ed.spellcheck=false;
+function edit(init){if(chartSel)return;const r0=ref(A[0],A[1]),e=document.getElementById(r0);editing=r0;
+ ed.style.left=e.offsetLeft-1+"px";ed.style.top=e.offsetTop-1+"px";ed.style.width=Math.max(e.offsetWidth+2,120)+"px";ed.style.height=e.offsetHeight+2+"px";
+ const d=S[act][r0];ed.value=init!=null?init:(d?d.f:"");wrap.appendChild(ed);ed.focus();msgE.textContent="입력"}
+ed.addEventListener("input",()=>fv.textContent=ed.value);
+function evalF(s){if(s[0]!=="=")return s;
+ if(/^=HOMERUN\(\)$/i.test(s))return best?fmt(best):"0";
+ const m=s.match(/^=(SUM|AVERAGE|MAX|MIN|COUNT)\(([A-P])(\d+):([A-P])(\d+)\)$/i);if(!m)return"#NAME?";
+ const v=[];for(let c=COLS.indexOf(m[2].toUpperCase());c<=COLS.indexOf(m[4].toUpperCase());c++)for(let r=+m[3];r<=+m[5];r++){const x=num(S[act][ref(c,r)]?.v);if(x!=null)v.push(x)}
+ const f=m[1].toUpperCase(),o=f==="SUM"?v.reduce((a,b)=>a+b,0):f==="AVERAGE"?(v.length?v.reduce((a,b)=>a+b,0)/v.length:"#DIV/0!"):f==="MAX"?Math.max(...v,0):f==="MIN"?(v.length?Math.min(...v):0):v.length;
+ return typeof o==="number"?o.toLocaleString("ko-KR",{maximumFractionDigits:2}):o}
+function commit(cancel){if(!editing)return;const r0=editing;editing=null;ed.remove();msgE.textContent="준비";if(cancel)return drawSel();
+ const raw=ed.value,v=evalF(raw),old=S[act][r0];record([r0],"입력");put(act,r0,v,num(v)!=null?"n":"",raw);if(old&&old.fx){S[act][r0].fx=old.fx;if(old.fx.nf!=null)S[act][r0].raw=v;paint(r0)}saved();drawSel()}
+let svT;function saved(){const s=document.getElementById("saved");s.textContent="· 저장 중...";clearTimeout(svT);svT=setTimeout(()=>s.textContent="· 저장됨",900)}
+
+// ---------- 시트 전환 ----------
+const sh=document.getElementById("sh");
+function setSheet(s){if(s===act)return;commit();const was=act;act=s;sh.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+ renderAll();A=[0,1];B=[0,1];chartSel=s==="s1";place();drawSel();pres.onSheet();if(chartSel){nb.textContent="차트 1";fv.textContent='=SERIES("타구",J3:J12,L3:L12,1)'}if(s==="s1"&&was!=="s1")resume();if(s!=="s1"){pauseAt=performance.now();say("준비")}["lgb","pz"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=s==="s1"?"":"none"})}
+sh.addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)setSheet(b.dataset.s)});
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b))});
+
+// ---------- 차트 배치 ----------
+let chBox=null;try{chBox=JSON.parse(localStorage.getItem("xlhr_chbox")||"null")}catch(e){}
+function place(){
+ if(act==="s3"){ch.style.display="none";return}ch.style.display="flex";
+ const vw=wrap.clientWidth;
+ if(act==="s1"&&chBox){Object.assign(ch.style,{left:chBox.l+"px",top:chBox.t+"px",width:chBox.w+"px",height:chBox.h+"px"});setLegend();return}
+ if(act==="s1"){const mob=vw<600,A2=document.getElementById("A2"),A12=document.getElementById("A12"),KH=mob?70:44,bottom=wrap.clientHeight+wrap.scrollTop-KH-14,H=mob?480:430;
+  const top=Math.max(A2.offsetTop+6,Math.min(mob?A2.offsetTop+6:A12.offsetTop+6,bottom-H)),w=Math.min(520,vw-60);ch.style.left=A12.offsetLeft+8+"px";ch.style.top=top+"px";ch.style.width=w+"px";ch.style.height=Math.round(Math.max(mob?400:380,Math.min(mob?560:480,bottom-top)))+"px"}
+ else{const narrow=vw<620,a=document.getElementById(narrow?"A18":"F2");ch.style.left=a.offsetLeft+8+"px";ch.style.top=a.offsetTop+6+"px";const w=Math.min(480,vw-60);ch.style.width=w+"px";ch.style.height="290px"}
+ setLegend()}
+const lg=document.getElementById("lg"),ct=document.getElementById("ct"),cs=document.getElementById("cs");
+function setLegend(){if(act==="s2"){ct.textContent="월별 매출 추이 (2026)";cs.textContent="전년 대비 +12.6%";lg.innerHTML='<span><i style="width:16px;border-top:2px solid #4472c4"></i>매출</span><span><i style="width:16px;border-top:2px solid #a5a5a5"></i>전년</span><span><i style="width:16px;border-top:2px dashed #ed7d31"></i>추세선</span>'}
+ else if(BOSS){ct.textContent="분기별 KPI 추이";hud();lg.innerHTML='<span><i style="width:9px;height:9px;background:#4472c4"></i>매출</span><span><i style="width:16px;border-top:2px dashed #ed7d31"></i>목표</span><span><i style="width:16px;border-top:2px solid #a5a5a5"></i>전년</span>'}
+ else{ct.textContent="분기별 KPI 추이";hud();lg.innerHTML='<span><i style="width:8px;height:8px;border-radius:50%;background:#4472c4"></i>타구</span><span><i style="width:8px;height:8px;border-radius:50%;background:#ed7d31"></i>홈런</span><span><i style="width:16px;border-top:2px dashed #c00000"></i>목표(120m)</span><span><i style="width:9px;height:9px;background:#a5a5a566"></i>전년</span>'}}
+
+// ---------- 앱 아이콘 (사용자 이미지, 이 브라우저에만 저장) ----------
+const appLogo=document.getElementById("applogo"),applf=document.getElementById("applf");
+function setAppLogo(u){if(u){appLogo.style.backgroundImage=`url(${u})`;appLogo.classList.add("img")}else{appLogo.style.backgroundImage="";appLogo.classList.remove("img")}
+ let l=document.querySelector("link[rel=icon]");if(!l){l=document.createElement("link");l.rel="icon";document.head.append(l)}l.href=u||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#217346"/><path d="M4.5 4l7 8M11.5 4l-7 8" stroke="#fff" stroke-width="2"/></svg>')}
+try{setAppLogo(localStorage.getItem("xlbb_applogo"))}catch(e){setAppLogo(null)}
+appLogo.addEventListener("click",()=>applf.click());
+appLogo.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();try{localStorage.removeItem("xlbb_applogo")}catch(e2){}setAppLogo(null);say("기본 아이콘으로 되돌림")});
+applf.addEventListener("change",()=>{const f=applf.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c2=document.createElement("canvas");c2.width=c2.height=64;const x=c2.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,64,64);const u=c2.toDataURL("image/png");try{localStorage.setItem("xlbb_applogo",u)}catch(e){}setAppLogo(u);say("아이콘을 바꿨어요 (이 브라우저에만 저장)")};im.src=r.result};r.readAsDataURL(f);applf.value=""});
+// ---------- 소리 ----------
+const ICV='<svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13 7.5a3.5 3.5 0 010 5M15 5.5a6 6 0 010 9"/></svg>',ICM='<svg class="svi" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l4-3.5v11L6 12H3z"/><path d="M13 8l4 4M17 8l-4 4"/></svg>',ICPL='<svg class="svi" width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l10 6-10 6z"/></svg>',ICPA='<svg class="svi" width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v10M13 5v10"/></svg>';
+
+let AC=null,sound=false;const sndB=document.getElementById("snd");
+sndB.addEventListener("click",()=>{sound=!sound;sndB.innerHTML=sound?ICV:ICM;if(sound&&!AC){try{AC=new AudioContext()}catch(e){}}});
+function beep(type){if(!sound||!AC)return;try{const t=AC.currentTime;
+ if(type==="cheer"){const b=AC.createBuffer(1,AC.sampleRate*1.6,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const p=i/d.length;d[i]=(Math.random()*2-1)*Math.min(1,p*6)*(1-p)}const s2=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();f.type="bandpass";f.frequency.value=900;f.Q.value=.6;gn.gain.value=.5;s2.buffer=b;s2.connect(f).connect(gn).connect(AC.destination);s2.start(t);return}
+ if(type==="hit"){const b=AC.createBuffer(1,AC.sampleRate*.08,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();f.type="bandpass";f.frequency.value=1900;gn.gain.value=1.4;s.buffer=b;s.connect(f).connect(gn).connect(AC.destination);s.start(t)}
+ else{[0,.12,.24].forEach((dt,i)=>{const o=AC.createOscillator(),gn=AC.createGain();o.type="triangle";o.frequency.value=type==="hr"?[660,880,1320][i]:[300,240,180][i];gn.gain.setValueAtTime(.12,t+dt);gn.gain.exponentialRampToValueAtTime(.001,t+dt+.2);o.connect(gn).connect(AC.destination);o.start(t+dt);o.stop(t+dt+.22)})}}catch(e){}}
+
+// ---------- 게임 ----------
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");let CW=0,CH=0;
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=CW*d;cv.height=CH*d;ctx.setTransform(d,0,0,d,0,0)}
+const PL=34,PR=10,PT=8,PB=20;
+const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+let camTo=0,V={X0:-20,X1:165,Y1:55,k:1};
+const figS=()=>Math.max(19,(CH-PT-PB)/7.6);
+function setV(){const pw=CW-PL-PR,a=Math.min(.4,1.75*figS()/pw);V={X0:-a*165/(1-a),X1:165,Y1:55,k:1}}
+const sx=x=>PL+(x-V.X0)/(V.X1-V.X0)*(CW-PL-PR),sy=y=>CH-PB-y/V.Y1*(CH-PT-PB);
+
+// 구종: d=꺾이는 양(m, +는 떨어짐), l=꺾이는 시점(클수록 늦게), a=포물선 높이, wb=흔들림, cu=감속
+const PTY={"포심":{d:-.12,l:1},"투심":{d:.18,l:2},"싱커":{d:.4,l:2.5},"커터":{d:.12,l:3},"슬라이더":{d:.32,l:3},"스위퍼":{d:.22,l:2},
+ "커브":{d:.75,l:1.6,a:.35},"너클 커브":{d:.85,l:2.6,a:.2},"슬러브":{d:.55,l:2.2,a:.15},"체인지업":{d:.32,l:2,cu:1},"스플리터":{d:.6,l:4},"포크볼":{d:.8,l:4.5},
+ "너클볼":{d:.25,l:1.5,wb:1},"이퓨스":{d:0,l:1,a:2.6},"업슛":{d:-.5,l:1.4}};
+const prog=(p,u)=>p.cu?(u<.55?u*1.25:.6875+(u-.55)*.6944):u;
+// 투구폼
+
+
+const K=(b,c)=>Object.assign({},b,c);
+// ===== 타자: 홈런타자 어퍼 스윙 (로컬 m, x=투수 방향) =====
+// a=발목 t=발끝 k=무릎 hip=골반 ch=가슴 nk=목 hd=머리 sB/sF=뒤/앞 어깨 eB/eF=팔꿈치 h=그립 th/ph=배트 각 hF=놓은 앞손
+const B_ST={aB:[-.4,.07],tB:[-.27,0],kB:[-.34,.47],aF:[.3,.07],tF:[.43,0],kF:[.26,.47],hip:[-.04,.92],ch:[-.08,1.2],nk:[-.1,1.45],hd:[-.06,1.63],
+ sB:[-.21,1.4],sF:[.02,1.42],eB:[-.44,1.42],eF:[-.13,1.2],h:[-.3,1.56],th:76,ph:192,rel:0};
+const B_LD=K(B_ST,{aF:[.0,.44],tF:[.1,.4],kF:[.3,.8],kB:[-.37,.5],hip:[-.13,.93],ch:[-.18,1.2],nk:[-.21,1.45],hd:[-.17,1.63],sB:[-.31,1.4],sF:[-.09,1.42],eB:[-.56,1.42],eF:[-.24,1.24],h:[-.43,1.6],th:82,ph:204});
+const B_SD=K(B_LD,{aF:[.64,.07],tF:[.77,0],kF:[.56,.5],aB:[-.41,.07],kB:[-.31,.46],hip:[0,.88],ch:[-.06,1.16],nk:[-.1,1.42],hd:[-.05,1.6],sB:[-.26,1.36],sF:[.02,1.4],eB:[-.52,1.33],eF:[-.16,1.25],h:[-.42,1.53],th:70,ph:196});
+const B_SL=K(B_SD,{hip:[.12,.86],kB:[-.17,.37],aB:[-.37,.11],tB:[-.25,0],ch:[.04,1.12],nk:[-.03,1.37],hd:[.01,1.56],sB:[-.13,1.27],sF:[.1,1.4],eB:[-.2,1.04],eF:[.08,1.21],h:[-.06,1.08],th:2,ph:168});
+const B_CT=K(B_SL,{hip:[.2,.85],kB:[-.05,.33],aB:[-.3,.12],tB:[-.17,0],kF:[.67,.5],ch:[.12,1.11],nk:[.04,1.37],hd:[.08,1.55],sB:[-.02,1.26],sF:[.2,1.42],eB:[.12,.99],eF:[.33,1.14],h:[.38,.97],th:13,ph:0});
+const B_EX=K(B_CT,{h:[.5,1.32],eB:[.3,1.2],eF:[.47,1.38],sB:[.06,1.3],sF:[.24,1.44],nk:[.06,1.4],hd:[.1,1.58],th:52,ph:-62});
+const B_FN=K(B_EX,{hip:[.22,.88],kB:[.02,.4],aB:[-.18,.15],tB:[-.06,0],ch:[.14,1.16],nk:[.07,1.42],hd:[.1,1.6],sB:[.1,1.36],sF:[.22,1.44],eB:[.3,1.62],eF:[.42,1.5],h:[.14,1.74],th:24,ph:-172,rel:1,th:34});
+const BAT=.88,SWEETX=B_CT.h[0]+.72*BAT*Math.cos(13*Math.PI/180),SWEETY=B_CT.h[1]+.72*BAT*Math.sin(13*Math.PI/180),CONTACT_MS=120;
+// ===== 투수: 투구폼별 키프레임 =====
+const SLOT={over:{b:0,arm:[.2,.58],cE:[-.2,1.47],cH:[-.4,1.74]},tq:{b:.1,arm:[.4,.46],cE:[-.22,1.38],cH:[-.5,1.56]},side:{b:.24,arm:[.6,.06],cE:[-.26,1.24],cH:[-.56,1.22]},sub:{b:.62,arm:[.42,-.44],cE:[-.22,.96],cH:[-.46,.7]}};
+const PKC={};
+function pKeys(slot){if(PKC[slot])return PKC[slot];const S_=SLOT[slot],b=S_.b,ad=(p,q)=>[p[0]+q[0],p[1]+q[1]];
+ const SET={aB:[-.15,.07],tB:[-.03,0],kB:[-.13,.5],aF:[.18,.07],tF:[.3,0],kF:[.16,.5],hip:[0,.95],ch:[0,1.22],nk:[0,1.47],hd:[.02,1.66],sT:[-.08,1.43],sG:[.08,1.43],eT:[.05,1.18],eG:[.18,1.18],hT:[.14,1.28],hG:[.16,1.3]};
+ const LIFT=K(SET,{aF:[-.02,.56],tF:[.08,.52],kF:[.24,.92],kB:[-.1,.5],hip:[-.05,.96],ch:[-.09,1.22],nk:[-.11,1.47],hd:[-.08,1.66],sT:[-.19,1.42],sG:[0,1.43],eT:[-.05,1.17],eG:[.1,1.18],hT:[.06,1.3],hG:[.08,1.32]});
+ const DRV=K(LIFT,{aF:[1.05,.08],tF:[1.17,0],kF:[.85,.42],aB:[-.45,.08],tB:[-.33,0],kB:[-.3,.4],hip:[.25,.78],ch:[.2,1.06-b*.12],nk:[.18+b*.1,1.32-b*.22],hd:[.24+b*.12,1.5-b*.24],
+  sT:[.05,1.3-b*.22],sG:[.32,1.33-b*.22],eG:[.6,1.32-b*.3],hG:[.78,1.25-b*.36],eT:S_.cE,hT:S_.cH});
+ const sT=[.68+b*.2,1.36-b*.75];
+ const REL=K(DRV,{kF:[.97,.5],aB:[-.3,.2],tB:[-.24,.02],kB:[-.05,.42],hip:[.48,.82-b*.15],ch:[.6+b*.15,1.06-b*.42],nk:[.72+b*.3,1.27-b*.62],hd:[.83+b*.35,1.44-b*.72],
+  sT,sG:[.76,1.3-b*.62],eT:ad(ad(sT,[S_.arm[0]*.5,S_.arm[1]*.5]),[-.04,.05]),hT:ad(sT,S_.arm),eG:[.6,1.05-b*.5],hG:[.5,1.15-b*.55]});
+ const FOL=K(REL,{aB:[-.08,.78],tB:[-.19,.85],kB:[.16,.56],kF:[1.0,.46],hip:[.7,.8-b*.1],ch:[.88,.98-b*.3],nk:[1.0,1.12-b*.35],hd:[1.12,1.25-b*.35],sT:[.98,1.1-b*.3],sG:[.9,1.12-b*.3],eT:[1.0,.7],hT:[.76,.36],eG:[.86,.9],hG:[.7,.96]});
+ return PKC[slot]=[[0,SET],[400,LIFT],[720,DRV],[860,REL],[1180,FOL]]}
+const REL_T=860;
+function mix(a,b,t){const o={};for(const k in b){const x=a[k],y=b[k];o[k]=Array.isArray(y)?[lerp(x[0],y[0],t),lerp(x[1],y[1],t)]:lerp(x,y,t)}return o}
+function poseAt(keys,t){if(t<=keys[0][0])return keys[0][1];for(let i=0;i<keys.length-1;i++)if(t<keys[i+1][0])return mix(keys[i][1],keys[i+1][1],ease((t-keys[i][0])/(keys[i+1][0]-keys[i][0])));return keys[keys.length-1][1]}
+
+// ===== 구단 / 선수 데이터 (2026 시즌 기준, 능력치는 게임용 추정) =====
+// 타자: con=컨택 pow=파워 eye=선구안 spd=주력 hot=강한 코스 likes=잘 치는 구종 weak=약한 구종
+// 투수: ctl=제구 mix=[구종, 구속, 구위]
+const TEAMS=[
+ {co:"LG",nm:"LG 트윈스",col:"#c30452",bat:[
+  {nm:"오스틴",hd:"R",pos:"1루수",con:.85,pow:.95,eye:.7,spd:.45,hot:"high",likes:"fast",weak:"break",desc:"2026 OPS 1위급 거포"},
+  {nm:"문보경",hd:"L",pos:"3루수",con:.75,pow:.75,eye:.7,spd:.45,hot:"low",likes:"fast",weak:"off",desc:"낮은 공 퍼올리는 중장거리"},
+  {nm:"홍창기",hd:"L",pos:"외야수",con:.85,pow:.35,eye:.95,spd:.55,hot:"mid",likes:"fast",weak:"break",desc:"리그 최고 선구안 · 출루 머신"}],pit:[
+  {nm:"임찬규",hd:"R",slot:"over",ctl:.85,desc:"2026 공동 다승왕 · 완급 조절",mix:[["체인지업",125,.85],["커브",112,.8],["포심",142,.5],["슬라이더",130,.5]]},
+  {nm:"톨허스트",hd:"R",slot:"over",ctl:.6,desc:"강속구 외국인 선발",mix:[["포심",152,.7],["커터",143,.6],["커브",128,.6],["체인지업",137,.5]]},
+  {nm:"손주영",hd:"L",slot:"tq",ctl:.6,desc:"좌완 파워 선발",mix:[["포심",147,.65],["슬라이더",134,.65],["커브",120,.6],["포크볼",132,.55]]}]},
+ {co:"삼성",nm:"삼성 라이온즈",col:"#074ca1",bat:[
+  {nm:"구자욱",hd:"L",pos:"외야수",con:.95,pow:.7,eye:.8,spd:.6,hot:"mid",likes:"fast",weak:"break",desc:"2026 타격왕(.371) · 밀어치기 달인"},
+  {nm:"디아즈",hd:"L",pos:"1루수",con:.65,pow:.98,eye:.45,spd:.3,hot:"low",likes:"fast",weak:"off",desc:"괴력 거포 · 낮은 공에 강함"},
+  {nm:"최형우",hd:"L",pos:"지명타자",con:.85,pow:.75,eye:.8,spd:.25,hot:"mid",likes:"off",weak:"fast",desc:"최고령 해결사 · 변화구 대처"}],pit:[
+  {nm:"원태인",hd:"R",slot:"tq",ctl:.8,desc:"토종 에이스 · 체인지업 장인",mix:[["체인지업",131,.85],["포심",147,.65],["커터",138,.7],["슬라이더",133,.6]]},
+  {nm:"김재윤",hd:"R",slot:"over",ctl:.75,desc:"2026 세이브왕(35S)",mix:[["포심",148,.8],["스플리터",135,.75],["슬라이더",132,.5]]},
+  {nm:"오러클린",hd:"L",slot:"over",ctl:.65,desc:"아시아쿼터 좌완",mix:[["포심",145,.6],["커브",122,.65],["체인지업",130,.6]]}]},
+ {co:"KIA",nm:"KIA 타이거즈",col:"#ea0029",bat:[
+  {nm:"김도영",hd:"R",pos:"3루수",con:.85,pow:.97,eye:.7,spd:.95,hot:"high",likes:"fast",weak:"break",desc:"2026 홈런왕(45개) · 빠른 발"},
+  {nm:"카스트로",hd:"S",pos:"내야수",con:.8,pow:.7,eye:.55,spd:.6,hot:"mid",likes:"fast",weak:"break",desc:"스위치히터 · 초구 공략"},
+  {nm:"나성범",hd:"L",pos:"외야수",con:.75,pow:.85,eye:.6,spd:.5,hot:"high",likes:"fast",weak:"off",desc:"좌타 장거리포"}],pit:[
+  {nm:"올러",hd:"R",slot:"over",ctl:.7,desc:"탈삼진형 외국인 에이스",mix:[["포심",150,.7],["슬라이더",137,.75],["너클 커브",128,.75],["체인지업",135,.55]]},
+  {nm:"네일",hd:"R",slot:"tq",ctl:.8,desc:"스위퍼 · 싱커 마스터",mix:[["스위퍼",132,.9],["싱커",148,.75],["커터",142,.6],["체인지업",136,.6]]},
+  {nm:"양현종",hd:"L",slot:"tq",ctl:.8,desc:"타이거즈의 심장 · 좌완 레전드",mix:[["체인지업",128,.8],["포심",141,.5],["슬라이더",131,.6],["커브",117,.55]]}]},
+ {co:"한화",nm:"한화 이글스",col:"#fc4e00",bat:[
+  {nm:"강백호",hd:"L",pos:"지명타자",con:.85,pow:.9,eye:.7,spd:.35,hot:"mid",likes:"fast",weak:"break",desc:"천재 타자 · 100억 이적생"},
+  {nm:"노시환",hd:"R",pos:"3루수",con:.7,pow:.92,eye:.6,spd:.4,hot:"high",likes:"fast",weak:"off",desc:"우타 거포 · 당겨치기"},
+  {nm:"페라자",hd:"S",pos:"외야수",con:.75,pow:.85,eye:.55,spd:.6,hot:"low",likes:"break",weak:"fast",desc:"스위치 거포 · 변화구 공략"}],pit:[
+  {nm:"문동주",hd:"R",slot:"over",ctl:.6,desc:"160km 강속구",mix:[["포심",158,.85],["포크볼",138,.7],["슬라이더",141,.65],["커브",125,.6]]},
+  {nm:"류현진",hd:"L",slot:"over",ctl:.95,desc:"코리안 몬스터 · 칼제구",mix:[["체인지업",125,.85],["커브",112,.8],["커터",136,.7],["포심",141,.5]]},
+  {nm:"왕옌청",hd:"L",slot:"tq",ctl:.6,desc:"아시아쿼터 대만 좌완",mix:[["포심",146,.6],["슬라이더",133,.6],["스플리터",132,.6]]}]},
+ {co:"두산",nm:"두산 베어스",col:"#131230",bat:[
+  {nm:"양의지",hd:"R",pos:"포수",con:.9,pow:.75,eye:.85,spd:.2,hot:"mid",likes:"break",weak:"fast",desc:"리그 최고 포수 · 수싸움 장인"},
+  {nm:"박찬호",hd:"R",pos:"유격수",con:.8,pow:.35,eye:.65,spd:.9,hot:"mid",likes:"fast",weak:"break",desc:"컨택 + 주루 · 80억 이적생"},
+  {nm:"정수빈",hd:"L",pos:"외야수",con:.8,pow:.3,eye:.75,spd:.9,hot:"low",likes:"fast",weak:"break",desc:"번개 같은 발 · 끈질긴 커트"}],pit:[
+  {nm:"곽빈",hd:"R",slot:"over",ctl:.7,desc:"2026 평균자책·탈삼진 2관왕",mix:[["포심",156,.85],["슬라이더",140,.75],["커브",125,.75],["체인지업",135,.6]]},
+  {nm:"최민석",hd:"R",slot:"over",ctl:.75,desc:"차세대 에이스",mix:[["포심",148,.65],["스위퍼",132,.7],["커터",140,.65],["체인지업",131,.6]]},
+  {nm:"타무라",hd:"R",slot:"over",ctl:.65,desc:"아시아쿼터 일본 우완",mix:[["포심",149,.65],["포크볼",135,.65],["슬라이더",133,.6]]}]},
+ {co:"KT",nm:"KT 위즈",col:"#3d3d3d",bat:[
+  {nm:"최원준",hd:"L",pos:"외야수",con:.95,pow:.45,eye:.8,spd:.8,hot:"mid",likes:"fast",weak:"off",desc:"2026 타격 정상급 · 정교함"},
+  {nm:"힐리어드",hd:"L",pos:"외야수",con:.6,pow:.95,eye:.5,spd:.5,hot:"low",likes:"fast",weak:"break",desc:"장타력 최상급 · 삼진도 많음"},
+  {nm:"김현수",hd:"L",pos:"외야수",con:.9,pow:.6,eye:.85,spd:.3,hot:"mid",likes:"off",weak:"break",desc:"타격 기계 · 체인지업 대처"}],pit:[
+  {nm:"고영표",hd:"R",slot:"sub",ctl:.9,desc:"잠수함 · 2026 공동 다승왕",mix:[["체인지업",120,.9],["투심",132,.6],["커브",110,.75]]},
+  {nm:"소형준",hd:"R",slot:"tq",ctl:.8,desc:"2026 승률왕 · 투심/커터",mix:[["투심",147,.75],["커터",141,.75],["커브",122,.6],["체인지업",131,.6]]},
+  {nm:"스기모토",hd:"R",slot:"tq",ctl:.65,desc:"2026 홀드왕(25H) 아시아쿼터",mix:[["포심",150,.7],["슬라이더",135,.7],["포크볼",137,.65]]}]},
+ {co:"SSG",nm:"SSG 랜더스",col:"#ce0e2d",bat:[
+  {nm:"최정",hd:"R",pos:"3루수",con:.75,pow:.95,eye:.7,spd:.35,hot:"high",likes:"fast",weak:"break",desc:"통산 홈런왕 · 몸쪽 강함"},
+  {nm:"박성한",hd:"L",pos:"유격수",con:.85,pow:.45,eye:.9,spd:.5,hot:"mid",likes:"fast",weak:"break",desc:"출루율 리그 정상급"},
+  {nm:"에레디아",hd:"R",pos:"외야수",con:.88,pow:.6,eye:.55,spd:.45,hot:"mid",likes:"break",weak:"off",desc:"교타형 · 변화구 컨택"}],pit:[
+  {nm:"김광현",hd:"L",slot:"tq",ctl:.7,desc:"좌완 레전드 · 고속 슬라이더",mix:[["슬라이더",136,.85],["포심",145,.6],["커브",120,.55],["체인지업",129,.5]]},
+  {nm:"화이트",hd:"R",slot:"over",ctl:.6,desc:"강속구 외국인",mix:[["포심",152,.7],["스위퍼",135,.65],["커브",127,.55],["체인지업",138,.5]]},
+  {nm:"다케다",hd:"R",slot:"over",ctl:.8,desc:"일본 국대 출신 · 명품 커브",mix:[["커브",115,.9],["포심",145,.6],["슬라이더",132,.6],["포크볼",133,.6]]}]},
+ {co:"롯데",nm:"롯데 자이언츠",col:"#041e42",bat:[
+  {nm:"레이예스",hd:"S",pos:"외야수",con:.95,pow:.65,eye:.6,spd:.45,hot:"mid",likes:"fast",weak:"break",desc:"2026 최다안타(211개)"},
+  {nm:"황성빈",hd:"L",pos:"외야수",con:.75,pow:.2,eye:.6,spd:1,hot:"low",likes:"fast",weak:"break",desc:"2026 도루왕(55개) · 기습번트"},
+  {nm:"한동희",hd:"R",pos:"3루수",con:.7,pow:.85,eye:.6,spd:.3,hot:"high",likes:"fast",weak:"off",desc:"우타 거포 3루수"}],pit:[
+  {nm:"박세웅",hd:"R",slot:"tq",ctl:.65,desc:"안경 에이스 · 포크볼",mix:[["포크볼",133,.8],["포심",147,.6],["슬라이더",136,.65],["커브",120,.6]]},
+  {nm:"김원중",hd:"R",slot:"over",ctl:.65,desc:"장발 클로저 · 포크볼",mix:[["포심",149,.7],["포크볼",136,.8],["슬라이더",134,.5]]},
+  {nm:"김진욱",hd:"L",slot:"over",ctl:.55,desc:"2026 깜짝 스타 좌완",mix:[["포심",146,.6],["슬라이더",132,.65],["커브",118,.6],["체인지업",128,.55]]}]},
+ {co:"NC",nm:"NC 다이노스",col:"#315288",bat:[
+  {nm:"박민우",hd:"L",pos:"2루수",con:.88,pow:.35,eye:.75,spd:.95,hot:"mid",likes:"fast",weak:"break",desc:"교타 + 50도루"},
+  {nm:"김주원",hd:"S",pos:"유격수",con:.75,pow:.7,eye:.6,spd:.75,hot:"high",likes:"fast",weak:"off",desc:"스위치 장타 유격수"},
+  {nm:"이우성",hd:"R",pos:"외야수",con:.85,pow:.55,eye:.6,spd:.45,hot:"mid",likes:"fast",weak:"break",desc:"2026 커리어하이 고타율"}],pit:[
+  {nm:"구창모",hd:"L",slot:"tq",ctl:.7,desc:"좌완 에이스 · 슬라이더/포크",mix:[["포심",146,.7],["슬라이더",134,.75],["포크볼",130,.75],["커브",118,.55]]},
+  {nm:"토다",hd:"R",slot:"over",ctl:.6,desc:"아시아쿼터 일본 우완",mix:[["포심",146,.55],["슬라이더",132,.55],["스플리터",133,.55]]},
+  {nm:"김영규",hd:"L",slot:"tq",ctl:.65,desc:"좌완 필승조",mix:[["포심",145,.6],["슬라이더",133,.65],["포크볼",130,.6]]}]},
+ {co:"키움",nm:"키움 히어로즈",col:"#570514",bat:[
+  {nm:"이주형",hd:"L",pos:"외야수",con:.78,pow:.7,eye:.65,spd:.7,hot:"high",likes:"fast",weak:"break",desc:"호타준족 좌타 외야수"},
+  {nm:"최주환",hd:"L",pos:"1루수",con:.75,pow:.75,eye:.6,spd:.3,hot:"low",likes:"fast",weak:"off",desc:"베테랑 장타 1루수"},
+  {nm:"어준서",hd:"R",pos:"유격수",con:.7,pow:.5,eye:.5,spd:.7,hot:"mid",likes:"fast",weak:"break",desc:"차세대 유격수"}],pit:[
+  {nm:"안우진",hd:"R",slot:"over",ctl:.65,desc:"157km 파이어볼러 · 복귀 에이스",mix:[["포심",157,.9],["슬라이더",142,.8],["커브",127,.65],["체인지업",136,.6]]},
+  {nm:"하영민",hd:"R",slot:"over",ctl:.65,desc:"토종 선발",mix:[["포심",145,.55],["커터",138,.6],["포크볼",132,.6],["슬라이더",132,.55]]},
+  {nm:"주승우",hd:"R",slot:"over",ctl:.55,desc:"강속구 마무리",mix:[["포심",151,.7],["슬라이더",137,.6],["포크볼",135,.6]]}]},
+ {co:"KOR",nm:"대한민국 국가대표",col:"#0b2a63",bat:[
+  {nm:"김도영",hd:"R",pos:"3루수",con:.88,pow:.98,eye:.72,spd:.95,hot:"high",likes:"fast",weak:"break",desc:"국대 4번 · 2026 홈런왕"},
+  {nm:"구자욱",hd:"L",pos:"외야수",con:.96,pow:.72,eye:.82,spd:.6,hot:"mid",likes:"fast",weak:"break",desc:"국대 교타자 · 2026 타격왕"},
+  {nm:"노시환",hd:"R",pos:"1루수",con:.72,pow:.93,eye:.62,spd:.4,hot:"high",likes:"fast",weak:"off",desc:"국대 거포"}],pit:[
+  {nm:"곽빈",hd:"R",slot:"over",ctl:.74,desc:"국대 에이스 · 아시안게임 결승 선발",mix:[["포심",157,.88],["슬라이더",141,.78],["커브",126,.78],["체인지업",135,.62]]},
+  {nm:"문동주",hd:"R",slot:"over",ctl:.62,desc:"국대 파이어볼러",mix:[["포심",159,.88],["포크볼",139,.72],["슬라이더",142,.68],["커브",126,.62]]},
+  {nm:"원태인",hd:"R",slot:"tq",ctl:.82,desc:"국대 선발 · 체인지업",mix:[["체인지업",132,.86],["포심",148,.68],["커터",139,.72],["슬라이더",134,.62]]}]}];
+const HDN={R:"우타",L:"좌타",S:"스위치"},SLN={over:"오버핸드",tq:"스리쿼터",side:"사이드암",sub:"언더핸드"},CATN={fast:"직구 계열",break:"변화구",off:"체인지업·포크",knuck:"너클"},HOTN={high:"높은 공",low:"낮은 공",mid:"가운데"};
+const CATCOL={fast:"#e03131",break:"#1c7ed6",off:"#2f9e44",knuck:"#9c36b5"},GUESS=["fast","break","off"],GUESSN={fast:"직구",break:"변화구",off:"체인지업·포크"};
+const CAT=n=>/포심|투심|싱커|커터|업슛/.test(n)?"fast":/체인지업|스플리터|포크/.test(n)?"off":/너클볼|이퓨스/.test(n)?"knuck":"break";
+const LOC=[{n:"높은 볼",h:1.36},{n:"높게",h:1.1},{n:"가운데",h:.88},{n:"낮게",h:.64},{n:"낮은 볼",h:.4}];
+const SW_CD=500,sum=a=>a.reduce((x,y)=>x+y,0),R_=Math.random;
+let introT=0,crowdT=-1e9,st="title",pitch=null,swingT=-1,swingFrom=B_ST,flight=null,trails=[],labels=[],nextT=0,caughtMsg="",feedback=null,hitStop=0,presQ=0,curP=null,G=null;
+let SEL={step:0,my:0,opp:1,pi:0};try{const v=JSON.parse(localStorage.getItem("xlbb_sel")||"null");if(v)SEL=Object.assign(SEL,v,{step:0})}catch(e){}
+const bat=()=>G?TEAMS[G.top?G.my:G.opp].bat[G.bi[G.top?0:1]%3]:TEAMS[SEL.my].bat[0];
+const C=()=>({sub:getComputedStyle(cs).color,line:getComputedStyle(document.getElementById("P40")).borderTopColor,ink:getComputedStyle(document.body).color,bg:getComputedStyle(document.body).backgroundColor});
+const say=(t,w)=>{msgE.textContent=t;msgE.className=w?"warn":""};
+const hot=(b,h)=>b.hot==="high"?h>1.0:b.hot==="low"?h<.75:h>=.75&&h<=1.0;
+
+document.title="2026_4분기_실적보고_최종_진짜최종.xlsx - Excel";
+const KG={title:[["←→↑↓","팀 고르기"],["Space","확정"],["⌫","뒤로"],["L","엠블럼 이미지"],["Esc","숨기기"]],
+ bat:[["Space","스윙"],["1 2 3","노림수"],["●","테두리 빨강=직구 파랑=변화구 초록=체인지업"],["P","일시정지"]],
+ aim:[["←→","구종"],["↑↓","코스"],["Space","던지기(초록 칸)"],["1 2 3","투수 교체"],["P","일시정지"]],
+ wait:[["P","일시정지"],["Esc","숨기기"]],over:[["Space","새 경기"]]};
+const kgE=document.getElementById("kg");let kgLast="";
+function keyGuide(){const k=act!=="s1"||BOSS?"":st==="title"?"title":st==="aim"?"aim":st==="over"||st==="caught"?"over":G&&G.top&&st==="pitch"?"bat":"wait";if(k===kgLast)return;kgLast=k;
+ kgE.innerHTML="";(KG[k]||[]).forEach(([key,t])=>{const sp=document.createElement("span"),kb=document.createElement("kbd");kb.textContent=key;sp.append(kb,t);kgE.append(sp)})}
+function hud(){keyGuide();if(act!=="s1")return;if(BOSS){cs.textContent="4분기 목표 대비 101.4% 달성 · 단위: 억원";return}
+ if(st==="intro"){cs.textContent=`${TEAMS[G.my].nm} vs ${TEAMS[G.opp].nm} · 경기 시작`;return}
+ if(st==="title"){cs.textContent=["① 우리 팀","② 상대 팀","③ 선발 투수"][SEL.step]+" 선택 · 클릭/방향키로 고르고 한 번 더(스페이스)로 확정 · ⌫ 뒤로 · L 엠블럼";return}
+ if(!G){cs.textContent="";return}
+ const us=sum(G.R[0]),th=sum(G.R[1]);
+ cs.textContent=`${G.inn}회${G.top?"초 공격":"말 수비"} · ${TEAMS[G.my].co} ${us} : ${th} ${TEAMS[G.opp].co} · B${G.b} S${G.s} O${G.outs}`+""}
+function renderBoard(){for(const c of "HIJKLMNOP")for(let r=1;r<=34;r++){delete S.s1[c+r];if(act==="s1")paint(c+r)}
+ if(BOSS){const ov="overflow:visible;white-space:nowrap;";
+  put("s1","H1","경쟁사 대비 분기 실적","t");["구분","1Q","2Q","3Q","4Q","합계"].forEach((t,i)=>put("s1","HIJKLM"[i]+"2",t,"h"));
+  [["당사",118,126,131,142],["A사",112,115,121,125],["B사",98,104,101,110]].forEach((x,k)=>{const r=3+k;put("s1","H"+r,x[0],k?"":"b");x.slice(1).forEach((v,j)=>put("s1","IJKL"[j]+r,v,"n"));put("s1","M"+r,x[1]+x[2]+x[3]+x[4],"n b",`=SUM(I${r}:L${r})`)});
+  put("s1","H6","주요 지표","t");[["H7","영업이익률"],["J7","전년 대비"],["L7","목표 달성"]].forEach(([c,t])=>put("s1",c,t,"gh"));put("s1","I7","8.4%","n");put("s1","K7","+1.2%p","n ok");put("s1","M7","101.4%","n ok");
+  put("s1","H9","시장점유율","b");put("s1","I9","31.2%","n");put("s1","J9","고객 수","b");put("s1","K9","2,418","n");put("s1","L9","재계약률","b");put("s1","M9","92.5%","n");
+  put("s1","H12","주요 거래처 현황","t");["거래처","담당","계약액","진행률","상태"].forEach((t,i)=>put("s1","HIJKL"[i]+"13",t,"gh"));
+  [["한빛유통","김과장","48.2","100%","완료"],["서진물산","이대리","31.5","85%","진행"],["동해식품","박과장","27.0","70%","진행"],["미래상사","최대리","19.8","40%","협의"],["가온테크","정과장","15.4","100%","완료"],["새롬산업","김과장","12.1","20%","협의"],["누리무역","이대리","9.6","60%","진행"]].forEach((x,k)=>x.forEach((v,i)=>put("s1","HIJKL"[i]+(14+k),v,i===2||i===3?"n":i===4&&v==="완료"?"ok":"")));
+  put("s1","H22","주간 이슈","t");["일자","부서","내용","담당","상태"].forEach((t,i)=>put("s1","HIJKL"[i]+"23",t,"gh"));
+  [["12/08","영업1팀","단가 재협상","김과장","진행"],["12/09","재무팀","마감 일정","박대리","완료"],["12/10","영업2팀","신규 미팅","이대리","완료"],["12/11","기획팀","사업계획","최과장","진행"],["12/12","영업1팀","실적 재확인","정대리","대기"]].forEach((x,k)=>x.forEach((v,i)=>put("s1","HIJKL"[i]+(24+k),v,i===4&&v==="완료"?"ok":i===2?"":"",null,i===2?ov:"")));
+  put("s1","N1","메모","t");put("s1","N2","확인 필요","gh");
+  ["4Q 마감 12/31 (D-17)","B사 단가 회의 수 14:00","목표 대비 +1.4% 초과","사업계획 초안 금요일까지","광주 지점 수치 재확인","1월 주간보고 양식 변경"].forEach((t,k)=>put("s1","N"+(3+k),t,"",null,ov));return}
+ put("s1","H1","경쟁사 대비 분기 실적","t");
+ ["구분","1Q","2Q","3Q","합계","안타"].forEach((t,i)=>put("s1","HIJKLM"[i]+"2",t,"h"));
+ const my=G?G.my:SEL.my,op=G?G.opp:SEL.opp;
+ [[my,0],[op,1]].forEach(([t,ti],k)=>{const r=3+k,atBat=G&&st!=="over"&&(G.top?ti===0:ti===1);put("s1","H"+r,TEAMS[t].co,"b"+(atBat?" me":""));
+  for(let i=0;i<3;i++){let v="";if(G){const shown=ti===0?i<G.inn:(i<G.inn-1||(i===G.inn-1&&!G.top));if(shown)v=G.R[ti][i];else if(st==="over"&&ti===1&&i===2)v="X"}put("s1","IJK"[i]+r,v,"n")}
+  put("s1","L"+r,G?sum(G.R[ti]):"","n b",`=SUM(I${r}:K${r})`);put("s1","M"+r,G?G.H[ti]:"","n")});
+ put("s1","H6","진행 현황","t");
+ [["H7","볼"],["J7","스트라이크"],["L7","아웃"]].forEach(([c,t])=>put("s1",c,t,"gh"));
+ if(G){put("s1","I7",G.b,"n");put("s1","K7",G.s,"n");put("s1","M7",G.outs,"n"+(G.outs===2?" bad":""))}
+ put("s1","H9","주자","b");[["J8",1,"2루"],["I9",2,"3루"],["K9",0,"1루"]].forEach(([c,i,t])=>put("s1",c,t,G&&G.B[i]?"hr":"note",null,"text-align:center"));put("s1","J10","홈","note",null,"text-align:center");
+ const b=bat(),p=curP||TEAMS[SEL.my].pit[SEL.pi],bt=TEAMS[G?(G.top?G.my:G.opp):SEL.my],pt=TEAMS[G?(G.top?G.opp:G.my):SEL.opp];
+ const ov="overflow:visible;",bar=(v,col,half)=>{const w=Math.round(Math.max(0,Math.min(1,half?v*2-1:v*2))*100);return`background:linear-gradient(90deg,${col}55 ${w}%,transparent ${w}%);`},avgq=p.mix.reduce((a,m)=>a+m[2],0)/p.mix.length,best=p.mix.slice().sort((x,y)=>y[2]-x[2])[0][0];
+ put("s1","H12","매치업","t");
+ ["H","I","J","K","L"].forEach(c=>put("s1",c+"13",c==="H"?"":c==="I"?"타자":c==="K"?"투수":"","gh"));
+ const row=(r,lab,bv,pv,bst,pst,bc,pc,bj,pl)=>{put("s1","H"+r,lab,"note",null,"text-align:center");put("s1","I"+r,bv,bc||"",null,ov+(bst||""));put("s1","J"+r,"","",null,bj||"");put("s1","K"+r,pv,pc||"",null,ov+(pst||""));put("s1","L"+r,"","",null,pl||"")};
+ row(14,"이름",`${b.nm} · ${bt.co}`,`${p.nm} · ${pt.co}`,`color:${bt.col};`,`color:${pt.col};`,"b","b");
+ row(15,"유형",`${HDN[b.hd]} ${b.pos}`,`${p.hd==="L"?"좌완":"우완"} ${SLN[p.slot]}`);
+ row(16,"능력",`컨택 ${Math.round(b.con*100)}`,`제구 ${Math.round(p.ctl*100)}`,bar(b.con,"#5b9bd5"),bar(p.ctl,"#5b9bd5"),"","",bar(b.con,"#5b9bd5",1),bar(p.ctl,"#5b9bd5",1));
+ row(17,"",`파워 ${Math.round(b.pow*100)}`,`구위 ${Math.round(avgq*100)}`,bar(b.pow,"#ed7d31"),bar(avgq,"#ed7d31"),"","",bar(b.pow,"#ed7d31",1),bar(avgq,"#ed7d31",1));
+ row(18,"강점",`${HOTN[b.hot]} · ${CATN[b.likes]}`,`주무기 ${best}`);
+ row(19,"약점",CATN[b.weak],p.mix.map(m=>m[0]).join("·"));put("s1","H19","약점 / 구종","note",null,"text-align:center");
+ const same=b.hd!=="S"&&b.hd===p.hd;put("s1","H20","상성","note",null,"text-align:center");put("s1","I20",b.hd==="S"?"스위치히터 · 상성 없음":same?`${b.hd==="L"?"좌":"우"}투 vs ${b.hd==="L"?"좌":"우"}타 · 타자 불리`:"좌우 엇갈림 · 타자 유리","b",null,ov+(b.hd==="S"?"":same?"color:#c00000;":"color:#2e7d32;"));
+ if(G){const bs=(G.bs||{})[b.nm],ps=(G.ps||{})[p.nm];put("s1","H21","오늘","note",null,"text-align:center");put("s1","I21",bs?`${bs.ab}타수 ${bs.h}안타${bs.hr?` ${bs.hr}홈런`:""}${bs.k?` ${bs.k}삼진`:""}`:"첫 타석","",null,ov);put("s1","K21",ps?`${ps.k}탈삼진 · 피안타 ${ps.h}`:"-","",null,ov)}
+ put("s1","H22","경기 기록","t");["이닝","타자","구종","결과","비거리"].forEach((t,i)=>put("s1","HIJKL"[i]+"23",t,"gh"));
+ put("s1","N1","문자중계","t");["N","O","P"].forEach(c=>put("s1",c+"2",c==="N"?"최신순":"","gh"));
+ if(G)G.cast.forEach((x,k)=>{const r=3+k,CS={hd:["gh b","background:#e2efda;"],tb:["b",""],pc:["note",""],rs:["b",""],sc:["hr",""]}[x.c]||["",""];put("s1","N"+r,x.t,CS[0],null,"overflow:visible;white-space:nowrap;"+CS[1])});
+ if(G)G.log.forEach((l,k)=>l.forEach((v,i)=>put("s1","HIJKL"[i]+(24+k),v,i===4?"n":i===3&&/홈런|그랜드/.test(v)?"hr":i===3&&/안타|루타|볼넷/.test(v)?"ok":"")))}
+
+function newGame(){G={my:SEL.my,opp:SEL.opp,myP:SEL.pi,oppP:R_()*3|0,inn:1,top:true,outs:0,b:0,s:0,B:[0,0,0],R:[[0,0,0],[0,0,0]],H:[0,0],bi:[0,0],sel:0,loc:3,log:[],cast:[],pn:0};
+ try{localStorage.setItem("xlbb_sel",JSON.stringify(SEL))}catch(e){}
+ trails=[];labels=[];presQ=0;st="intro";introT=performance.now();curP=TEAMS[G.opp].pit[G.oppP];renderBoard();hud()}
+function startHalf(){labels=labels.filter(l=>l.ban);G.guess=null;G.newPA=1;G.pn=0;G.seq=[];{const ti=G.top?0:1,pn=(G.top?TEAMS[G.opp].pit[G.oppP]:TEAMS[G.my].pit[G.myP]).nm;if(G.inn>=2&&G.H[ti]===0){cast(`◆ ${pn} 노히트 진행 중`,"sc");labels.push({t:performance.now()+400,txt:`${pn} 노히트 진행 중`,ban:1})}}cast(`${G.inn}회${G.top?"초":"말"} ${TEAMS[G.top?G.my:G.opp].co} 공격 · 상대 투수 ${(G.top?TEAMS[G.opp].pit[G.oppP]:TEAMS[G.my].pit[G.myP]).nm}`,"hd");G.outs=0;G.b=0;G.s=0;G.B=[0,0,0];G.sel=0;trails=[];
+ curP=G.top?TEAMS[G.opp].pit[G.oppP]:TEAMS[G.my].pit[G.myP];
+ labels.push({t:performance.now(),txt:`${G.inn}회${G.top?"초 공격":"말 수비"} · 투수 ${curP.nm}`,ban:1});
+ say(`${G.inn}회${G.top?"초":"말"} · ${TEAMS[G.top?G.my:G.opp].co} 공격`);nextPitch(performance.now()+1500)}
+function mkPitch(n,kmh,h,at,q){kmh=Math.round(kmh+R_()*4-2);const base=PTY[n],k=.7+q*.6;return Object.assign({},base,{d:base.d*k,a:(base.a||0)*(n==="이퓨스"?1:k),n,kmh,T:18/(kmh/3.6)*2.3,h,w:at,t0:at+REL_T,hitAt:0,done:0,q,cpu:null})}
+function clutch(){const us=sum(G.R[0]),th=sum(G.R[1]);return G.B[1]||G.B[2]||(G.inn>=3&&Math.abs(us-th)<=2)}
+function nextPitch(at){labels=labels.filter(l=>l.ban);trails=[];swingT=-1;flight=null;
+ G.clutch=clutch();if(G.clutch&&(G.newPA||G.b+G.s===0)){const bl=G.B[0]&&G.B[1]&&G.B[2];labels.push({t:performance.now(),txt:(G.top?(bl?"만루 찬스!":"찬스! 득점권"):(bl?"만루 위기!":"위기! 득점권"))+` · ${bat().nm} 타석`,ban:1});G.newPA=0}
+ if(G.top){const p=curP,W=habW(p,G.b,G.s,G.seq||[]),tot=sum(W);let x=R_()*tot,m=p.mix[0];for(let i=0;i<p.mix.length;i++){x-=W[i];if(x<=0){m=p.mix[i];break}}
+  G.seen=G.seen||{};const sn=G.seen[p.nm]||0,cf=Math.min(.85,sn/9),tp=catProb(p,G.b,G.s,G.seq||[]);G.read={cf,sn,P:Object.fromEntries(GUESS.map(g=>[g,(1-cf)/3+cf*tp[g]]))};G.seen[p.nm]=sn+1;
+  const zp=.42+p.ctl*.25+(G.b===3?.2:0)-(G.s===2?.12:0),h=R_()<zp?.6+R_()*.55:(R_()<.5?1.24+R_()*.2:.3+R_()*.2);
+  pitch=mkPitch(m[0],m[1],h,at,m[2]);st="pitch"}
+ else{pitch=null;st="aim";recommend()}
+ renderBoard();hud()}
+const GC=c=>c==="knuck"?"break":c;
+function habW(p,b_,s_,last){const pi=p.mix.map((m,i)=>[i,m]).filter(x=>CAT(x[1][0])!=="fast").sort((x,y)=>y[1][2]-x[1][2])[0],put=pi?pi[0]:-1,ahead=s_>b_&&s_>0,behind=b_>=2&&b_>s_;
+ return p.mix.map((m,i)=>{const c=CAT(m[0]);let w=.4+m[2];if(b_===0&&s_===0)w*=c==="fast"?1.8:.8;if(ahead){w*=i===put?2.6:c==="fast"?.6:1;if(s_===2&&i===put)w*=1.4}if(behind)w*=c==="fast"?2.4:.6;
+  if(last.length>=2&&last.slice(-2).every(x=>x===c))w*=.45;return w})}
+function catProb(p,b_,s_,last){const w=habW(p,b_,s_,last),t=sum(w),o={fast:0,break:0,off:0};p.mix.forEach((m,i)=>o[GC(CAT(m[0]))]+=w[i]/t);return o}
+function habitTxt(p){const pi=p.mix.filter(m=>CAT(m[0])!=="fast").sort((x,y)=>y[2]-x[2])[0];return pi?`카운트 잡을 땐 직구, 유리하면 ${pi[0]} 결정구`:"직구 위주로 밀어붙임"}
+function cntState(){if(!G)return 0;if(G.b>=2&&G.b>G.s)return 1;if(G.s===2&&G.b<=1)return -1;return 0}
+function recommend(){const b=bat(),p=curP,last=(G.hist||[]).slice(-2);let best=0,bs=-9,why="";
+ p.mix.forEach((m,i)=>{const c=CAT(m[0]);let sc=m[2]+R_()*.1,w="구위 좋은 공";
+  if(c===b.weak){sc+=.5;w=`약점 ${CATN[c]} 공략`}if(c===b.likes)sc-=.4;if(b.hot==="low"&&c!=="fast")sc-=.25;if(b.hot==="high"&&c==="fast")sc-=.2;
+  if(last.length===2&&last.every(x=>x===c))sc-=.6;else if(last.includes(c))sc-=.15;
+  if(G.s===2&&c!=="fast"){sc+=.2;if(c!==b.weak)w="2스트라이크 결정구"}if(G.b===3&&c==="fast"){sc+=.35;w="볼 3개 · 스트라이크 필요"}
+  if(sc>bs){bs=sc;best=i;why=w}});
+ const c=CAT(p.mix[best][0]),fast=c==="fast";let loc,lw;
+ if(G.s===2&&G.b<3&&b.eye<.8){loc=fast?0:4;lw=`선구안 약한 타자 · 유인구 ${LOC[loc].n}`}
+ else if(fast){loc=b.hot==="high"?3:1;lw=b.hot==="high"?"높은 공 강한 타자라 직구는 낮게":"직구는 높게 꽂기"}
+ else{loc=b.hot==="low"&&G.b<3?4:3;lw=b.hot==="low"?"낮은 공 강한 타자 · 존 아래로 빼기":"변화구는 낮게 떨어뜨리기"}
+ if(G.b===3&&(loc===0||loc===4)){loc=fast?1:3;lw="볼 3개 · 존 안으로"}
+ G.sel=best;G.loc=loc;G.rec={sel:best,loc,why:`${why} · ${lw}`};say(`추천: ${p.mix[best][0]} · ${LOC[loc].n} — ${G.rec.why}`)}
+function resume(){const now=performance.now();if(st==="pitch"&&!flight&&pitch){pitch.w=now+800;pitch.t0=pitch.w+REL_T;pitch.hitAt=0;pitch.done=0;swingT=-1}if(st==="result")nextT=now+700;hud()}
+const gauge=now=>{const p=(now/(650+curP.ctl*450))%2;return p<1?p:2-p};
+function throwPitch(now){const p=curP,m=p.mix[G.sel],g=gauge(now),e=Math.abs(g-.5)*2,amp=e*(1.15-p.ctl*.5),mist=e>.7&&R_()<.6;
+ const h=mist?.82+R_()*.14:LOC[G.loc].h+(R_()*2-1)*.32*amp;
+ pitch=mkPitch(m[0],m[1]*(1-e*.02),h,now,m[2]);pitch.mist=mist;
+ feedback={t:now,txt:e<.15?"완벽한 제구!":e<.4?"좋은 제구":mist?"실투…":"제구 흔들림",p:e<.15};
+ cpuDecide();st="pitch";hud()}
+function cpuDecide(){G.hist=G.hist||[];const hc=G.hist.slice(-3),fq={};hc.forEach(x=>fq[x]=(fq[x]||0)+1);const top3=Object.keys(fq).sort((a,b)=>fq[b]-fq[a])[0],cg=top3&&R_()<.35+.2*(fq[top3]-1)?top3:GUESS[R_()*3|0];G.hist.push(CAT(pitch.n));
+ const b=bat(),p=pitch,c=CAT(p.n),zone=p.h>.55&&p.h<1.18,edge=zone&&(p.h<.68||p.h>1.06),hz=hot(b,p.h);
+ let sw=zone?(edge?.6:.78):.12+(1-b.eye)*.45+(c!=="fast"?p.q*.12:0);if(G.s===2)sw+=.12;if(G.b===3&&!zone)sw*=.5;if(p.mist)sw=.95;
+ if(R_()>=sw){p.cpu={sw:0};return}
+ let cp=(zone?(edge?.66:.82):.38)*(.72+b.con*.38)-p.q*.22*(c==="fast"?.6:1)+(b.likes===c?.08:0)-(b.weak===c?.1:0)+(hz?.07:0)+(b.hd==="S"?0:b.hd===curP.hd?-.06:.03)+(cg===c?.1:-.06);cp*=cntState()>0?1.1:cntState()<0?.88:1;p.cg=cg;if(p.mist)cp=.93;
+ if(R_()>=cp){p.cpu={sw:1,ct:0};return}
+ const foul=!p.mist&&R_()<.32-b.con*.1,r=R_()**Math.max(.35,1.5-b.pow*.7-(p.mist?.45:0)-(hz?.15:0));
+ let v=16+24*r*(.8+b.pow*.35),a=p.h>1.05?26+R_()*26:p.h<.7?-4+R_()*20:6+R_()*32;if(p.mist){a=20+R_()*16;v+=3}
+ p.cpu={sw:1,ct:1,foul,v,a}}
+
+function batterPose(now){
+ if(swingT>=0)return poseAt([[0,swingFrom],[70,B_SL],[CONTACT_MS,B_CT],[195,B_EX],[500,B_FN]],now-swingT);
+ if(st==="pitch"&&pitch){const t=now-pitch.w,land=REL_T+pitch.T*450;
+  if(t<300)return B_ST;if(t<760)return mix(B_ST,B_LD,ease((t-300)/460));return mix(B_LD,B_SD,ease(Math.min(1,(t-760)/(land-760))))}
+ return B_ST}
+function pitcherPose(now){const ks=pKeys(curP?curP.slot:TEAMS[SEL.my].pit[SEL.pi].slot);if(!pitch||st==="title"||st==="aim")return ks[0][1];return poseAt(ks,now-pitch.w)}
+function geo(){const s=figS(),gy=sy(0),bo=sx(0)-SWEETX*s,po=bo+Math.min(Math.max(130,(CW-PL-PR)*.5),(CW-PL-PR)*.62);return{s,gy,bo,po}}
+function ballPx(u){const{s,gy,po}=geo(),R=pKeys(curP.slot)[3][1].hT,rx=po-R[0]*s,cx=sx(0),p=prog(pitch,u);
+ let y=lerp(R[1],pitch.h+pitch.d,p)-pitch.d*Math.sign(p)*Math.abs(p)**pitch.l+(pitch.a||0)*Math.sin(Math.PI*Math.min(p,1))+(pitch.wb?.07*Math.sin(p*28):0);
+ return[lerp(rx,cx,p),gy-Math.max(.05,y)*s]}
+
+function lr(d){if(st==="title"){const NT=TEAMS.length;if(SEL.step===0){SEL.my=(SEL.my+d+NT)%NT;if(SEL.opp===SEL.my)SEL.opp=(SEL.opp+1)%NT}
+  else if(SEL.step===1){do{SEL.opp=(SEL.opp+d+NT)%NT}while(SEL.opp===SEL.my)}else SEL.pi=(SEL.pi+d+3)%3;curP=null;renderBoard();hud();return}
+ if(st==="aim"){const n=curP.mix.length;G.sel=(G.sel+d+n)%n;hud()}}
+function swing(now){
+ if(act!=="s1"||paused)return;
+ if(st==="title"){if(SEL.step<2){SEL.step++;hud()}else newGame();return}
+ if(st==="over"||st==="caught"){st="title";SEL.step=0;G=null;curP=null;pitch=null;trails=[];renderBoard();hud();return}
+ if(st==="aim"){throwPitch(now);return}
+ if(st!=="pitch"||!G.top||pitch.hitAt||now<pitch.w||(swingT>=0&&now-swingT<SW_CD))return;
+ swingFrom=batterPose(now);swingT=now;
+ const b=bat(),c=CAT(pitch.n),pl=b.hd==="S"?0:b.hd===curP.hd?-10:6,tol=Math.max(50,58+pl+b.con*45+(b.likes===c?12:0)-(b.weak===c?12:0)-(c!=="fast"?pitch.q*14:0)),err=now+CONTACT_MS-(pitch.t0+pitch.T*1000),gs=G.guess,gh=gs&&(gs===c||(gs==="break"&&c==="knuck")),cs_=cntState(),tol2=(gs?tol+(gh?(cs_>0?35:25):-15):tol)*(cs_>0?1.15:cs_<0?.85:1);
+ pitch.gh=gh;pitch.err=err;pitch.tol=tol2;if(Math.abs(err)<=400)pitch.swung=1;
+ if(Math.abs(err)>tol2){feedback={t:now+CONTACT_MS,txt:err<0?"너무 빠름":"너무 늦음"};return}
+ pitch.hitAt=now+CONTACT_MS}
+function mkFlight(v,a,foul,perfect){const hgt=pitch.h,off=(hgt*figS()-(sy(0)-sy(hgt)))/((CH-PT-PB)/V.Y1);
+ if(foul){flight={off,D:1e9,x:.1,y:hgt,vx:R_()<.5?-7:-3,vy:13,foul:1,pts:[[.1,hgt]]};st="flight";return}
+ const r=a*Math.PI/180,vx=v*Math.cos(r),vy=v*Math.sin(r);flight={slow:G&&G.clutch&&v>33,t:0,off,D:Math.max(5,vx*(vy+Math.sqrt(vy*vy+19.6*hgt))/9.8),x:0,y:hgt,vx,vy,a,pts:[[0,hgt]],perfect};st="flight"}
+function contact(now){const p=pitch;p.done=1;beep("hit");
+ if(p.cpu&&p.cpu.ct){mkFlight(p.cpu.v,Math.max(-5,Math.min(72,p.cpu.a)),p.cpu.foul,0);return}
+ const err=p.err,tol=p.tol,perfect=Math.abs(err)<15,q=1-Math.abs(err)/tol,b=bat(),hz=hot(b,p.h);
+ feedback={t:now,txt:(p.gh?"노림수 적중! ":"")+(perfect?"PERFECT!":(err<0?"빠름 ":"늦음 ")+Math.abs(err|0)+"ms"),p:perfect||p.gh};
+ if(perfect){hitStop=now+90;ch.classList.remove("shake");void ch.offsetWidth;ch.classList.add("shake")}
+ const v=(16+20*q**1.1+R_()*2+(perfect?2:0))*(.8+b.pow*.25)*(p.gh?1.06:1)+(hz?1.2:0)-(p.n==="너클볼"?2:0);
+ let a=perfect?29+R_()*8:28-err/tol*26+(p.h-.96)*55+(R_()*16-8);a=Math.max(-5,Math.min(72,a));
+ mkFlight(v,a,err>tol*.75||err<-tol*.85,perfect)}
+function classify(d,a,b){
+ if(d>=120)return{r:d>=150?"장외 홈런":"홈런",n:4};
+ if(a>58)return{r:"내야 플라이",o:1};
+ if(a<8)return R_()<.72-b.spd*.2?{r:"땅볼 아웃",o:1,gb:1}:{r:d<42?"내야안타":"안타",n:1};
+ if(a<=22){if(R_()<.3)return{r:"직선타 아웃",o:1};if(d<62)return{r:"안타",n:1};if(d<92)return R_()<.45+b.spd*.2?{r:"2루타",n:2}:{r:"안타",n:1};return R_()<.2+b.spd*.3?{r:"3루타",n:3}:{r:"2루타",n:2}}
+ if(d<75)return R_()<.85?{r:"뜬공 아웃",o:1,fly:1}:{r:"안타",n:1};
+ if(d<100)return R_()<.72?{r:"뜬공 아웃",o:1,fly:1}:{r:"2루타",n:2};
+ const x=R_();return x<.42?{r:"펜스 앞 아웃",o:1,fly:1}:x<.85?{r:"2루타",n:2}:{r:"3루타",n:3}}
+function adv(n){let r=0;const B=G.B,sp=bat().spd;if(n===4){r=1+sum(B);G.B=[0,0,0];return r}
+ const N=[0,0,0];for(let i=2;i>=0;i--)if(B[i]){const t=i+n+(n===1&&i===1?1:0)+(n===2&&i===0&&sp>.7?1:0);if(t>=3)r++;else N[t]=1}N[n-1]=1;G.B=N;return r}
+function walk(){const B=G.B;if(!B[0])B[0]=1;else if(!B[1])B[1]=1;else if(!B[2])B[2]=1;else return 1;return 0}
+function cast(t,c){if(!G)return;G.cast.unshift({t,c:c||""});G.cast.length=Math.min(G.cast.length,33)}
+function logp(bn,res,runs,d){G.log.unshift([`${G.inn}회${G.top?"초":"말"}`,bn,pitch?`${pitch.n} ${pitch.kmh}`:"",res+(runs?` (${runs}점)`:""),d!=null?d.toFixed(1):"-"]);G.log.length=Math.min(G.log.length,10)}
+function after(k,o){const now=performance.now(),ti=G.top?0:1,b=bat();let txt="",runs=0,hr=0,end=0;const pn=++G.pn,o0=G.outs;G.seq=G.seq||[];if(pitch)G.seq.push(CAT(pitch.n));
+ if(pn===1)cast(`타석 ${b.nm} (${HDN[b.hd]} ${b.pos})`,"tb");
+ cast(`${pn===1?"초구":pn+"구"} ${pitch?pitch.n+" "+pitch.kmh+"km":""} ${{ball:"볼",strike:"루킹 스트라이크",swing:"헛스윙",foul:"파울",play:"타격"}[k]}`.replace(/\s+/g," "),"pc");
+ if(k==="ball"){G.b++;txt=`볼 (${G.b}-${G.s})`;if(G.b>=4){runs=walk();txt="볼넷";logp(b.nm,"볼넷",runs,null);end=1}}
+ else if(k==="strike"||k==="swing"){G.s++;txt=(k==="swing"?"헛스윙":"스트라이크")+` (${G.b}-${G.s})`;if(G.s>=3){G.outs++;txt="삼진!";logp(b.nm,"삼진",0,null);end=1}}
+ else if(k==="foul"){if(G.s<2)G.s++;txt=`파울 (${G.b}-${G.s})`}
+ else{const loaded=G.B[0]&&G.B[1]&&G.B[2],lead0=Math.sign(sum(G.R[ti])-sum(G.R[1-ti]));if(o.n===4&&loaded)o.r="그랜드슬램";o.lead0=lead0;if(o.o){G.outs++;if(o.gb&&G.B[0]&&G.outs<3&&R_()<.45){G.outs++;G.B[0]=0;o.r="병살타"}if(o.fly&&G.outs<3&&G.B[2]&&o.d>=70){runs++;G.B[2]=0;o.r+="·희생플라이"}}
+  else{G.H[ti]++;runs=adv(o.n)}
+  txt=o.r;hr=o.n===4;logp(b.nm,o.r,runs,o.d);end=1;if(hr){fireworks();crowdT=now;beep("hr")}}
+ if(end){const P_=curP.nm;G.bs=G.bs||{};G.ps=G.ps||{};const BS=G.bs[b.nm]=G.bs[b.nm]||{ab:0,h:0,hr:0,k:0},PS=G.ps[P_]=G.ps[P_]||{k:0,h:0,ks:0},hit=k==="play"&&!o.o,K=k==="strike"||k==="swing",noH=G.H[ti]-(hit?1:0)===0;
+  if(k!=="ball")BS.ab++;if(hit){BS.h++;PS.h++}if(hit&&o.n===4)BS.hr++;if(K){BS.k++;PS.k++;PS.ks++}else PS.ks=0;
+  const ev=[];if(hit&&noH&&G.inn>=2)ev.push(`노히트 깨는 첫 안타!`);if(hit&&BS.h===BS.ab&&BS.h>=3)ev.push(`${b.nm} ${BS.ab}타수 ${BS.h}안타 맹타!`);else if(hit&&BS.h===2)ev.push(`${b.nm} 멀티히트!`);if(hit&&o.n===4&&BS.hr>=2)ev.push(`${b.nm} 멀티 홈런!`);
+  if(K&&PS.ks>=2)ev.push(`${P_} ${PS.ks}타자 연속 삼진!`);if(K&&PS.k===5)ev.push(`${P_} 오늘 5번째 탈삼진`);
+  G.evq=ev}
+ if(end){const oc=G.outs>o0?` · ${G.outs}아웃`:"",rr=runs?` · ${runs}점 득점`:"";
+  const rt=k==="ball"?"볼넷 출루":k==="strike"?"루킹 삼진":k==="swing"?"헛스윙 삼진":`${o.r}${o.d!=null&&o.d>=10?` (${o.d.toFixed(1)}m)`:""}`;
+  cast(`${b.nm} : ${rt}${oc}${rr}`,runs?"sc":"rs");(G.evq||[]).forEach((x,i)=>{cast("◆ "+x,"sc");labels.push({t:now+900+i*700,txt:x,ban:1})});G.evq=[];G.pn=0;G.seq=[]}
+ if(end){G.b=0;G.s=0;G.bi[ti]++;G.guess=null;G.newPA=1}
+ G.R[ti][G.inn-1]+=runs;if(runs)txt+=` · ${runs}점!`;
+ labels.push({t:now,txt,hr,x:o&&o.d!=null?Math.min(o.d,155):null});
+ const us=sum(G.R[0]),th=sum(G.R[1]);G.next="pitch";
+ if(runs){const lead1=Math.sign(sum(G.R[ti])-sum(G.R[1-ti])),l0=o&&o.lead0!=null?o.lead0:Math.sign(sum(G.R[ti])-runs-sum(G.R[1-ti]));
+  const walkoff=!G.top&&G.inn>=3&&th>us,big=walkoff?"끝내기!!":o&&o.r==="그랜드슬램"?"그랜드슬램!!":l0<=0&&lead1>0?"역전!":l0<0&&lead1===0?"동점!":"";
+  if(big){cast(`★ ${big.replace(/!+/,"!")} ${TEAMS[ti?G.opp:G.my].co} ${sum(G.R[0])}:${sum(G.R[1])}`,"sc");labels.push({t:now+250,txt:big+` ${runs}점`,big:1});fireworks();crowdT=now;beep("cheer");if(walkoff||big==="그랜드슬램!!")setTimeout(fireworks,500)}}
+ if(!G.top&&G.inn>=3&&th>us)G.next="over";
+ else if(G.outs>=3)G.next=G.top?(G.inn>=3&&th>us?"over":"half"):(G.inn>=3?"over":"half");
+ if(G.next==="half")labels.push({t:now+600,txt:"공수 교대",ban:1});
+ st="result";nextT=now+(o&&o.d!=null?1500:950)+(G.next!=="pitch"?700:0);renderBoard();hud()}
+function gameOver(){st="over";const us=sum(G.R[0]),th=sum(G.R[1]),res=us>th?"승":us<th?"패":"무";cast(`경기 종료 · ${TEAMS[G.my].co} ${us} : ${th} ${TEAMS[G.opp].co}`,"hd");
+ try{const RC=JSON.parse(localStorage.getItem("xlbb_rec")||"{}"),k=TEAMS[G.my].co;RC[k]=RC[k]||[0,0,0];RC[k]["승패무".indexOf(res)]++;localStorage.setItem("xlbb_rec",JSON.stringify(RC))}catch(e){}
+ rank();renderBoard();hud();say(`경기 종료 · ${TEAMS[G.my].co} ${us} : ${th} ${TEAMS[G.opp].co} (${res}) · 스페이스로 새 경기`);if(res==="승"){fireworks();crowdT=performance.now();beep("hr")}else beep("no")}
+
+function step(now,dt){
+ if(act!=="s1"||now<hitStop)return;
+ if(st==="intro"&&now-introT>2200){startHalf();return}
+ if(st==="pitch"){const arr=pitch.t0+pitch.T*1000;
+  if(!G.top&&pitch.cpu&&pitch.cpu.sw&&swingT<0){if(pitch.cpu.off==null)pitch.cpu.off=pitch.cpu.ct?0:(R_()<.5?-1:1)*(70+R_()*60);if(now>=arr-CONTACT_MS+pitch.cpu.off){swingFrom=batterPose(now);swingT=now;if(pitch.cpu.ct)pitch.hitAt=now+CONTACT_MS}}
+  if(pitch.hitAt&&!pitch.done&&now>=pitch.hitAt)contact(now);
+  else if(!pitch.hitAt&&now>arr+350){const zone=pitch.h>.55&&pitch.h<1.18;after((G.top?pitch.swung:swingT>=0)?"swing":zone?"strike":"ball")}}
+ if(st==="flight"){const f=flight;f.t=(f.t||0)+dt;const k=(f.foul?1.6:3.2)*dt*(f.slow&&f.t<.7?.4:1);f.vy-=9.8*k;f.x+=f.vx*k;f.y+=f.vy*k;f.pts.push([f.x,Math.max(0,f.y)]);
+  if(f.foul){if(f.y<=0||f.x<-15)after("foul");return}
+  if(f.y<=0||f.x>200){let dist=Math.max(0,f.x);if(f.y>0){const tl=(f.vy+Math.sqrt(f.vy*f.vy+19.6*f.y))/9.8;dist=f.x+f.vx*tl}
+   const o=classify(dist,f.a,bat());o.d=dist;trails.push({pts:f.pts,hr:o.n===4,off:f.off,D:f.D});after("play",o)}}
+ if(st==="result"&&now>nextT){if(G.next==="pitch")nextPitch(now+300);else if(G.next==="half"){if(G.top)G.top=false;else{G.inn++;G.top=true}startHalf()}else gameOver()}}
+
+function fireworks(){if(act!=="s1")return;const pal=["#f8696b","#ffeb84","#63be7b","#5b9bd5","#ffc000","#ed7d31"],cells=[];
+ for(let k=0;k<60;k++){const e=document.getElementById(COLS[Math.random()*16|0]+(1+(Math.random()*30|0)));if(e)cells.push(e)}
+ cells.forEach((e,i)=>setTimeout(()=>{if(act!=="s1")return;e.style.background=pal[i%6]+"99";setTimeout(()=>{if(act==="s1")paint(e.id)},450)},i*12))}
+
+// ---------- 팀장님 커서 ----------
+const presE=document.getElementById("pres"),av=document.getElementById("av");
+const pres={on:false,c:0,r:0,tc:0,tr:0,tm:null,mode:"hunt",steps:0,
+ spawn(){const narrow=wrap.clientWidth<620;this.on=true;this.mode="hunt";this.steps=0;
+  this.c=narrow?3+(Math.random()*2|0):9+(Math.random()*4|0);this.r=narrow?2+(Math.random()*2|0):2+(Math.random()*6|0);
+  this.tc=1+(Math.random()*3|0);this.tr=17+(Math.random()*4|0);av.classList.add("on");say("김팀장님이 이 통합 문서를 편집 중입니다 · ESC로 숨기",1);
+  this.show();clearInterval(this.tm);setTimeout(()=>{if(this.on)this.tm=setInterval(()=>this.tick(),340)},1100)},
+ show(){if(act==="s3"&&this.mode==="hunt"){presE.style.display="none";return}const e=document.getElementById(ref(this.c,this.r));presE.style.display="block";presE.style.left=e.offsetLeft-1+"px";presE.style.top=e.offsetTop-1+"px";presE.style.width=e.offsetWidth+2+"px";presE.style.height=e.offsetHeight+2+"px"},
+ tick(){if(act==="s1"){if(this.mode!=="hunt"){this.mode="hunt"}
+   if(this.c!==this.tc&&(Math.random()<.55||this.r===this.tr))this.c+=Math.sign(this.tc-this.c);else if(this.r!==this.tr)this.r+=Math.sign(this.tr-this.r);
+   this.show();if(this.c===this.tc&&this.r===this.tr&&!["pitch","flight","result","aim"].includes(st)){this.leave("김팀장님이 나갔습니다");return}const e=document.getElementById(ref(this.c,this.r)),x=e.offsetLeft+5,y=e.offsetTop+5;
+   if(x>ch.offsetLeft&&x<ch.offsetLeft+ch.offsetWidth&&y>ch.offsetTop&&y<ch.offsetTop+ch.offsetHeight&&["pitch","flight","result","aim"].includes(st))this.catch()}
+  else{this.mode="check";this.steps++;this.c=Math.max(0,Math.min(4,this.c+(Math.random()*3|0)-1));this.r=Math.max(3,Math.min(14,this.r+(Math.random()*3|0)-1));this.show();
+   if(this.steps>9){this.leave("위기 회피! 김팀장님이 나갔습니다")}}},
+ catch(){caughtMsg=["김팀장: 이건 무슨 KPI죠?","김팀장: 발사각…? 잠깐 얘기 좀 해요","김팀장: 홈런 목표는 누가 정했어요?"][Math.random()*3|0];
+  st="caught";beep("no");hud();this.leave("적발! 경기 몰수 · 스페이스로 새 경기",1)},
+ leave(t,w){this.on=false;clearInterval(this.tm);setTimeout(()=>{presE.style.display="none";av.classList.remove("on")},w?1500:0);say(t,w)},
+ onSheet(){if(this.on)this.show();else presE.style.display="none"}};
+
+// ---------- 그리기 ----------
+const FONT=()=>getComputedStyle(document.body).fontFamily;
+function ticks(a,b,n){const raw=(b-a)/n,mag=10**Math.floor(Math.log10(raw)),s=[1,2,5,10].map(m=>m*mag).find(x=>x>=raw),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(+v.toFixed(6));return o}
+function axes(c,xt,yt,xf,yf){ctx.font="11px "+FONT();ctx.fillStyle=c.sub;ctx.strokeStyle=c.line;ctx.lineWidth=1;
+ yt.forEach(t=>{const y=Math.round(yf(t.v))+.5;ctx.beginPath();ctx.moveTo(PL,y);ctx.lineTo(CW-PR,y);ctx.stroke();ctx.textAlign="right";ctx.fillText(t.l,PL-5,y+4)});
+ ctx.textAlign="center";xt.forEach(t=>{const x=xf(t.v);if(x>=PL-2&&x<=CW-PR+2)ctx.fillText(t.l,x,CH-5)})}
+function line(pts,col,w,dash){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([])}
+function dot(x,y,r,col,ring){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();if(ring){ctx.strokeStyle=ring;ctx.lineWidth=1;ctx.stroke()}}
+function boxLabel(txt,x,y,hot,c,big){ctx.font=(big?"700 15px ":"600 12px ")+FONT();const w=ctx.measureText(txt).width+14;x=Math.max(PL+w/2,Math.min(CW-PR-w/2,x));
+ ctx.fillStyle=hot?"#ed7d31":c.bg;ctx.fillRect(x-w/2,y-13,w,22);ctx.strokeStyle=hot?"#c55a11":"#a5a5a5";ctx.lineWidth=1;ctx.strokeRect(x-w/2+.5,y-12.5,w-1,21);ctx.fillStyle=hot?"#fff":c.ink;ctx.textAlign="center";ctx.fillText(txt,x,y+3)}
+// 사람 그리기 — 관절: 발끝·발목·무릎·골반·가슴·목·양어깨·팔꿈치·손
+const SKIN="#e9b98c",PANTS="#c9c9c9";
+function seg(X,pts,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();const p=pts.map(X);ctx.moveTo(...p[0]);
+ if(p.length===3){const m1=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],m2=[(p[1][0]+p[2][0])/2,(p[1][1]+p[2][1])/2];ctx.lineTo(...m1);ctx.quadraticCurveTo(...p[1],...m2);ctx.lineTo(...p[2])}else p.slice(1).forEach(q=>ctx.lineTo(...q));ctx.stroke()}
+function leg(X,hip,k,a,t,lw,col){seg(X,[hip,k],lw*1.25,col);seg(X,[k,a],lw*1.0,col);ctx.fillStyle="#262626";seg(X,[a,t],lw*.85,"#262626");const q=X(k);ctx.fillStyle=col;ctx.beginPath();ctx.arc(...q,lw*.55,0,7);ctx.fill()}
+function arm(X,s_,e,h,lw,col){seg(X,[s_,e],lw*.95,col);seg(X,[e,h],lw*.8,SKIN);ctx.fillStyle=col;const q=X(e);ctx.beginPath();ctx.arc(...q,lw*.42,0,7);ctx.fill();ctx.fillStyle=SKIN;const r=X(h);ctx.beginPath();ctx.arc(...r,lw*.5,0,7);ctx.fill()}
+// 선수별 체형·외모 (h=키, w=덩치, glasses=안경, hair=긴 머리) — 게임용 스타일
+const APP={오스틴:{h:1.03,w:1.2},문보경:{w:1.05},홍창기:{w:.95},구자욱:{h:1.03,w:.95},디아즈:{h:1.05,w:1.3},최형우:{h:.98,w:1.25},김도영:{w:.95},카스트로:{h:.98,w:1.05},나성범:{h:1.02,w:1.15},
+ 강백호:{h:1.02,w:1.3},노시환:{h:1.03,w:1.25},페라자:{h:.97,w:1.15},양의지:{h:.99,w:1.25},박찬호:{h:.98,w:.9},정수빈:{h:.96,w:.88},최원준:{h:.98,w:.92},힐리어드:{h:1.07,w:1.2},김현수:{w:1.15},
+ 최정:{h:.98,w:1.1},박성한:{h:.98,w:.95},에레디아:{w:1.15},레이예스:{h:1.02,w:1.15},황성빈:{h:.95,w:.88},한동희:{w:1.3},박민우:{h:.97,w:.9},김주원:{w:.95},이우성:{w:1.1},이주형:{w:.95},최주환:{h:.97,w:1.1},어준서:{h:.98,w:.9},
+ 톨허스트:{h:1.06,w:1.1},손주영:{h:1.05},원태인:{w:1.1},김재윤:{h:1.04,w:1.15},오러클린:{h:1.04},올러:{h:1.05,w:1.1},네일:{h:1.05},양현종:{w:1.1},문동주:{h:1.06},류현진:{h:1.03,w:1.3},
+ 곽빈:{h:1.02,w:1.1,hair:1},고영표:{h:1.04},소형준:{h:1.04},김광현:{h:1.02,w:.98},화이트:{h:1.05,w:1.1},다케다:{h:1.03},박세웅:{h:1.02,glasses:1},김원중:{h:1.05,hair:1},김진욱:{w:.95},김영규:{h:1.03},안우진:{h:1.05},하영민:{w:.95},주승우:{h:1.02}};
+function fig(P,ox,gy,s,dir,col,kind,name){
+ const ap=APP[name]||{},hh=ap.h||1,ww=ap.w||1,X=p=>[ox+dir*p[0]*s*(.85+.15*ww),gy-p[1]*s*hh],lw=Math.max(2.4,s*.105*ww**1.6);
+ ctx.lineCap="round";ctx.lineJoin="round";
+ const isB=kind==="b",sBk=isB?P.sB:P.sG,sFr=isB?P.sF:P.sT;
+ // 뒤쪽 팔·다리 (어둡게)
+ ctx.globalAlpha=.62;
+ leg(X,P.hip,P.kB,P.aB,P.tB,lw,PANTS);
+ if(isB)arm(X,P.sB,P.eB,P.h,lw,col);else{arm(X,P.sG,P.eG,P.hG,lw,col);ctx.fillStyle="#6b3e1f";ctx.beginPath();ctx.arc(...X(P.hG),Math.max(3,.1*s),0,7);ctx.fill()}
+ ctx.globalAlpha=1;
+ // 몸통 (골반→가슴→목 곡선)
+ const hp=X(P.hip),c_=X(P.ch),n=X(P.nk);
+ ctx.strokeStyle=col;ctx.lineWidth=lw*2.3*(ww>1.2?1.15:1);ctx.beginPath();ctx.moveTo(...hp);ctx.quadraticCurveTo(...c_,...n);ctx.stroke();
+ seg(X,[sBk,sFr],lw*1.25,col);
+ ctx.fillStyle=PANTS;ctx.beginPath();ctx.arc(...hp,lw*1.15,0,7);ctx.fill();ctx.fillStyle="#262626";ctx.fillRect(hp[0]-lw*1.15,hp[1]-lw*1.25,lw*2.3,lw*.45);
+ leg(X,P.hip,P.kF,P.aF,P.tF,lw,PANTS);
+ // 머리
+ const[hx,hy]=X(P.hd),r=Math.max(3.5,.12*s);ctx.fillStyle=SKIN;ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.fill();
+ ctx.fillStyle=isB?"#1f2d4d":col;ctx.beginPath();ctx.arc(hx-dir*r*.08,hy-r*.12,r*1.1,Math.PI*.92,Math.PI*2.08);ctx.fill();
+ ctx.fillRect(dir>0?hx:hx-r*1.75,hy-r*.38,r*1.75,r*.3);
+ if(isB){ctx.beginPath();ctx.arc(hx-dir*r*.35,hy+r*.1,r*.45,0,7);ctx.fill()}
+ if(ap.hair){ctx.strokeStyle="#2b1d14";ctx.lineWidth=Math.max(1.5,r*.35);ctx.beginPath();ctx.moveTo(hx-dir*r*.6,hy+r*.1);ctx.quadraticCurveTo(hx-dir*r*1.3,hy+r*1.1,hx-dir*r*.9,hy+r*1.9);ctx.stroke();ctx.beginPath();ctx.moveTo(hx-dir*r*.3,hy+r*.4);ctx.quadraticCurveTo(hx-dir*r*.9,hy+r*1.3,hx-dir*r*.4,hy+r*1.8);ctx.stroke()}
+ if(ap.glasses){ctx.strokeStyle="#1a1a1a";ctx.lineWidth=Math.max(1,r*.14);ctx.fillStyle="#cfe8ff";ctx.beginPath();ctx.arc(hx+dir*r*.5,hy+r*.08,r*.38,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(hx+dir*r*.2,hy);ctx.lineTo(hx-dir*r*.3,hy-r*.05);ctx.stroke()}
+ ctx.fillStyle="#262626";ctx.beginPath();ctx.arc(hx+dir*r*.55,hy+r*.05,Math.max(1,r*.14),0,7);ctx.fill();
+ if(isB){// 배트 (3D 회전 투영, 끝으로 갈수록 굵게)
+  const th=P.th*Math.PI/180,ph=P.ph*Math.PI/180,vx=Math.cos(th)*Math.cos(ph),vy=Math.sin(th),hh=X(P.h),pt=t=>[hh[0]+dir*vx*t*s,hh[1]-vy*t*s];
+  ctx.strokeStyle="#8b5a2b";ctx.lineWidth=lw*.4;ctx.beginPath();ctx.moveTo(...pt(-.07));ctx.lineTo(...pt(BAT*.5));ctx.stroke();
+  ctx.lineWidth=lw*.62;ctx.beginPath();ctx.moveTo(...pt(BAT*.45));ctx.lineTo(...pt(BAT*.8));ctx.stroke();
+  ctx.lineWidth=lw*.8;ctx.beginPath();ctx.moveTo(...pt(BAT*.75));ctx.lineTo(...pt(BAT));ctx.stroke();
+  ctx.fillStyle="#5e3b1c";ctx.beginPath();ctx.arc(...pt(-.07),lw*.32,0,7);ctx.fill();
+  const hF=P.rel>.5?[P.eF[0]+.06,P.eF[1]-.22]:[P.h[0]+vx*.09,P.h[1]+vy*.09];
+  arm(X,P.sF,P.eF,hF,lw,col)}
+ else arm(X,P.sT,P.eT,P.hT,lw,col);
+ if(name){const[nx,ny]=X(P.hd),r2=Math.max(3.5,.12*s);nameTags.push({name,nx,ty:Math.min(ny-r2-8,gy-2.6*s-4),col})}}
+let nameTags=[];
+function drawNames(){const bg=getComputedStyle(document.body).backgroundColor;nameTags.forEach(t=>{ctx.font="600 11px "+FONT();ctx.textAlign="center";const w=ctx.measureText(t.name).width+8;ctx.fillStyle=bg;ctx.globalAlpha=.92;ctx.fillRect(t.nx-w/2,t.ty-12,w,15);ctx.globalAlpha=1;ctx.fillStyle=t.col;ctx.fillText(t.name,t.nx,t.ty);t.w=w});
+}
+
+const LOGO={};
+function loadLogo(co){try{const d=localStorage.getItem("xlbb_logo_"+co);if(d){const im=new Image();im.src=d;LOGO[co]=im}else delete LOGO[co]}catch(e){}}
+function logoTeam(){return TEAMS[st==="title"&&SEL.step===1?SEL.opp:G?G.my:SEL.my]}
+const lgf=document.getElementById("lgf");
+function pickLogo(){lgf.value="";lgf.click()}
+lgf.addEventListener("change",()=>{const f=lgf.files[0];if(!f)return;const t=logoTeam(),im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{const cv2=document.createElement("canvas");cv2.width=cv2.height=200;const k=Math.min(200/im.width,200/im.height),w=im.width*k,h=im.height*k;cv2.getContext("2d").drawImage(im,(200-w)/2,(200-h)/2,w,h);URL.revokeObjectURL(u);
+  try{localStorage.setItem("xlbb_logo_"+t.co,cv2.toDataURL("image/png"))}catch(e){}const im2=new Image();im2.src=cv2.toDataURL("image/png");LOGO[t.co]=im2;say(`${t.nm} 엠블럼을 바꿨어요 (이 브라우저에만 저장)`)};im.src=u});
+document.getElementById("lgb").addEventListener("click",pickLogo);
+let titleHit=[],aimHit=[];const PER_ROW=6;
+function drawTitle(c,now){const mid=(PL+CW)/2,pw=CW-PL-PR;titleHit=[];
+ ctx.fillStyle=c.bg;ctx.fillRect(0,0,CW,CH);
+ const head=["우리 팀을 고르세요","상대 팀을 고르세요","선발 투수를 고르세요"][SEL.step];
+ // 상단: 현재 매치업
+ const hr=Math.max(11,Math.min(16,CH*.05)),hy=hr+6;badge(mid-hr*3,hy,hr,TEAMS[SEL.my],SEL.step===0);badge(mid+hr*3,hy,hr,TEAMS[SEL.opp],SEL.step===1);
+ ctx.fillStyle=c.ink;ctx.textAlign="center";ctx.font="800 12px "+FONT();ctx.fillText("VS",mid,hy+4);
+ ctx.font="700 13px "+FONT();ctx.fillText(head,mid,hy+hr+18);
+ const top=hy+hr+26,bottom=CH-22;
+ if(SEL.step<2){const rows=Math.ceil(TEAMS.length/PER_ROW),cellW=pw/PER_ROW,cellH=(bottom-top)/rows,r=Math.max(10,Math.min(cellW*.3,cellH*.32));
+  TEAMS.forEach((t,i)=>{const row=Math.floor(i/PER_ROW),inRow=row<rows-1?PER_ROW:TEAMS.length-PER_ROW*(rows-1),col=i%PER_ROW,x=PL+pw/2+(col-(inRow-1)/2)*cellW,y=top+cellH*(row+.42);
+   const cur=SEL.step===0?SEL.my:SEL.opp,dis=SEL.step===1&&i===SEL.my;ctx.globalAlpha=dis?.3:1;badge(x,y,r,t,i===cur);
+   ctx.font=(i===cur?"700 ":"500 ")+Math.max(10,Math.min(12,r*.6))+"px "+FONT();ctx.fillStyle=i===cur?c.ink:c.sub;ctx.textAlign="center";ctx.fillText(dis?"우리 팀":t.co==="KOR"?"국가대표":t.nm.split(" ")[1],x,y+r+13);
+   ctx.globalAlpha=1;titleHit.push({x,y,r:r+8,i})});
+  const t=TEAMS[SEL.step===0?SEL.my:SEL.opp];ctx.font="11px "+FONT();ctx.fillStyle=c.sub;ctx.fillText(`타자 ${t.bat.map(b=>b.nm).join("·")} / 투수 ${t.pit.map(p=>p.nm).join("·")}`,mid,CH-6)}
+ else{const ps=TEAMS[SEL.my].pit,cw=Math.min(170,pw/3.3),ch2=Math.min(70,bottom-top-6),y0=top+(bottom-top-ch2)/2;
+  ps.forEach((p,i)=>{const x=mid+(i-1)*(cw+10),on=i===SEL.pi;ctx.fillStyle=on?TEAMS[SEL.my].col:c.bg;ctx.strokeStyle=on?"#ffc000":c.line;ctx.lineWidth=on?3:1;ctx.fillRect(x-cw/2,y0,cw,ch2);ctx.strokeRect(x-cw/2,y0,cw,ch2);
+   ctx.fillStyle=on?"#fff":c.ink;ctx.textAlign="center";ctx.font="700 14px "+FONT();ctx.fillText(p.nm,x,y0+20);ctx.font=(cw<140?"10px ":"11px ")+FONT();ctx.fillText(`${p.hd==="L"?"좌완":"우완"} ${SLN[p.slot]}`,x,y0+37);let ptxt=p.mix.map(m=>m[0]).slice(0,3).join("·");while(ctx.measureText(ptxt).width>cw-8&&ptxt.includes("·"))ptxt=ptxt.slice(0,ptxt.lastIndexOf("·"));ctx.fillText(ptxt,x,y0+53);
+   titleHit.push({x,y:y0+ch2/2,r:cw/2,i,box:1})});
+  ctx.font="11px "+FONT();ctx.fillStyle=c.sub;ctx.fillText(ps[SEL.pi].desc,mid,CH-6)}
+}
+function setGuess(i){if(!G||!G.top||(st==="pitch"&&pitch&&performance.now()>pitch.t0))return;const g=GUESS[i];G.guess=G.guess===g?null:g;hud()}
+function titlePick(i){if(SEL.step===0){SEL.my=i;if(SEL.opp===i)SEL.opp=(i+1)%TEAMS.length}else if(SEL.step===1){if(i===SEL.my)return;SEL.opp=i}else SEL.pi=i;curP=null;renderBoard();hud()}
+function badge(x,y,r,t,sel){const L=LOGO[t.co];if(L&&L.complete&&L.naturalWidth){ctx.save();if(sel){ctx.strokeStyle="#ffc000";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r*1.25,0,7);ctx.stroke()}ctx.drawImage(L,x-r*1.15,y-r*1.15,r*2.3,r*2.3);ctx.restore();return}
+ ctx.save();ctx.fillStyle=t.col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(2,r*.08);ctx.beginPath();ctx.arc(x,y,r*.84,0,7);ctx.stroke();
+ if(sel){ctx.strokeStyle="#ffc000";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r+4,0,7);ctx.stroke()}
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font=`800 ${Math.round(r*(t.co.length>2?.5:.62))}px `+FONT();ctx.fillText(t.co,x,y+r*.2);ctx.restore()}
+function draw(now){if(act==="s3"||!CW)return;const c=C();ctx.clearRect(0,0,CW,CH);
+ if(BOSS&&act==="s1"){const Q=["1Q","2Q","3Q","4Q"],SA=[118,126,131,142],TG=[120,125,130,140],PY=[104,110,115,121],n=4,bw=(CW-PL-PR)/n,bx=i=>PL+bw*(i+.5),by=v=>CH-PB-(v-90)/60*(CH-PT-PB);
+  axes(c,Q.map((l,i)=>({v:i,l})),[90,100,110,120,130,140,150].map(v=>({v,l:v+"억"})),bx,by);
+  SA.forEach((v,i)=>{ctx.fillStyle="#4472c4";const w=Math.min(46,bw*.42);ctx.fillRect(bx(i)-w/2,by(v),w,by(90)-by(v));ctx.fillStyle=c.sub;ctx.font="11px "+FONT();ctx.textAlign="center";ctx.fillText(v,bx(i),by(v)-5)});
+  line(PY.map((v,i)=>[bx(i),by(v)]),"#a5a5a5",2);PY.forEach((v,i)=>dot(bx(i),by(v),3,"#a5a5a5"));line(TG.map((v,i)=>[bx(i),by(v)]),"#ed7d31",2,[5,4]);return}
+ if(act==="s2"){const bx=i=>PL+10+i*(CW-PL-PR-20)/11,by=v=>CH-PB-(v-25)/30*(CH-PT-PB);
+  axes(c,M.map((_,i)=>({v:i,l:(i+1)+"월"})).filter((_,i)=>CW>380||i%2===0),[25,30,35,40,45,50,55].map(v=>({v,l:v+"억"})),bx,by);
+  line(P.map((v,i)=>[bx(i),by(v)]),"#a5a5a5",2);line(M.map((v,i)=>[bx(i),by(v)]),"#4472c4",2.25);M.forEach((v,i)=>dot(bx(i),by(v),3,"#4472c4"));
+  line([[bx(0),by(30.5)],[bx(11),by(47)]],"#ed7d31",1.5,[5,4]);return}
+ setV();const{s,gy,bo,po}=geo();
+ const fp=(x,y,off,D)=>[sx(x),sy(y+(off||0)*Math.max(0,1-x/(D||1e9)))];
+ axes(c,[0,30,60,90,120,150].map(v=>({v,l:v+"m"})),[0,10,20,30,40,50].map(v=>({v,l:v})),sx,sy);
+ // 야구장: 잔디 줄무늬(플롯 영역 채우기), 내야 흙(영역 계열), 관중석(막대 계열 '전년'), 조명탑(오차 막대)
+ for(let x=0,i=0;x<120;x+=12,i++){if(i%2)continue;ctx.fillStyle="#70ad47";ctx.globalAlpha=.05;ctx.fillRect(sx(x),PT,sx(x+12)-sx(x),gy-PT)}
+ ctx.globalAlpha=.09;ctx.fillStyle="#c55a11";ctx.beginPath();ctx.moveTo(sx(-4),gy);[[-4,.6],[6,1.4],[18,1.6],[29,1.1],[33,0]].forEach(p=>ctx.lineTo(sx(p[0]),sy(p[1])));ctx.closePath();ctx.fill();
+ const ct=(now-crowdT)/1000,bw=sx(2.4)-sx(0);ctx.fillStyle="#a5a5a5";
+ const cl=G&&G.clutch&&["pitch","aim","result"].includes(st);for(let x=125,i=0;x<V.X1-1;x+=2.8,i++){let hh=6+(x-125)*.62;if(ct<2)hh+=Math.max(0,Math.sin(ct*12+i*1.3))*3.2*(1-ct/2);if(cl)hh+=Math.max(0,Math.sin(now/140+i*1.7))*1.4;ctx.globalAlpha=(cl?.1:0)+.24+(i%3)*.04;ctx.fillRect(sx(x),sy(hh),bw,gy-sy(hh))}
+ ctx.globalAlpha=.55;ctx.fillStyle="#7f7f7f";ctx.fillRect(sx(120),sy(3.4),Math.max(3,sx(121.5)-sx(120)),gy-sy(3.4));
+ ctx.globalAlpha=.4;ctx.strokeStyle="#7f7f7f";ctx.lineWidth=1;[139,158].forEach(x=>{if(x>V.X1)return;const lx=Math.round(sx(x))+.5;ctx.beginPath();ctx.moveTo(lx,sy(30));ctx.lineTo(lx,sy(47));ctx.moveTo(lx-5,sy(47));ctx.lineTo(lx+5,sy(47));ctx.stroke()});ctx.globalAlpha=1;
+ const fx=Math.round(sx(120))+.5;line([[fx,gy],[fx,sy(V.Y1)]],"#c00000",1.5,[5,4]);if(!labels.some(l=>l.ban&&now>=l.t)){ctx.fillStyle="#c00000";ctx.textAlign="left";ctx.font="11px "+FONT();ctx.fillText("목표 120m",fx+4,PT+12)}
+ trails.forEach(t=>{line(t.pts.map(p=>fp(p[0],p[1],t.off,t.D)),t.hr?"#ed7d3188":"#a5a5a588",1.25);const l=t.pts[t.pts.length-1];dot(sx(Math.min(l[0],V.X1)),sy(l[1]),3.5,t.hr?"#ed7d31":"#a5a5a5")});
+ // 마운드, 홈플레이트, 스트라이크 존
+ ctx.fillStyle=c.sub;ctx.globalAlpha=.2;ctx.beginPath();ctx.ellipse(po+.3*s,gy,1.5*s,.14*s,0,Math.PI,0);ctx.fill();ctx.globalAlpha=1;
+ ctx.fillStyle=c.sub;ctx.fillRect(sx(0)-.22*s,gy-2,.44*s,2);
+ if(st==="aim"||st==="pitch"){ctx.strokeStyle="#5b9bd5";ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.fillStyle="#5b9bd514";const zx=sx(0)-.2*s,zy=gy-1.18*s;ctx.fillRect(zx,zy,.4*s,.63*s);ctx.strokeRect(zx,zy,.4*s,.63*s);ctx.setLineDash([])}
+ const offT=G?(G.top?G.my:G.opp):SEL.my,defT=G?(G.top?G.opp:G.my):SEL.opp,pp=curP||TEAMS[SEL.my].pit[SEL.pi];
+ nameTags=[];fig(pitcherPose(now),po,gy,s,-1,TEAMS[defT].col,"p",pp.nm);
+ fig(batterPose(now),bo,gy,s,1,TEAMS[offT].col,"b",(G?bat():TEAMS[offT].bat[0]).nm);
+ if(st==="pitch"&&now>=pitch.t0&&!pitch.done){const u=(now-pitch.t0)/1000/pitch.T;if(u<1.35){const[x,y]=ballPx(u);
+  for(let k=1;k<=4;k++){const[tx,ty]=ballPx(u-k*.03);ctx.globalAlpha=.12*(5-k);dot(tx,ty,2.5,c.sub)}ctx.globalAlpha=1;
+  const hintOn=u<.22&&G&&G.top;dot(x,y,Math.max(3.2,.07*s),"#fff",hintOn?CATCOL[CAT(pitch.n)]:c.ink);if(hintOn){ctx.strokeStyle=CATCOL[CAT(pitch.n)];ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,Math.max(3.2,.07*s)+3,0,7);ctx.stroke()}
+  if(u<.7&&x<po-2.2*s-40&&x>bo+1.4*s+40){ctx.fillStyle=c.sub;ctx.textAlign="center";ctx.font="11px "+FONT();ctx.fillText(`(${pitch.n}, ${pitch.kmh}km/h)`,x,y-10)}}}
+ if(st==="flight"){const f=flight,pts=f.pts.map(p=>fp(p[0],p[1],f.off,f.D)),l=pts[pts.length-1];line(pts,f.perfect?"#ed7d31":"#4472c4",2.25);dot(Math.min(l[0],CW-PR),l[1],4.5,f.perfect?"#ed7d31":"#4472c4","#fff")}
+ drawNames();
+ // 노림수 칩 (공격)
+ aimHit=[];
+ if(G&&G.top&&st==="pitch"){const y0=PT+44,SN={fast:"직구",break:"변화구",off:"체인지업"};let gf=11,ws;do{ctx.font="600 "+gf+"px "+FONT();ws=GUESS.map(g=>ctx.measureText(`${1} ${SN[g]}`).width+(gf+12));gf--}while(gf>8&&sum(ws)+12>CW-PR-PL-90);gf++;let x=Math.max(PL+84,Math.min(CW-PR-sum(ws)-16,(PL+CW)/2-(sum(ws)+12)/2));
+  ctx.font="11px "+FONT();ctx.fillStyle=c.sub;ctx.textAlign="left";const RD=G.read||{cf:0,P:{fast:1/3,break:1/3,off:1/3}},nd=Math.round(RD.cf/.85*5);ctx.fillText("노림수 1·2·3  ·  투수 읽기 "+"●".repeat(nd)+"○".repeat(5-nd),x,y0-8);
+  G.pbD=G.pbD||{fast:1/3,break:1/3,off:1/3};GUESS.forEach(g=>G.pbD[g]+=(RD.P[g]-G.pbD[g])*.12);const x00=x;
+  GUESS.forEach((g,i)=>{const on=G.guess===g;ctx.fillStyle=on?CATCOL[g]:c.bg;ctx.strokeStyle=on?"#ffc000":c.line;ctx.lineWidth=on?2:1;ctx.fillRect(x,y0,ws[i],22);ctx.strokeRect(x+.5,y0+.5,ws[i]-1,21);
+   ctx.fillStyle=on?"#fff":c.ink;ctx.font=(on?"700 ":"500 ")+gf+"px "+FONT();ctx.textAlign="left";ctx.fillText(`${i+1} ${SN[g]}`,x+6,y0+15);
+   if(!on){ctx.fillStyle=CATCOL[g];ctx.beginPath();ctx.arc(x+ws[i]-8,y0+11,3.5,0,7);ctx.fill()}aimHit.push({k:"guess",i,x,y:y0,w:ws[i],h:22});
+   const pv=G.pbD[g];ctx.fillStyle=c.line;ctx.fillRect(x,y0+25,ws[i],4);ctx.fillStyle=CATCOL[g];ctx.globalAlpha=.85;ctx.fillRect(x,y0+25,ws[i]*Math.min(1,pv),4);ctx.globalAlpha=1;ctx.fillStyle=c.sub;ctx.font="10px "+FONT();ctx.textAlign="right";ctx.fillText(Math.round(pv*100)+"%",x+ws[i],y0+40);x+=ws[i]+6});
+  if(RD.cf>=.45){ctx.fillStyle=c.sub;ctx.font="10px "+FONT();ctx.textAlign="left";ctx.fillText("읽은 버릇: "+habitTxt(curP),x00,y0+40)}}
+ // 투구 조작 UI
+ if(st==="aim"){const ms=curP.mix,y0=PT+44;let fz=11;ctx.font="600 "+fz+"px "+FONT();while(fz>8&&ms.reduce((a,m)=>a+ctx.measureText(m[0]).width+16+6,0)>CW-PR-PL-90){fz--;ctx.font="600 "+fz+"px "+FONT()}
+  const ws=ms.map(m=>ctx.measureText(m[0]).width+16),tw=ws.reduce((a,b)=>a+b,0)+(ms.length-1)*6;let x=Math.max(PL+84,Math.min(CW-PR-tw-4,po-tw/2));
+  ctx.fillStyle=c.sub;ctx.textAlign="left";ctx.font="11px "+FONT();ctx.fillText("① 구종  ← →",x,y0-13);
+  ms.forEach((m,i)=>{const on=i===G.sel;ctx.fillStyle=on?TEAMS[G.my].col:c.bg;ctx.strokeStyle=on?"#ffc000":c.line;ctx.lineWidth=on?2:1;ctx.fillRect(x,y0,ws[i],22);ctx.strokeRect(x+.5,y0+.5,ws[i]-1,21);
+   ctx.fillStyle=on?"#fff":c.ink;ctx.font=(on?"700 ":"500 ")+fz+"px "+FONT();ctx.textAlign="center";ctx.fillText(m[0],x+ws[i]/2,y0+15);if(G.rec&&G.rec.sel===i){ctx.fillStyle="#ed7d31";ctx.font="700 9px "+FONT();ctx.fillText("추천",x+ws[i]/2,y0-3)}aimHit.push({k:"sel",i,x,y:y0,w:ws[i],h:22});x+=ws[i]+6});
+  const m=ms[G.sel];ctx.font="11px "+FONT();ctx.fillStyle=c.sub;ctx.textAlign="center";const cxm=Math.max(PL+84+tw/2,Math.min(CW-PR-tw/2-4,po));if(!(y0+74>gy-1.75*s-26))ctx.fillText(`${m[1]}km/h · 위력 ${"★".repeat(Math.round(m[2]*5))}${"☆".repeat(5-Math.round(m[2]*5))}`,cxm,y0+36);
+  // ② 코스 사다리 (스트라이크 존 옆)
+  const nar=CW<480,sp=nar?12:15,lx=nar?PL+10:sx(0)+.4*s+10,ly0=nar?PT+(gy-PT)*.42:gy-5*sp-4;ctx.textAlign="left";ctx.fillStyle=c.sub;ctx.font="11px "+FONT();if(!(y0+74>gy-1.75*s-26&&ly0-20<y0+44))ctx.fillText("② 코스 ↑↓",lx,ly0-8);
+  LOC.forEach((L,i)=>{const yy=ly0+i*sp+6,on=i===G.loc,ball=i===0||i===4;ctx.fillStyle=on?"#ed7d31":ball?c.line:"#5b9bd555";ctx.fillRect(lx,yy-sp/2,on?14:10,sp-2);ctx.fillStyle=on?c.ink:c.sub;ctx.font=(on?"700 ":"")+(nar?9:10)+"px "+FONT();ctx.fillText(L.n+(G.rec&&G.rec.loc===i?" ★":""),lx+18,yy+3);aimHit.push({k:"loc",i,x:lx-4,y:yy-sp/2-1,w:70,h:sp})});
+  const tx=sx(0),ty=gy-LOC[G.loc].h*s;ctx.strokeStyle="#ed7d31";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(tx,ty,5,0,7);ctx.moveTo(tx-8,ty);ctx.lineTo(tx+8,ty);ctx.moveTo(tx,ty-8);ctx.lineTo(tx,ty+8);ctx.stroke();
+  // ③ 제구 게이지
+  const gw=Math.min(170,(CW-PL-PR)*(y0+74>gy-1.75*s-26?.28:.3)),nameTop=gy-1.75*s-26,tight=y0+74>nameTop,gyy=tight?y0+30:y0+60,ladR=sx(0)+.4*s+90,ladT=gy-5*(CW<480?12:15)-16,gx=tight?Math.min(CW-PR-gw-6,Math.max(PL+190,cxm-gw/2+50)):(gyy+14>ladT&&cxm-gw/2<ladR)?Math.min(CW-PR-gw-4,ladR+8):cxm-gw/2,gv=gauge(now);
+  ctx.fillStyle=c.sub;ctx.font="11px "+FONT();if(tight){ctx.textAlign="right";ctx.fillText("③ 초록에서 Space",gx-6,gyy+9)}else{ctx.textAlign="center";ctx.fillText("③ 바늘이 초록 칸에 올 때 스페이스!",gx+gw/2,gyy-6)}
+  ctx.fillStyle=c.line;ctx.fillRect(gx,gyy,gw,10);ctx.fillStyle="#ffeb84";ctx.fillRect(gx+gw*.3,gyy,gw*.4,10);ctx.fillStyle="#63be7b";ctx.fillRect(gx+gw*.42,gyy,gw*.16,10);
+  ctx.fillStyle=c.ink;ctx.fillRect(gx+gw*gv-1.5,gyy-4,3,18);aimHit.push({k:"throw",x:gx-10,y:gyy-20,w:gw+20,h:40})}
+ if(feedback&&now>=feedback.t&&now-feedback.t<900){ctx.globalAlpha=1-(now-feedback.t)/900;ctx.font="700 12px "+FONT();ctx.fillStyle=feedback.p?"#ed7d31":c.sub;ctx.textAlign="left";const tg=nameTags[G&&!G.top?0:1]||{nx:bo,ty:gy-2.45*s,w:40};ctx.textAlign="left";ctx.fillText(feedback.txt,tg.nx+tg.w/2+6,tg.ty-(now-feedback.t)/60);ctx.globalAlpha=1}
+ // 주자 다이아몬드 + 카운트 (분산형 표식처럼)
+ if(G&&gy-2.2*s-22>PT+66){const dx=PL+22,dy=PT+46,d=8,dia=(x,y,on)=>{ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle=on?"#ffc000":"transparent";ctx.strokeStyle=c.sub;ctx.lineWidth=1;ctx.fillRect(-4,-4,8,8);ctx.strokeRect(-4,-4,8,8);ctx.restore()};
+  dia(dx,dy-d,G.B[1]);dia(dx-d,dy,G.B[2]);dia(dx+d,dy,G.B[0]);
+  ctx.font="10px "+FONT();ctx.textAlign="left";[["B",G.b,3,"#63be7b"],["S",G.s,2,"#ffc000"],["O",G.outs,2,"#f8696b"]].forEach(([t,v,n,col],i)=>{ctx.fillStyle=c.sub;ctx.fillText(t,dx+20,dy-8+i*11);for(let j=0;j<n;j++){ctx.fillStyle=j<v?col:c.line;ctx.beginPath();ctx.arc(dx+32+j*9,dy-11+i*11,3,0,7);ctx.fill()}});
+  const cs2=cntState();if(cs2&&G.next!=="half"){ctx.font="600 10px "+FONT();ctx.fillStyle=cs2>0?"#2e7d32":"#c00000";ctx.textAlign="left";ctx.fillText(cs2>0?"타자 유리":"투수 유리",dx-8,dy+30)}
+  (G.seq||[]).slice(-8).forEach((q,i)=>{ctx.fillStyle=CATCOL[q]||c.sub;ctx.beginPath();ctx.arc(dx-4+i*9,dy+40,3,0,7);ctx.fill()})}
+ labels=labels.filter(l=>now-l.t<1800);{const bs=labels.filter(l=>l.ban&&now>=l.t);if(bs.length>1)labels=labels.filter(l=>!l.ban||l===bs[bs.length-1]||now<l.t)}
+ const bigOn=labels.some(l=>l.big&&now>=l.t);
+ labels.forEach(l=>{if(now<l.t||(bigOn&&!l.big&&!l.ban))return;ctx.globalAlpha=Math.max(0,Math.min(1,1-(now-l.t-1300)/500));
+  if(l.big){boxLabel(l.txt,(PL+CW)/2,PT+(gy-PT)*.36,1,c,1)}else if(l.ban)boxLabel(l.txt,(PL+CW)/2,PT+(gy-PT)*.52,0,c);else if(l.x!=null)boxLabel(l.txt,sx(l.x),Math.min(sy(l.hr?40:34),gy-2.6*s-40),l.hr,c,l.hr);else boxLabel(l.txt,(bo+po)/2+.6*s,Math.min(gy-2.4*s-14,gy-60),0,c);ctx.globalAlpha=1});
+ const mid=(PL+CW)/2,my=sy(38);
+ if(st==="intro"){const r=Math.max(16,Math.min(40,CH*.13,(CW-PL-PR)*.11)),by=PT+(gy-PT)*.42,gap=Math.min(r*3.2,(CW-PL-PR)/2-r-30);
+  ctx.fillStyle=c.bg;ctx.globalAlpha=.8;ctx.fillRect(PL,PT,CW-PL-PR,gy-PT);ctx.globalAlpha=1;
+  badge(mid-gap,by,r,TEAMS[G.my]);badge(mid+gap,by,r,TEAMS[G.opp]);
+  ctx.fillStyle=c.ink;ctx.textAlign="center";ctx.font=`800 ${Math.round(r*.8)}px `+FONT();ctx.fillText("VS",mid,by+r*.28);
+  ctx.font="600 12px "+FONT();ctx.fillStyle=c.sub;ctx.fillText(TEAMS[G.my].nm,mid-gap,by+r+16);ctx.fillText(TEAMS[G.opp].nm,mid+gap,by+r+16);
+  ctx.globalAlpha=.6+.4*Math.sin(now/180);boxLabel("PLAY BALL!",mid,by+r+42,1,c,1);ctx.globalAlpha=1}
+ if(st==="title")drawTitle(c,now);
+ if(st==="over"){const us=sum(G.R[0]),th=sum(G.R[1]);boxLabel(`경기 종료  ${TEAMS[G.my].co} ${us} : ${th} ${TEAMS[G.opp].co}`,mid,my,us>th,c,1);boxLabel(us>th?"승리! 스페이스로 새 경기":us<th?"패배… 스페이스로 새 경기":"무승부 · 스페이스로 새 경기",mid,my+28,0,c)}
+ if(st==="caught"){ctx.fillStyle="#d83b0122";ctx.fillRect(PL,PT,CW-PL-PR,gy-PT);boxLabel("적발!",mid,my-14,1,c,1);boxLabel(caughtMsg,mid,my+14,0,c)}}
+
+let last=performance.now();
+let paused=0,pauseAt=0;const pzB=document.getElementById("pz");
+let BOSS=0;
+function setBoss(on){BOSS=on?1:0;closeMenu();
+ if(BOSS){if(!paused)setPause(true);chartSel=false;A=[0,1];B=[0,1];say("준비")}else{chartSel=true;if(paused)say("일시정지 · P 키로 계속")}
+ ["lgb","pz"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=BOSS?"none":""});
+ kgLast="#";renderBoard();setLegend();drawSel();if(!BOSS){nb.textContent="차트 1";fv.textContent='=SERIES("타구",J3:J12,L3:L12,1)'}}
+function setPause(on){const now=performance.now();if(on===!!paused)return;
+ if(on){if(!["pitch","flight","result","aim","intro"].includes(st))return;paused=1;pauseAt=now;say("일시정지 · P 키로 계속")}
+ else{const d=now-pauseAt;paused=0;if(pitch){pitch.w+=d;pitch.t0+=d;if(pitch.hitAt)pitch.hitAt+=d}if(swingT>=0)swingT+=d;nextT+=d;hitStop+=d;crowdT+=d;introT+=d;labels.forEach(l=>l.t+=d);if(feedback)feedback.t+=d;say("준비")}
+ pzB.innerHTML=paused?ICPL+" 계속":ICPA+" 일시정지"}
+pzB.addEventListener("click",()=>setPause(!paused));
+const kgd=document.getElementById("kgd");
+function kgPos(){const show=act==="s1"&&!BOSS&&ch.style.display!=="none"&&kgE.children.length;kgd.style.display=show?"block":"none";if(!show)return;kgd.style.left=ch.offsetLeft+"px";kgd.style.top=ch.offsetTop+ch.offsetHeight+6+"px";kgd.style.width=ch.offsetWidth+"px"}
+function loop(now){keyGuide();kgPos();const dt=Math.min(.05,(now-last)/1000);last=now;if(paused||BOSS){draw(pauseAt);if(!BOSS)drawPause()}else{step(now,dt);draw(now)}requestAnimationFrame(loop)}
+function drawPause(){if(act!=="s1")return;const c=C();ctx.fillStyle=c.bg;ctx.globalAlpha=.55;ctx.fillRect(PL,PT,CW-PL-PR,CH-PT-PB);ctx.globalAlpha=1;boxLabel("일시정지 · P 키 또는 아래 계속 버튼",(PL+CW)/2,CH*.45,1,c,1)}
+const ro=new ResizeObserver(()=>resize());ro.observe(cv);
+addEventListener("resize",()=>{place();drawSel();if(pres.on)pres.show()});
+
+let rs=null;
+ch.querySelectorAll(".hd").forEach(hd=>{
+ hd.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();hd.setPointerCapture(e.pointerId);
+  rs={d:hd.dataset.d,x:e.clientX,y:e.clientY,l:ch.offsetLeft,t:ch.offsetTop,w:ch.offsetWidth,h:ch.offsetHeight};say("차트 크기 조정 중…")});
+ hd.addEventListener("pointermove",e=>{if(!rs)return;const dx=e.clientX-rs.x,dy=e.clientY-rs.y,d=rs.d;let{l,t,w,h}=rs;
+  if(d.includes("e"))w+=dx;if(d.includes("w")){w-=dx;l+=dx}if(d.includes("s"))h+=dy;if(d.includes("n")){h-=dy;t+=dy}
+  const nw=Math.max(360,Math.min(1600,w)),nh=Math.max(290,Math.min(1000,h));if(d.includes("w"))l+=w-nw;if(d.includes("n"))t+=h-nh;
+  chBox={l:Math.max(44,l),t:Math.max(24,t),w:nw,h:nh};place();nb.textContent=`${Math.round(nw/37.8*100)/100}cm × ${Math.round(nh/37.8*100)/100}cm`});
+ const end=()=>{if(!rs)return;rs=null;say("준비");try{localStorage.setItem("xlhr_chbox",JSON.stringify(chBox))}catch(e){}nb.textContent="차트 1"};
+ hd.addEventListener("pointerup",end);hd.addEventListener("pointercancel",end);
+ hd.addEventListener("dblclick",e=>{e.stopPropagation();chBox=null;try{localStorage.removeItem("xlhr_chbox")}catch(e){}place();say("차트 크기 초기화")})});
+ch.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();commit();chartSel=true;drawSel();
+ nb.textContent="차트 1";fv.textContent=act==="s2"||BOSS?'=SERIES("매출",A3:A14,B3:B14,1)':'=SERIES("타구",J3:J12,L3:L12,1)';stat.textContent="";if(act!=="s1"||BOSS)return;
+ const r=ch.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;
+ if(st==="title"){const cr=cv.getBoundingClientRect(),mx=e.clientX-cr.left,my=e.clientY-cr.top,h=titleHit.find(o=>o.box?Math.abs(mx-o.x)<o.r&&Math.abs(my-o.y)<40:Math.hypot(mx-o.x,my-o.y)<o.r);
+  if(h){const cur=SEL.step===0?SEL.my:SEL.step===1?SEL.opp:SEL.pi;if(h.i===cur)swing(performance.now());else titlePick(h.i)}return}
+ if(G&&G.top&&["pitch","result"].includes(st)){const cr=cv.getBoundingClientRect(),mx=e.clientX-cr.left,my=e.clientY-cr.top,h=aimHit.find(o=>o.k==="guess"&&mx>=o.x&&mx<=o.x+o.w&&my>=o.y&&my<=o.y+o.h);if(h){setGuess(h.i);return}}
+ if(st==="aim"){const cr=cv.getBoundingClientRect(),mx=e.clientX-cr.left,my=e.clientY-cr.top,h=aimHit.find(o=>mx>=o.x&&mx<=o.x+o.w&&my>=o.y&&my<=o.y+o.h);
+  if(h&&h.k==="sel"){G.sel=h.i;hud();return}if(h&&h.k==="loc"){G.loc=h.i;hud();return}}
+ swing(performance.now())});
+
+// ---------- 엑셀 기능: 서식 · 실행 취소 · 복사/붙여넣기 · 우클릭 메뉴 ----------
+const clone=o=>o?JSON.parse(JSON.stringify(o)):undefined;
+const HIST=[],REDO=[];
+function cellsOf(c0,r0,c1,r1){const a=[];for(let c=c0;c<=c1;c++)for(let r=r0;r<=r1;r++)a.push(ref(c,r));return a}
+function record(refs,label){HIST.push({sh:act,cells:refs.map(r=>[r,clone(S[act][r])]),label});if(HIST.length>100)HIST.shift();REDO.length=0}
+function restore(stack,other){const h=stack.pop();if(!h)return;if(h.sh!==act)setSheet(h.sh);other.push({sh:h.sh,cells:h.cells.map(([r])=>[r,clone(S[h.sh][r])]),label:h.label});
+ h.cells.forEach(([r,d])=>{if(d)S[h.sh][r]=d;else delete S[h.sh][r];if(h.sh===act)paint(r)});drawSel();saved();say((stack===HIST?"실행 취소: ":"다시 실행: ")+(h.label||"편집"))}
+const undo=()=>restore(HIST,REDO),redo=()=>restore(REDO,HIST);
+function FX_CSS(fx){return !fx?"":(fx.b?"font-weight:700;":"")+(fx.i?"font-style:italic;":"")+(fx.u?"text-decoration:underline;":"")+(fx.fill?`background:${fx.fill};`:"")+(fx.col?`color:${fx.col};`:"")+(fx.al?`text-align:${fx.al};`:"")+(fx.bd?"box-shadow:inset 0 0 0 1px #262626;":"")+(fx.fs?`font-size:${fx.fs}px;`:"")}
+function fmtNum(d){const fx=d.fx;if(!fx||fx.nf==null)return d.v;const x=num(d.raw??d.v);if(x==null)return d.v;const dp=fx.dp??(fx.nf==="pct"?0:0);
+ if(fx.nf==="pct")return(x*100).toLocaleString("ko-KR",{minimumFractionDigits:dp,maximumFractionDigits:dp})+"%";
+ if(fx.nf==="won")return"₩"+x.toLocaleString("ko-KR",{minimumFractionDigits:dp,maximumFractionDigits:dp});
+ return x.toLocaleString("ko-KR",{minimumFractionDigits:dp,maximumFractionDigits:dp})}
+function applyFmt(fn,label){if(chartSel)return;const[c0,r0,c1,r1]=rng(),refs=cellsOf(c0,r0,c1,r1);record(refs,label);
+ refs.forEach(r=>{let d=S[act][r];if(!d){d=S[act][r]={v:"",c:"",f:"",st:""}}d.fx=d.fx||{};fn(d.fx,d);if(d.fx.nf!=null&&d.raw==null)d.raw=d.v;paint(r)});drawSel();saved()}
+function curFx(){const d=S[act][ref(A[0],A[1])];return(d&&d.fx)||{}}
+function cmd(k){const f=curFx();
+ const T={b:["굵게",x=>x.b=!f.b],i:["기울임꼴",x=>x.i=!f.i],u:["밑줄",x=>x.u=!f.u],bd:["테두리",x=>x.bd=!f.bd],fill:["채우기 색",x=>x.fill=f.fill?null:"#ffff00"],col:["글꼴 색",x=>x.col=f.col?null:"#c00000"],
+  "al-left":["왼쪽 맞춤",x=>x.al="left"],"al-center":["가운데 맞춤",x=>x.al="center"],"al-right":["오른쪽 맞춤",x=>x.al="right"],
+  "fs+":["글꼴 크기 크게",x=>x.fs=Math.min(28,(x.fs||13)+1)],"fs-":["글꼴 크기 작게",x=>x.fs=Math.max(8,(x.fs||13)-1)],
+  won:["통화",x=>x.nf="won"],pct:["백분율",x=>x.nf="pct"],comma:["쉼표 스타일",x=>x.nf="comma"],"dec+":["자릿수 늘림",x=>{x.nf=x.nf||"comma";x.dp=Math.min(6,(x.dp||0)+1)}],"dec-":["자릿수 줄임",x=>{x.nf=x.nf||"comma";x.dp=Math.max(0,(x.dp||0)-1)}]};
+ if(T[k])return applyFmt(T[k][1],T[k][0]);
+ if(k==="copy")return copySel(false);if(k==="cut")return copySel(true);if(k==="paste")return pasteSel();if(k==="undo")return undo();if(k==="redo")return redo();
+ if(k==="save"){saved();say("저장됨");return}
+ if(k==="sum")return autoSum();if(k==="clear")return clearSel();if(k==="ins")return rowOp(1);if(k==="del")return rowOp(-1);if(k==="note")return addNote()}
+// 복사/붙여넣기 + 움직이는 점선
+let CB=null;const ants=document.createElement("div");ants.className="ants";wrap.appendChild(ants);
+function showAnts(){if(!CB||CB.sh!==act){ants.style.display="none";return}const[c0,r0,c1,r1]=CB.box,a=document.getElementById(ref(c0,r0)),b=document.getElementById(ref(c1,r1));
+ Object.assign(ants.style,{display:"block",left:a.offsetLeft-3+"px",top:a.offsetTop-3+"px",width:b.offsetLeft+b.offsetWidth-a.offsetLeft+6+"px",height:b.offsetTop+b.offsetHeight-a.offsetTop+6+"px"})}
+function copySel(cut){if(chartSel)return;const box=rng(),[c0,r0,c1,r1]=box,cells=[];for(let c=c0;c<=c1;c++)for(let r=r0;r<=r1;r++)cells.push([c-c0,r-r0,clone(S[act][ref(c,r)])]);
+ CB={sh:act,box,cells,cut};showAnts();say(cut?"잘라내기 · 붙여넣을 곳을 선택하고 Ctrl+V":"복사 · 붙여넣을 곳을 선택하고 Ctrl+V");
+ try{const rows=[];for(let r=r0;r<=r1;r++){const row=[];for(let c=c0;c<=c1;c++){const d=S[act][ref(c,r)];row.push(d?d.v:"")}rows.push(row.join("\t"))}navigator.clipboard&&navigator.clipboard.writeText(rows.join("\n")).catch(()=>{})}catch(e){}}
+function pasteSel(){if(chartSel||!CB)return;const dc=A[0],dr=A[1],w=CB.box[2]-CB.box[0],h=CB.box[3]-CB.box[1],tgt=cellsOf(dc,dr,Math.min(15,dc+w),Math.min(NR,dr+h));
+ const src=CB.cut&&CB.sh===act?cellsOf(...CB.box):[];record([...new Set([...tgt,...src])],CB.cut?"잘라내기":"붙여넣기");
+ if(CB.cut&&CB.sh===act)src.forEach(r=>{delete S[act][r];paint(r)});
+ CB.cells.forEach(([x,y,d])=>{const c=dc+x,r=dr+y;if(c>15||r>NR)return;const k=ref(c,r);if(d)S[act][k]=clone(d);else delete S[act][k];paint(k)});
+ B=[Math.min(15,dc+w),Math.min(NR,dr+h)];if(CB.cut)CB=null;showAnts();drawSel();saved();say("붙여넣기 완료")}
+function clearSel(){if(chartSel)return;const refs=cellsOf(...rng());record(refs,"내용 지우기");refs.forEach(r=>{delete S[act][r];paint(r)});saved();drawSel()}
+function autoSum(){if(chartSel)return;const[c0,r0,c1,r1]=rng();let col=c0,r=r1+1;if(c0===c1&&r0===r1){let rr=r0-1;while(rr>0&&num(S[act][ref(c0,rr)]?.v)!=null)rr--;if(rr===r0-1){say("합계할 숫자가 위에 없어요");return}r=r0;const f=`=SUM(${ref(c0,rr+1)}:${ref(c0,r0-1)})`;record([ref(c0,r0)],"자동 합계");put(act,ref(c0,r0),evalF(f),"n",f);saved();drawSel();return}
+ const refs=[];for(let c=c0;c<=c1;c++)refs.push(ref(c,Math.min(NR,r)));record(refs,"자동 합계");for(let c=c0;c<=c1;c++){const f=`=SUM(${ref(c,r0)}:${ref(c,r1)})`;put(act,ref(c,Math.min(NR,r)),evalF(f),"n b",f)}saved();drawSel()}
+function rowOp(dir){if(chartSel)return;const[,r0,,r1]=rng(),n=r1-r0+1,refs=[];for(const c of COLS)for(let r=r0;r<=NR;r++)refs.push(c+r);record(refs,dir>0?"행 삽입":"행 삭제");
+ const old={};refs.forEach(r=>old[r]=S[act][r]);refs.forEach(r=>delete S[act][r]);
+ for(const c of COLS)for(let r=r0;r<=NR;r++){const from=dir>0?r-n:r+n;if(dir>0&&r<r0+n)continue;if(from>=r0&&from<=NR&&old[c+from])S[act][c+r]=old[c+from]}
+ refs.forEach(paint);saved();drawSel();say(dir>0?`${n}개 행 삽입`:`${n}개 행 삭제`)}
+function addNote(){if(chartSel)return;const k=ref(A[0],A[1]);record([k],"메모");const d=S[act][k]||(S[act][k]={v:"",c:"",f:"",st:""});d.note="나:\n메모";paint(k);saved()}
+// 리본 버튼
+document.querySelectorAll("[data-cmd]").forEach(b=>{b.style.cursor="pointer";b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",()=>{commit();cmd(b.dataset.cmd)})});
+function ribbonState(){const f=chartSel?{}:curFx();document.querySelectorAll("[data-cmd]").forEach(b=>{const k=b.dataset.cmd,on=(k==="b"&&f.b)||(k==="i"&&f.i)||(k==="u"&&f.u)||(k==="bd"&&f.bd)||(k==="al-"+f.al)||(k==="pct"&&f.nf==="pct")||(k==="won"&&f.nf==="won")||(k==="comma"&&f.nf==="comma");b.classList.toggle("act",!!on)})}
+// 우클릭 메뉴
+const cmE=document.createElement("div");cmE.className="cmenu";document.body.appendChild(cmE);
+const MENU_CELL=[["cut","잘라내기","Ctrl+X"],["copy","복사","Ctrl+C"],["paste","붙여넣기","Ctrl+V"],0,["ins","삽입..."],["del","삭제..."],["clear","내용 지우기","Del"],0,["sum","자동 합계"],["note","새 메모"],0,["-","셀 서식...","Ctrl+1"],["-","드롭다운 목록에서 선택..."],["-","하이퍼링크..."]];
+const MENU_CHART=[["-","잘라내기"],["-","복사"],["-","붙여넣기 옵션:"],0,["-","다시 설정하여 스타일에 맞추기"],["-","차트 종류 변경..."],["-","데이터 선택..."],["-","차트 이동..."],0,["-","차트 영역 서식..."]];
+function openMenu(x,y,items){cmE.innerHTML="";items.forEach(it=>{if(!it){const h=document.createElement("hr");cmE.append(h);return}const d=document.createElement("div");d.className="mi"+(it[0]==="-"?" dis":"");const a=document.createElement("span");a.textContent=it[1];d.append(a);if(it[2]){const k=document.createElement("small");k.textContent=it[2];d.append(k)}
+  if(it[0]!=="-")d.addEventListener("click",()=>{closeMenu();cmd(it[0])});cmE.append(d)});
+ cmE.style.display="block";const w=cmE.offsetWidth,h=cmE.offsetHeight;cmE.style.left=Math.min(x,innerWidth-w-4)+"px";cmE.style.top=Math.min(y,innerHeight-h-4)+"px"}
+function closeMenu(){cmE.style.display="none"}
+addEventListener("pointerdown",e=>{if(!cmE.contains(e.target))closeMenu()},true);
+g.addEventListener("contextmenu",e=>{const t=e.target.closest("td[id]");if(!t)return;e.preventDefault();commit();const[c,r]=parseRef(t.id),[c0,r0,c1,r1]=rng();if(chartSel||c<c0||c>c1||r<r0||r>r1){chartSel=false;A=[c,r];B=[c,r];drawSel()}openMenu(e.clientX,e.clientY,MENU_CELL)});
+ch.addEventListener("contextmenu",e=>{e.preventDefault();openMenu(e.clientX,e.clientY,MENU_CHART)});
+document.querySelector(".wrap").addEventListener("contextmenu",e=>{if(!e.target.closest("td[id]")&&!e.target.closest(".ch"))e.preventDefault()});
+addEventListener("keydown",e=>{
+ if(editing){if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();commit();selectCell(A[0]+(e.key==="Tab"?1:0),A[1]+(e.key==="Enter"?1:0))}else if(e.key==="Escape"){e.preventDefault();commit(true)}return}
+ if(e.key==="Escape"){e.preventDefault();closeMenu();if(act==="s1")setBoss(!BOSS);return}
+ if(BOSS&&!editing){if(e.key.startsWith("Arrow")&&!e.ctrlKey){e.preventDefault();const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];chartSel=false;selectCell(A[0]+d[0],A[1]+d[1]);return}
+  if(e.code==="Space"||/^[pPㅔlLㅣ0-3]$/.test(e.key)){e.preventDefault();return}}
+ if(e.ctrlKey||e.metaKey){const k=e.key.toLowerCase(),M={z:"undo",y:"redo",c:"copy",x:"cut",v:"paste",b:"b",i:"i",u:"u",ㅋ:"copy",ㅌ:"cut",ㅍ:"paste",ㅋ:"copy",ㅠ:"b",ㅑ:"i",ㅕ:"u",ㅈ:"undo",ㅛ:"redo"};
+  if(k==="a"&&!chartSel){e.preventDefault();A=[0,1];B=[15,NR];drawSel();return}
+  if(M[k]&&(!chartSel||k==="z"||k==="y")){e.preventDefault();cmd(M[k]);return}}
+ if(e.altKey&&e.key==="="){e.preventDefault();cmd("sum");return}
+ if(act==="s1"&&(chartSel||st==="title")&&["title","over"].includes(st)&&(e.key==="l"||e.key==="L"||e.key==="ㅣ")){e.preventDefault();pickLogo();return}
+ if(act==="s1"&&st==="title"&&chartSel&&(e.key==="ArrowUp"||e.key==="ArrowDown")&&SEL.step<2){e.preventDefault();const NT=TEAMS.length,d=e.key==="ArrowDown"?PER_ROW:-PER_ROW,k=SEL.step===0?"my":"opp";let v=SEL[k]+d;if(v<0||v>=NT)return;if(SEL.step===1&&v===SEL.my)v+=d>0?1:-1;if(v>=0&&v<NT)titlePick(v);return}
+ if(act==="s1"&&st==="title"&&chartSel&&e.key==="Backspace"){e.preventDefault();if(SEL.step>0){SEL.step--;hud()}return}
+ if(act==="s1"&&st==="title"&&chartSel&&e.key==="Delete"){e.preventDefault();const t=logoTeam();try{localStorage.removeItem("xlbb_logo_"+t.co)}catch(e2){}delete LOGO[t.co];say(`${t.nm} 기본 배지로 되돌림`);return}
+ if(act==="s1"&&G&&G.top&&["pitch","result"].includes(st)&&/^[0-3]$/.test(e.key)&&!editing){e.preventDefault();if(e.key==="0"){G.guess=null;hud()}else setGuess(+e.key-1);return}
+ if((e.key==="p"||e.key==="P"||e.key==="ㅔ")&&act==="s1"&&(chartSel||paused||["aim","pitch","flight","result","intro"].includes(st))){e.preventDefault();setPause(!paused);return}
+ if(paused&&act==="s1"&&(e.code==="Space"||e.key.startsWith("Arrow"))){e.preventDefault();return}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saved();say("저장됨");return}
+ if(act==="s1"&&(chartSel||["aim","title","over","caught"].includes(st))){
+  if(e.code==="Space"){e.preventDefault();swing(performance.now());return}
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){if(["title","aim"].includes(st)){e.preventDefault();lr(e.key==="ArrowRight"?1:-1);return}}
+  if((e.key==="ArrowUp"||e.key==="ArrowDown")&&st==="aim"){e.preventDefault();G.loc=Math.max(0,Math.min(4,G.loc+(e.key==="ArrowDown"?1:-1)));hud();return}
+  if(/^[123]$/.test(e.key)&&st==="aim"){e.preventDefault();G.myP=+e.key-1;curP=TEAMS[G.my].pit[G.myP];G.sel=0;labels.push({t:performance.now(),txt:`투수 교체 → ${curP.nm} (${SLN[curP.slot]})`,ban:1});cast(`투수 교체 : ${curP.nm} 등판`,"rs");renderBoard();hud();return}}
+ if(e.key.startsWith("Arrow")){e.preventDefault();if(chartSel){selectCell(0,1);return}const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(e.shiftKey){B=[Math.max(0,Math.min(15,B[0]+d[0])),Math.max(1,Math.min(NR,B[1]+d[1]))];drawSel()}else selectCell(A[0]+d[0],A[1]+d[1]);return}
+ if(chartSel)return;
+ if(e.key==="Enter"){e.preventDefault();selectCell(A[0],A[1]+1);return}
+ if(e.key==="Tab"){e.preventDefault();selectCell(A[0]+1,A[1]);return}
+ if(e.key==="F2"){e.preventDefault();edit(null);return}
+ if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();clearSel();return}
+ if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();edit(e.key)}});
+
+
+
+
+
+
+
+TEAMS.forEach(t=>loadLogo(t.co));rank();resize();place();renderBoard();drawSel();hud();requestAnimationFrame(loop);
+}
+</script>
+<script>
+/* 방문 기록 (taek.ai): /api/visit 에 경로와 ?from= 꼬리표만. 같은 브라우저는 처음 한 번만 (src/lib/first-time.ts 와 같은 방식) */
+(function(){try{var p='/game/homerun',k='seen:visit:'+p;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1');}catch(e){}
+  var body=JSON.stringify({path:p,from:new URLSearchParams(location.search).get('from')});
+  if(navigator.sendBeacon)navigator.sendBeacon('/api/visit',new Blob([body],{type:'application/json'}));
+  else fetch('/api/visit',{method:'POST',body:body,keepalive:true,headers:{'content-type':'application/json'}});}catch(e){}})();
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@ var F="https://aimcswldllmydxjopdtx.supabase.co/functions/v1/taek";
 function m(u){return typeof u==="string"&&u.indexOf("/api/")===0?F+u.slice(4):u}
 var of=window.fetch;window.fetch=function(i,o){if(typeof i==="string")i=m(i);else if(i instanceof URL&&i.origin===location.origin&&i.pathname.indexOf("/api/")===0)i=F+i.pathname.slice(4)+i.search;return of.call(this,i,o)};
 if(navigator.sendBeacon){var ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){var t=m(u);if(t!==u&&d instanceof Blob)d=new Blob([d],{type:"text/plain"});return ob(t,d)}}
-var STATIC=/^\/(cheer|jamsil|gwanghwamun|mallang|jikgwan)(\/|$)/;
+var STATIC=/^\/(cheer|jamsil|gwanghwamun|mallang|jikgwan|game)(\/|$)/;
 document.addEventListener("submit",function(e){var f=e.target,w=f&&f.querySelector&&f.querySelector('[name="word"]');if(!w)return;e.preventDefault();e.stopImmediatePropagation();
 var en=location.pathname.indexOf("/en")===0,b=f.querySelector("button[type=submit],button"),msg=document.getElementById("fb-word-msg");
 if(!msg){msg=document.createElement("p");msg.id="fb-word-msg";msg.setAttribute("role","alert");msg.className="mt-3 text-center text-sm text-coral";f.appendChild(msg)}msg.textContent="";if(b)b.disabled=true;
