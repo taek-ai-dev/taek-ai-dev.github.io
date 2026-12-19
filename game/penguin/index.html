@@ -1191,7 +1191,7 @@ const NET = (() => {
   const OUTFITS = new Set(LOOKS.map(l => l[0]).filter(Boolean));
   const SLOTS = ['neck','head','nose','eyes','buttons','armL','armR'];
   let sb = null, lobby = null, room = null, roomNo = 0, total = 0, inRoom = 0, solo = '', joined = false;
-  let lastCarry = false, sendT = 0, wasMoving = false, lastSent = '', trackT = 0, trackPending = false, hideT = 0;
+  let pickAt = Infinity, lastCarry = false, sendT = 0, wasMoving = false, lastSent = '', trackT = 0, trackPending = false, hideT = 0;
   const others = new Map(); // key -> {p, tag, ball, tx, tz, th, r, ph, sm:[groups], smKey, nick, outfit}
   const r2 = v => Math.round(v*100)/100;
 
@@ -1281,6 +1281,7 @@ const NET = (() => {
   function onLobby(){
     total = Object.keys(lobby.presenceState()).length; showCount();
     const full = solo.startsWith('마을이 꽉');
+    if (performance.now() < pickAt) return;            // 접속 직후엔 인원이 조각조각 들어온다: 다 모일 때까지 잠깐 기다린다
     if (!room && (!solo || full)){
       const n = pickRoom();
       if (n){ solo = ''; joinRoom(n); showCount(); }   // 자리가 나면 저절로 들어간다
@@ -1295,7 +1296,7 @@ const NET = (() => {
       lobby = sb.channel('lobby', {config: {presence: {key: me}}});
       lobby.on('presence', {event: 'sync'}, onLobby);
       lobby.subscribe(s => {
-        if (s === 'SUBSCRIBED') lobby.track({room: 0}).catch(() => {});
+        if (s === 'SUBSCRIBED'){ pickAt = performance.now() + 1500; lobby.track({room: 0}).catch(() => {}); setTimeout(() => lobby && onLobby(), 1600); }
         else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') goSolo('지금은 연결이 안 돼요 · 혼자 모드');
       });
     } catch(e){ goSolo('지금은 연결이 안 돼요 · 혼자 모드'); }
