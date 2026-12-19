@@ -1272,16 +1272,31 @@ const NET = (() => {
       else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT'){ goSolo('연결이 불안정해요 · 혼자 모드'); }
     });
   }
-  function pickRoom(){
-    const st = lobby.presenceState(), cnt = {};
-    for (const [k, arr] of Object.entries(st)) if (k !== me){ const n = arr[arr.length-1]?.room; if (n) cnt[n] = (cnt[n]||0) + 1; }
-    for (let n = 1; n <= ROOMS; n++) if ((cnt[n]||0) < ROOM_CAP) return n;
+  function roomCounts(){
+    const cnt = {};
+    for (const [k, arr] of Object.entries(lobby.presenceState())) if (k !== me){ const n = arr[arr.length-1]?.room; if (n) cnt[n] = (cnt[n]||0) + 1; }
+    return cnt;
+  }
+  function pickRoom(){ // 사람이 있는 방부터 채운다 (같이 놀아야 재밌으니까). 다 차면 빈 방
+    const cnt = roomCounts(); let best = 0, bc = 0;
+    for (let n = 1; n <= ROOMS; n++){ const c = cnt[n]||0; if (c < ROOM_CAP && c > bc){ best = n; bc = c; } }
+    if (best) return best;
+    for (let n = 1; n <= ROOMS; n++) if (!(cnt[n]||0)) return n;
     return 0;
+  }
+  function maybeMerge(){ // 내 방에 나 혼자인데 다른 방에 자리가 있고 사람이 있으면 옮긴다 (번호 큰 방 사람이 옮겨서 서로 엇갈리지 않게)
+    if (!joined || !room) return;
+    const cnt = roomCounts(); if ((cnt[roomNo]||0) > 0) return;
+    for (let n = 1; n < roomNo; n++) if ((cnt[n]||0) > 0 && cnt[n] < ROOM_CAP){
+      const old = room; room = null; joined = false; clearOthers(); try { sb.removeChannel(old); } catch(e){}
+      joinRoom(n); return;
+    }
   }
   function onLobby(){
     total = Object.keys(lobby.presenceState()).length; showCount();
     const full = solo.startsWith('마을이 꽉');
     if (performance.now() < pickAt) return;            // 접속 직후엔 인원이 조각조각 들어온다: 다 모일 때까지 잠깐 기다린다
+    maybeMerge();
     if (!room && (!solo || full)){
       const n = pickRoom();
       if (n){ solo = ''; joinRoom(n); showCount(); }   // 자리가 나면 저절로 들어간다
