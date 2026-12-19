@@ -1280,9 +1280,11 @@ const NET = (() => {
   }
   function onLobby(){
     total = Object.keys(lobby.presenceState()).length; showCount();
-    if (!room && !solo){
+    const full = solo.startsWith('마을이 꽉');
+    if (!room && (!solo || full)){
       const n = pickRoom();
-      if (n) joinRoom(n); else { solo = `마을이 꽉 찼어요 (${TOTAL_CAP}명) · 혼자 모드`; lobby.untrack().catch(() => {}); showCount(); }
+      if (n){ solo = ''; joinRoom(n); showCount(); }   // 자리가 나면 저절로 들어간다
+      else if (!full){ solo = `마을이 꽉 찼어요 (${TOTAL_CAP}명) · 혼자 모드`; lobby.untrack().catch(() => {}); showCount(); }
     }
   }
   function connect(){
@@ -1302,6 +1304,7 @@ const NET = (() => {
   function disconnect(){
     clearOthers(); joined = false; room = null; lobby = null; total = 0; inRoom = 0;
     if (sb){ try { sb.removeAllChannels(); } catch(e){} sb = null; }
+    showCount();
   }
   function goSolo(why){ disconnect(); solo = why; showCount(); }
 
