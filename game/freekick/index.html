@@ -12,6 +12,8 @@ of.call(window,F+"/word",{method:"POST",headers:{"content-type":"application/jso
 if(j&&j.ok){var to=j.to,p=(en&&!STATIC.test(to)?"/en":"")+to;location.href=p+(to==="/cheer"?"?via=word":"?from=ig_word");return}
 msg.textContent=j&&j.reason==="busy"?(en?"Too many tries. Please try again in a moment":"너무 여러 번 시도했어요. 잠시 뒤 다시 해 주세요"):(en?"That password doesn't match. Type the word from the DM exactly":"맞는 암호가 아니에요. DM에 적힌 단어를 그대로 넣어 주세요");if(b)b.disabled=false
 }).catch(function(){msg.textContent=en?"Please try again":"잠시 뒤 다시 해 주세요";if(b)b.disabled=false})},true);
+// 뒤로 가기로 돌아오면 브라우저가 떠날 때 모습(버튼 잠김)을 그대로 보여 준다 (bfcache). 그때 암호 칸을 다시 쓸 수 있게 푼다
+window.addEventListener("pageshow",function(){var w=document.querySelector('[name="word"]');if(!w||!w.form)return;var b=w.form.querySelector("button[type=submit],button");if(b)b.disabled=false;var msg=document.getElementById("fb-word-msg");if(msg)msg.textContent=""});
 })();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2026_부서별_KPI_취합_최종.xlsx</title>
 <meta name="claude:search" content="엑셀 화면처럼 보이는 웹 페이지 안의 프리킥 미니 게임입니다. 킥 종류(인사이드 감아차기, 아웃프론트, 무회전, 칩)를 고르고 공 맞힐 곳, 조준, 파워를 정해 수비벽 너머로 찹니다. 공은 회전에 따라 휘고 키퍼가 반응하며, 기록은 오른쪽 셀 표에 쌓이고 Esc로 가짜 실적표로 숨겨집니다.">

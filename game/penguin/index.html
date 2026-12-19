@@ -13,6 +13,8 @@ of.call(window,F+"/word",{method:"POST",headers:{"content-type":"application/jso
 if(j&&j.ok){var to=j.to,p=(en&&!STATIC.test(to)?"/en":"")+to;location.href=p+(to==="/cheer"?"?via=word":"?from=ig_word");return}
 msg.textContent=j&&j.reason==="busy"?(en?"Too many tries. Please try again in a moment":"너무 여러 번 시도했어요. 잠시 뒤 다시 해 주세요"):(en?"That password doesn't match. Type the word from the DM exactly":"맞는 암호가 아니에요. DM에 적힌 단어를 그대로 넣어 주세요");if(b)b.disabled=false
 }).catch(function(){msg.textContent=en?"Please try again":"잠시 뒤 다시 해 주세요";if(b)b.disabled=false})},true);
+// 뒤로 가기로 돌아오면 브라우저가 떠날 때 모습(버튼 잠김)을 그대로 보여 준다 (bfcache). 그때 암호 칸을 다시 쓸 수 있게 푼다
+window.addEventListener("pageshow",function(){var w=document.querySelector('[name="word"]');if(!w||!w.form)return;var b=w.form.querySelector("button[type=submit],button");if(b)b.disabled=false;var msg=document.getElementById("fb-word-msg");if(msg)msg.textContent=""});
 })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -1191,7 +1193,7 @@ const NET = (() => {
   const OUTFITS = new Set(LOOKS.map(l => l[0]).filter(Boolean));
   const SLOTS = ['neck','head','nose','eyes','buttons','armL','armR'];
   let sb = null, lobby = null, room = null, roomNo = 0, total = 0, inRoom = 0, solo = '', joined = false;
-  let pickAt = Infinity, lastCarry = false, sendT = 0, wasMoving = false, lastSent = '', trackT = 0, trackPending = false, hideT = 0;
+  let pickAt = Infinity, lastCarry = false, sendT = 0, wasMoving = false, lastSent = '', trackT = -1e9, trackPending = false, hideT = 0;
   const others = new Map(); // key -> {p, tag, ball, tx, tz, th, r, ph, sm:[groups], smKey, nick, outfit}
   const r2 = v => Math.round(v*100)/100;
 
@@ -1213,11 +1215,20 @@ const NET = (() => {
   function myState(){
     return {n: S.nick.slice(0, 8), o: OUTFITS.has(S.outfit) ? S.outfit : '', x: r2(player.position.x), z: r2(player.position.z), h: r2(player.rotation.y), r: S.carry ? r2(S.carry.r) : 0, s: mySnowmen()};
   }
-  function track(force){
-    if (!room || !joined) return;
+  // Supabase 는 한 사람의 presence 바꾸기를 30초에 5번까지만 받는다. 넘으면 서버가 이 방 연결을 끊는다 (Client presence rate limit exceeded).
+  // 그래서 7.5초에 한 번까지만 보내고 (30초에 4번), 그 사이 바뀐 것은 모아 두었다가 한 번에 보낸다.
+  // 걷기·눈덩이 들고 놓기처럼 바로 보여야 하는 것은 broadcast 로 따로 보낸다 (sendPos). presence 는 늦게 들어온 사람이 보는 지금 모습용
+  const PRES_GAP = 7500;
+  function track(){ trackPending = true; flushTrack(); }
+  function flushTrack(){
+    if (!trackPending || !room || !joined) return;
     const now = performance.now();
-    if (!force && now - trackT < 3000){ trackPending = true; return; }
+    if (now - trackT < PRES_GAP) return;
     trackT = now; trackPending = false; room.track(myState()).catch(() => {});
+  }
+  function sendPos(){
+    if (!room || !joined) return;
+    room.send({type: 'broadcast', event: 'p', payload: {k: me, x: r2(player.position.x), z: r2(player.position.z), h: r2(player.rotation.y), r: S.carry ? r2(S.carry.r) : 0}}).catch(() => {});
   }
 
   // ----- 다른 펭귄 그리기 -----
@@ -1267,8 +1278,14 @@ const NET = (() => {
     room = sb.channel('village-' + n, {config: {presence: {key: me}, broadcast: {self: false}}});
     room.on('presence', {event: 'sync'}, syncRoom);
     room.on('broadcast', {event: 'p'}, ({payload}) => { const k = payload && payload.k; const o = k && others.get(k); if (o) pos(o, payload); });
-    room.subscribe(s => {
-      if (s === 'SUBSCRIBED'){ joined = true; track(true); lobby.track({room: n}).catch(() => {}); }
+    const ch = room;
+    room.subscribe((s, err) => {
+      if (ch !== room) return; // 내가 닫은 옛 방
+      if (s === 'CLOSED'){ // 서버가 끊었다 (한도 등). 잠깐 쉬고 다시 방을 고른다
+        joined = false; room = null; clearOthers(); try { sb.removeChannel(ch); } catch(e){}
+        setTimeout(() => { if (sb && lobby && !room) { pickAt = 0; onLobby(); } }, 4000); return;
+      }
+      if (s === 'SUBSCRIBED'){ joined = true; track(); lobby.track({room: n}).catch(() => {}); }
       else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT'){ goSolo('연결이 불안정해요 · 혼자 모드'); }
     });
   }
@@ -1310,7 +1327,7 @@ const NET = (() => {
       sb = window.supabase.createClient(URL_, KEY, {auth: {persistSession: false, autoRefreshToken: false}, realtime: {params: {eventsPerSecond: 8}}});
       lobby = sb.channel('lobby', {config: {presence: {key: me}}});
       lobby.on('presence', {event: 'sync'}, onLobby);
-      lobby.subscribe(s => {
+      lobby.subscribe((s, err) => {
         if (s === 'SUBSCRIBED'){ pickAt = performance.now() + 1500; lobby.track({room: 0}).catch(() => {}); setTimeout(() => lobby && onLobby(), 1600); }
         else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') goSolo('지금은 연결이 안 돼요 · 혼자 모드');
       });
@@ -1331,22 +1348,19 @@ const NET = (() => {
   });
   addEventListener('pagehide', () => disconnect());
 
-  // 눈사람이 바뀌면 (save 가 불릴 때) 알려 준다
-  const save0 = save; save = function(){ save0(); if (joined){ const k = JSON.stringify(mySnowmen()); if (k !== lastSent){ lastSent = k; track(); } } };
+  // 눈사람이나 입은 옷이 바뀌면 (save 가 불릴 때) 바로 알려 준다. 가만히 서서 옷을 갈아입어도 남들 화면에 보이게
+  const save0 = save; save = function(){ save0(); if (joined){ const k = JSON.stringify([mySnowmen(), S.outfit || '', S.nick]); if (k !== lastSent){ lastSent = k; track(); } } };
 
   // ----- 매 프레임 -----
   function tick(dt, moved){
     if (joined && S.started){
       const moving = moved > 0;
       sendT -= dt;
-      if (moving && sendT <= 0){
-        sendT = 1/SEND_HZ;
-        room.send({type: 'broadcast', event: 'p', payload: {k: me, x: r2(player.position.x), z: r2(player.position.z), h: r2(player.rotation.y), r: S.carry ? r2(S.carry.r) : 0}}).catch(() => {});
-      }
-      if (wasMoving && !moving) track(true);          // 멈춘 자리
-      else if (!moving && (!!S.carry) !== (lastCarry)) track(true); // 눈덩이를 들었다/놓았다
+      if (moving && sendT <= 0){ sendT = 1/SEND_HZ; sendPos(); }
+      if (wasMoving && !moving){ sendPos(); track(); }                         // 멈춘 자리
+      else if (!!S.carry !== lastCarry){ sendPos(); if (!moving) track(); }     // 눈덩이를 들었다/놓았다
       lastCarry = !!S.carry; wasMoving = moving;
-      if (trackPending && performance.now() - trackT > 3000) track();
+      flushTrack();
     }
     for (const o of others.values()){
       const p = o.p, dx = o.tx - p.position.x, dz = o.tz - p.position.z, d = Math.hypot(dx, dz);
@@ -1364,7 +1378,9 @@ const NET = (() => {
     }
   }
   connect();
-  return {tick, get total(){ return total; }, get room(){ return roomNo; }, get others(){ return others.size; }, get solo(){ return solo; }};
+  return {tick, get total(){ return total; }, get room(){ return roomNo; }, get others(){ return others.size; }, get solo(){ return solo; },
+    // 검사용: 남들이 보이는 모습 (닉네임·옷·눈사람 덩이·꾸밈)
+    seen(){ return [...others.values()].map(o => ({nick: o.nick, outfit: o.outfit, sm: o.sm.length, smKey: o.smKey})); }};
 })();
 window.__net = NET;
 
