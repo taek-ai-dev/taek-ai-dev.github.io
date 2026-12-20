@@ -1419,7 +1419,7 @@ const HAP = (() => {
       const put = v => { side = v; s.style.left = v ? '-286%' : '-14%'; }, stop = () => { live = false; clearTimeout(wait); wait = 0; }; put(false);
       const flip = () => { wait = 0; if (!live) return; put(!side); s.getBoundingClientRect(); flipped = true; n++; };
       s.addEventListener('click', e => e.stopPropagation());
-      s.addEventListener('touchstart', e => { if (!e.isTrusted || e.targetTouches.length !== 1) return; stop(); cancelAnimationFrame(raf); s.removeAttribute('switch'); s.setAttribute('switch', ''); put(s.checked); t0 = performance.now(); flipped = false; live = on; }, {passive: true});
+      s.addEventListener('touchstart', e => { if (!e.isTrusted || e.targetTouches.length !== 1) return; stop(); cancelAnimationFrame(raf); if (!s.hasAttribute('switch')) s.setAttribute('switch', ''); put(s.checked); /* 여기서 스위치를 뗐다 붙이면 iOS 26.5 가 이 손가락을 놓쳐 진동이 하나도 안 나간다 */ t0 = performance.now(); flipped = false; live = on; }, {passive: true});
       const end = e => { if (!live || !flipped || e.type === 'touchcancel' || e.targetTouches.length){ if (e.cancelable) e.preventDefault(); s.removeAttribute('switch'); } stop(); cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { s.setAttribute('switch', ''); put(s.checked); }); };
       s.addEventListener('touchend', end, {passive: false}); s.addEventListener('touchcancel', end, {passive: false}); document.addEventListener('visibilitychange', stop);
       fire = () => { if (!live || wait) return; const left = 225 - (performance.now() - t0); if (left > 0) wait = setTimeout(flip, left); else flip(); }; } } // 처음 0.2초는 아이폰이 길게 누르기인지 보는 시간이라 기다린다
@@ -1434,6 +1434,13 @@ const HAP = (() => {
 const keys = {}; addEventListener('keydown', e => { if (S.panel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; keys[e.key.toLowerCase()] = true; if (e.key === ' ') { e.preventDefault(); doAct(); } if (S.started && !e.repeat){ const k = e.key.toLowerCase(); if (k === 'f' || k === 'ㄹ') W2.throwBall(); if (k === 'p' || k === 'ㅔ') W2.takePhoto(); if (k === 'c' || k === 'ㅊ') setCrawl(!S.crawl); if (k === 'g' || k === 'ㅎ') W2.swingNet(); } });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 
+/* 아이폰 사파리는 한 손가락이 조이스틱에 닿아 있으면 다른 손가락으로 누른 단추에 click 을 안 만든다 (iOS 26.5 에서 확인).
+   오른쪽 놀이 단추는 닿는 순간 바로, 나머지 단추는 다른 손가락이 닿아 있을 때만 떼는 순간 직접 누른다. 뒤늦게 오는 진짜 click 은 한 번 삼킨다 */
+{ const did = new WeakMap(), press = b => { if (b.disabled || performance.now() - (did.get(b) ?? -1e5) < 250) return; did.set(b, performance.now()); b.click(); };
+  addEventListener('click', e => { if (!e.isTrusted || !e.detail) return; const b = e.target.closest && e.target.closest('button'); if (b && performance.now() - (did.get(b) ?? -1e5) < 900){ did.delete(b); e.stopPropagation(); e.preventDefault(); } }, true);
+  const now = e => e.target.closest && e.target.closest('#btns button, #crawlBtn');
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; const b = now(e); if (b) press(b); }, true);
+  addEventListener('touchend', e => { if (!e.touches.length || now(e) || !e.target.closest) return; const b = e.target.closest('button'), t = e.changedTouches[0]; if (!b) return; const r = b.getBoundingClientRect(); if (t.clientX > r.left - 12 && t.clientX < r.right + 12 && t.clientY > r.top - 12 && t.clientY < r.bottom + 12) press(b); }, {capture: true, passive: true}); }
 let actMode = 'roll', near = null, cmtTarget = null;
 const act = $('act'), act2 = $('act2');
 act.onclick = doAct;
