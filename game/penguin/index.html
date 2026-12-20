@@ -173,7 +173,7 @@ body.mt-on #mtSec,body.mt-on #mtPop{display:block}
 #mtDots::before{content:'';position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:#cfdde8}
 #mtDots span{position:absolute;top:0;margin-left:-15px;width:30px;height:26px;border-radius:13px;background:#5d6b78;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800;box-sizing:border-box}
 #mtDots .me{background:#c8463c;z-index:1}
-body.mt-on :is(#photoBtn,#iceBtn,#crawlBtn,#throwBtn,#netBtn,#waveBtn,#ctx){display:none!important}
+body.mt-on :is(#moreBtn,#photoBtn,#iceBtn,#crawlBtn,#throwBtn,#netBtn,#waveBtn,#ctx){display:none!important}
 body.mt-on #toast{top:calc(env(safe-area-inset-top) + 204px)}
 body.mt-on:has(#mtBar:not(.ride)) #toast{top:calc(env(safe-area-inset-top) + 304px)!important}
 @media (orientation:landscape) and (max-height:600px){body.mt-on:has(#mtBar:not(.ride)) #toast{top:calc(env(safe-area-inset-top) + 176px)!important}}
@@ -181,6 +181,22 @@ body.mt-on:has(#mtBar:not(.ride)) #toast{top:calc(env(safe-area-inset-top) + 304
 @media (orientation:landscape) and (max-height:600px){body.mt-on #mtBar{top:calc(env(safe-area-inset-top) + 62px)}body.mt-on #chatBtn{display:none}body.mt-on #toast{top:calc(env(safe-area-inset-top) + 140px)}}
 #crawlBtn{left:24px;bottom:calc(env(safe-area-inset-bottom) + 248px);background:#efe9fb;--lip:#c9bce6}
 #crawlBtn.on{background:#c9b6f2}
+/* 폰: 작은 단추 여섯은 '놀기' 안에 넣고, 마지막에 쓴 것 하나만 큰 단추 옆에 남긴다 */
+#moreBtn{display:none;right:17px;bottom:110px}
+#moreBtn .x,body.more #moreBtn .o{display:none}body.more #moreBtn .x{display:block}
+@media (max-width:759px),(pointer:coarse){
+#act{width:96px;height:96px;padding:0 10px}
+@media (max-width:350px){#joy{left:8px;width:124px;height:124px}}
+body #ctx{bottom:184px}body.more #ctx{visibility:hidden}
+body:not(.cam-on) #moreBtn{display:flex}
+body:not(.more):not(.cam-on) .rb:not(.quick):not(#moreBtn){display:none}
+body.more:not(.cam-on){--r1:184px;--r2:256px}
+body.more:not(.cam-on) #throwBtn{right:145px;bottom:var(--r1)}body.more:not(.cam-on) #netBtn{right:73px;bottom:var(--r1)}body.more:not(.cam-on) #waveBtn{right:1px;bottom:var(--r1)}
+body.more:not(.cam-on) :is(#crawlBtn,#photoBtn,#iceBtn){left:auto;bottom:calc(env(safe-area-inset-bottom) + 18px + var(--r2))}
+body.more:not(.cam-on) #crawlBtn{right:159px}body.more:not(.cam-on) #photoBtn{right:87px}body.more:not(.cam-on) #iceBtn{right:15px}
+body:not(.more):not(.cam-on) #btns .rb.quick{right:110px;bottom:17px}
+body:not(.more):not(.cam-on) #crawlBtn.quick{left:auto;right:124px;bottom:calc(env(safe-area-inset-bottom) + 35px)}
+}
 @media (orientation:landscape) and (max-height:600px){#crawlBtn{left:168px;bottom:calc(env(safe-area-inset-bottom) + 176px)}}
 body.cam-on #crawlBtn,body.chatting #crawlBtn{display:none}
 .kidcard{width:min(100%,400px);margin:auto;background:#fffdf7;color:#3f3a33;border-radius:22px;padding:14px;box-shadow:0 6px 0 #e6dcc6;display:grid;gap:12px}
@@ -227,6 +243,20 @@ body.cam-on #toast{top:calc(max(env(safe-area-inset-top),var(--cam-top,0px)) + 7
 #panel{position:fixed;inset:0;background:rgba(30,36,52,.35);display:flex;align-items:flex-end;justify-content:center;z-index:5}
 #panel.hidden{display:none}
 .sheet{width:100%;max-width:480px;max-height:78vh;background:#fbfcfe;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);overflow:auto;user-select:text;-webkit-user-select:text}
+/* 눕힌 폰: 카메라 구멍을 피하고, 채팅은 왼쪽 위 동그라미로, 놀이 단추는 큰 단추 왼쪽에 두 줄로 */
+@media (orientation:landscape) and (max-height:600px) and (pointer:coarse){
+#topbar{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+#joy{left:max(24px,calc(env(safe-area-inset-left) + 8px));bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#btns{right:max(14px,env(safe-area-inset-right))}
+body #chatBtn{left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 60px);width:44px;padding:0;justify-content:center;transform:none}body #chatBtn:active{transform:translateY(3px)}#chatBtn span{display:none}
+body:not(.mt-on) #feed{left:calc(max(12px,env(safe-area-inset-left)) + 54px);top:calc(env(safe-area-inset-top) + 60px);max-width:34vw}
+body:not(.mt-on):not(.in-home) #toast{top:calc(env(safe-area-inset-top) + 62px)}
+body #ctx{right:88px;bottom:118px;flex-direction:row-reverse}#ctx button{white-space:nowrap}
+body.more:not(.cam-on){--r1:17px;--r2:89px}
+body.more:not(.cam-on) #throwBtn{right:254px}body.more:not(.cam-on) #netBtn{right:182px}body.more:not(.cam-on) #waveBtn{right:110px}
+body.more:not(.cam-on) #crawlBtn{right:calc(max(14px,env(safe-area-inset-right)) + 254px)}body.more:not(.cam-on) #photoBtn{right:calc(max(14px,env(safe-area-inset-right)) + 182px)}body.more:not(.cam-on) #iceBtn{right:calc(max(14px,env(safe-area-inset-right)) + 110px)}
+body:not(.more):not(.cam-on) #crawlBtn.quick{right:calc(max(14px,env(safe-area-inset-right)) + 110px)}
+}
 .shead{display:flex;align-items:center;margin-bottom:12px}
 .shead h3{margin:0;font-size:18px;flex:1}
 #pclose{width:34px;height:34px;border-radius:50%;background:#eef1f6;font-size:16px;color:#2b3242}
@@ -413,6 +443,7 @@ setLoad(12,'마을에 눈 내리는 중…');}
     <button id="waveBtn" class="rb" aria-label="손 흔들기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 013 0V11"/><path d="M11 10.5V4a1.5 1.5 0 013 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 013 0V13"/><path d="M17 9.5a1.5 1.5 0 013 0V14a7 7 0 01-7 7h-1a7 7 0 01-6-3.4L3.6 14a1.5 1.5 0 012.5-1.6L8 15"/></svg><span>손 흔들기</span></button>
     <button id="netBtn" class="rb" aria-label="잠자리채 휘두르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="9" r="5"/><path d="M11.5 12.5 4 20"/><path d="M12 7l6 4M13 5l4 7"/></svg><span>잠자리채</span></button>
     <button id="throwBtn" class="rb" aria-label="눈 던지기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="14" r="5"/><path d="M15 7h6M17 4h4M16 10h3"/></svg><span>눈 던지기</span></button>
+    <button id="moreBtn" class="rb" aria-label="놀이 단추 펼치기" aria-expanded="false"><svg class="o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>놀기</span></button>
     <button id="act">눈 굴리기</button>
   </div>
 </div>
@@ -1441,6 +1472,15 @@ addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
   const now = e => e.target.closest && e.target.closest('#btns button, #crawlBtn');
   addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; const b = now(e); if (b) press(b); }, true);
   addEventListener('touchend', e => { if (!e.touches.length || now(e) || !e.target.closest) return; const b = e.target.closest('button'), t = e.changedTouches[0]; if (!b) return; const r = b.getBoundingClientRect(); if (t.clientX > r.left - 12 && t.clientX < r.right + 12 && t.clientY > r.top - 12 && t.clientY < r.bottom + 12) press(b); }, {capture: true, passive: true}); }
+/* '놀기' 펼치기. 고르면 닫히고 그 단추가 큰 단추 옆에 남는다 (사진·그림은 자기 화면이 열리므로 안 남긴다). 손을 뗀 뒤에 닫아야 밑에 있던 단추가 잘못 눌리지 않는다 */
+{ const B = document.body, m = $('moreBtn'), quick = b => { document.querySelectorAll('.rb.quick').forEach(x => x.classList.remove('quick')); b.classList.add('quick'); };
+  let held = null, pend = null; quick($('throwBtn'));
+  const show = on => { B.classList.toggle('more', on); m.setAttribute('aria-expanded', on); m.querySelector('span').textContent = on ? '닫기' : '놀기'; m.setAttribute('aria-label', on ? '놀이 단추 접기' : '놀이 단추 펼치기'); };
+  const done = () => setTimeout(() => { const b = pend; pend = null; if (!b) return; if (S.crawl) quick($('crawlBtn')); else if (b !== $('photoBtn') && b !== $('iceBtn')) quick(b); show(false); }, 120);
+  m.onclick = () => { sfx.tap(); show(!B.classList.contains('more')); };
+  addEventListener('pointerdown', e => { const t = e.target.closest ? e.target : B; if (t.closest('.rb')) held = e.pointerId; else if (!t.closest('#joy') && B.classList.contains('more')) show(false); }, true);
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { if (e.pointerId === held){ held = null; if (pend) done(); } }, true);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.rb'); if (!b || b === m || !B.classList.contains('more')) return; pend = b; if (held == null) done(); }); }
 let actMode = 'roll', near = null, cmtTarget = null;
 const act = $('act'), act2 = $('act2');
 act.onclick = doAct;
