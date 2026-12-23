@@ -5263,7 +5263,7 @@ const W2 = (() => {
     let fullMsg = '';
     function mode(px, pz){ const lx = px - HX - fl*OFF, lz = pz - HZ; if (edit){ nearSpot = 'hnone'; return ['w2', '꾸미는 중']; }
       if (!fl && lz > 2.35 && Math.abs(lx) < 1.2){ nearSpot = 'leave'; return ['w2', '밖으로 나가기']; }
-      if (!fl && Math.hypot(lx - 4.9, lz - 2.4) < 1.15){ nearSpot = 'hup'; return ['w2', '2층으로 올라가기']; } if (fl && Math.hypot(lx - 5.1, lz - 2.6) < 1.05){ nearSpot = 'hdn'; return ['w2', '1층으로 내려가기']; }
+      if (!fl && (Math.hypot(lx - 4.9, lz - 2.4) < 1.15 || lx > 3.5 && lz > -1.1)){ nearSpot = 'hup'; /* 계단 옆으로 다가가도 뜬다 */ return ['w2', '2층으로 올라가기']; } if (fl && (Math.hypot(lx - 5.1, lz - 2.6) < 1.05 || lx > 3.95 && lz > 1.5)){ nearSpot = 'hdn'; return ['w2', '1층으로 내려가기']; }
       if (fl){ if (Math.hypot((lx - TUB[0])*.5, (lz - TUB[1] - 1.05)*1.3) < .95){ const k = !taken('vt0') ? 0 : !taken('vt1') ? 1 : -1; if (k < 0){ nearSpot = 'hfull'; fullMsg = '욕조가 꽉 찼어요'; return ['w2', '욕조가 꽉 찼어요']; } nearSpot = 'vt' + k; return ['w2', k ? '같이 욕조에 들어가기' : '욕조에 들어가기']; } if (Math.hypot(lx - SHW[0] + 1.2, lz - SHW[1]) < 1.1){ if (taken('vs0')){ nearSpot = 'hfull'; fullMsg = '누가 샤워하고 있어요'; return ['w2', '샤워 중이에요']; } nearSpot = 'vs0'; return ['w2', '샤워하기']; } }
       const n = near(lx, lz); if (n){ if (n.full){ nearSpot = 'hfull'; fullMsg = n.full; return ['w2', n.full]; } nearSpot = n.id; return ['w2', n.act]; }
       if (own()){ let li = -1, ld = 1.25; list.forEach((q, i) => { if (q[0] !== fl || !(info[q[1]] || {}).glow) return; const d = Math.hypot(lx - q[2]/10, lz - q[3]/10); if (d < ld){ ld = d; li = i; } }); if (li >= 0){ nearSpot = 'hl' + li; return ['w2', list[li][5] ? '조명 끄기' : '조명 켜기']; } nearSpot = 'hedit'; return ['w2', '꾸미기']; }
