@@ -500,7 +500,7 @@ body:has(#escStory:not([hidden])) :is(#hud){visibility:hidden}
 /*@end:game.css*/
 /*@part:cham.css*/
 /* 카멜레온 술래잡기 */
-#chVeil[hidden],#chHud[hidden],#chAsk[hidden],#chPick[hidden],#chRing[hidden],#chAim[hidden],#chPaint[hidden],#chTool[hidden],#chEnd[hidden],#chHud ul[hidden],#chHud .hint[hidden],#chEnd .again[hidden]{display:none}
+#chVeil[hidden],#chHud[hidden],#chAsk[hidden],#chPick[hidden],#chRing[hidden],#chAim[hidden],#chPaint[hidden],#chTool[hidden],#chEnd[hidden],#chHud ul[hidden],#chHud .hint[hidden],#chEnd .again[hidden],#chMis[hidden],#chHud .bar[hidden],#chEnd .duo[hidden]{display:none}
 body.cham-on :is(#moreBtn,#waveBtn,#netBtn,#throwBtn,#ctx,#photoBtn,#iceBtn,#crawlBtn,#emoBtn,#emoBox,#size,#mapBtn){display:none!important}
 body.cham-paint :is(#act,#btns,#joy,#chatBtn,#feed,#viewBtn,#viewBack,#topbar){display:none!important}
 #chVeil{position:absolute;inset:0;z-index:38;background:#10151c;color:#fff;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:0 24px}
@@ -517,9 +517,8 @@ body.cham-paint #chHud{display:none}
 #chAsk div,#chEnd div{display:flex;gap:8px;margin-top:2px}#chAsk button,#chEnd button{flex:1;min-height:46px;border-radius:12px;font-size:15px;font-weight:600;background:#eceae2;color:#5a6274}#chAsk .go,#chEnd .again{background:#16305a;color:#fff}#chEnd .again:disabled{background:#eceae2;color:#8a8478}
 #chPick{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(380px,calc(100vw - 24px));box-sizing:border-box;padding:14px;border-radius:18px;background:#fbfaf6;border:1px solid #e4e0d4;box-shadow:0 10px 26px rgba(40,30,20,.18);z-index:61;display:grid;gap:8px}
 #chPick .hd{display:flex;align-items:center;justify-content:space-between}#chPick .hd b{font-size:17px;font-weight:600;color:#2b3242}#chPick .x{min-height:44px;padding:0 12px;border-radius:12px;background:#eceae2;color:#5a6274;font-size:14px;font-weight:600}
-#chPick p{margin:0;font-size:13px;color:#5a6274}#chPick small{font-size:13px;color:#16305a;min-height:1.2em}
-#chPick .ms{display:grid;gap:8px}#chPick .ms button{display:grid;gap:3px;text-align:left;padding:12px 14px;border-radius:14px;background:#f1efe8;border:1px solid #e4e0d4;min-height:64px}
-#chPick .ms b{font-size:16px;font-weight:600;color:#16305a}#chPick .ms span{font-size:13px;line-height:1.45;color:#5a6274}
+#chPick small{font-size:13px;color:#16305a;min-height:1.2em}
+#chPick .ms{display:grid;gap:8px;max-height:calc(100dvh - 190px);overflow-y:auto}#chPick .md{display:grid;gap:6px;padding:12px;border-radius:14px;background:#f1efe8;border:1px solid #e4e0d4}#chPick .md b{font-size:16px;font-weight:600;color:#16305a}#chPick .md ul{margin:0;padding:0 0 0 16px;display:grid;gap:2px}#chPick .md li{font-size:13px;line-height:1.45;color:#5a6274}#chPick .md div{display:flex;gap:8px;margin-top:4px}#chPick .md button{flex:1;min-height:46px;border-radius:12px;font-size:15px;font-weight:600;background:#e2dfd4;color:#3b4252}#chPick .md .duo{background:#16305a;color:#fff}#chPick.alone .md .duo{background:#e2dfd4;color:#8a8478}#chPick.alone .md .solo{background:#16305a;color:#fff}
 #chPick.wait .ms{opacity:.45;pointer-events:none}
 #chRing{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid #3ddc84;box-sizing:border-box;z-index:41;pointer-events:none!important}
 #chRing::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#3ddc84}
@@ -538,6 +537,10 @@ body.cham-paint #chHud{display:none}
 #chTool .fill{gap:5px}#chTool .fill em{font-style:normal;font-size:13px;color:#bfe0f4;flex:none;margin-right:2px}#chTool .fill button{flex:1;min-width:0;padding:0 2px;font-size:13px}
 #chTool .end button{flex:1;min-height:48px;font-size:15px}#chTool .done{background:#3ddc84;color:#0c2a18}
 @media (orientation:landscape) and (max-height:600px){#chTool{left:auto;right:max(10px,env(safe-area-inset-right));transform:none;width:min(360px,46vw);gap:6px;padding:8px 10px}#chTool .fill em{display:none}#chTool .sw button{width:38px;height:38px}#chHud{top:calc(env(safe-area-inset-top) + 58px)}#chAsk,#chEnd{top:calc(env(safe-area-inset-top) + 60px)}#chAim{bottom:calc(env(safe-area-inset-bottom) + 20px)}}
+#chHud .bar{display:block;width:180px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:4px;overflow:hidden}#chHud .bar i{display:block;height:100%;width:0;border-radius:4px;background:#3ddc84;transition:width .3s}#chHud .bar.hot i{background:#ff8a7a}
+#chMis{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 250px);width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 18px;border-radius:16px;background:rgba(14,24,48,.92);color:#fff;z-index:42;display:grid;justify-items:center;gap:2px;text-align:center;pointer-events:none}#chMis b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}#chMis span{font-size:13px;color:#bfe0f4}#chMis.go{background:#3ddc84;color:#0c2a18}#chMis.go span{color:#0c2a18}
+#chEnd em{font-style:normal;font-size:13px;line-height:1.5;color:#5a6274}#chEnd em:empty{display:none}#chEnd .duo{min-height:46px;border-radius:12px;font-size:15px;font-weight:600;background:#3ddc84;color:#0c2a18}
+@media (orientation:landscape) and (max-height:600px){#chMis{top:calc(env(safe-area-inset-top) + 150px)}#chPick .ms{grid-template-columns:1fr 1fr;max-height:calc(100dvh - 120px)}}
 /*@end:cham.css*/
 #kissAsk{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 118px);width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:14px;border-radius:16px;background:#fbfaf6;border:1px solid #e4e0d4;box-shadow:0 10px 26px rgba(40,30,20,.18);z-index:60;display:grid;gap:10px;text-align:center}#kissAsk[hidden]{display:none}#kissAsk b{font-size:16px;font-weight:600;color:#2b3242}#kissAsk div{display:flex;gap:8px}#kissAsk button{flex:1;min-height:46px;border-radius:12px;font-size:15px;font-weight:600;background:#eceae2;color:#5a6274}#kissAsk .go{background:#e8457a;color:#fff}
 #chatBtn:active{transform:translateY(3px)}#chatBtn #chatDot{position:absolute;right:-1px;top:-1px;border:2px solid #fff;box-sizing:content-box}
@@ -6297,28 +6300,39 @@ const W2 = (() => {
   })();
   /*@end:game.js*/
   /*@part:cham.js*/
-  /* ===== 2026-12-25 카멜레온 술래잡기: 둘이서 하는 숨기 놀이, 모드 둘. 게임방 접수대(CHAM.open)에서 시작한 사람이 첫 판 술래.
-     색칠 위장(m 0): 숨는 사람이 마을 어딘가에 서서 자기 몸에 붓으로 그림을 그려 배경에 녹아든다. 술래는 화면에서 의심 가는 곳을 눌러 눈덩이를 던진다(5개).
-     주민인 척(m 1): 숨는 사람이 주민 펭귄 모습으로 바뀌어 주민들 틈에 섞인다. 주민들은 씨앗(sd)과 시작 시각(t0)으로 두 화면에서 똑같이 걷는다. 술래는 펭귄을 눌러 지목한다(3번). 숨는 사람은 심부름 세 곳을 다 들르면 이긴다.
+  /* ===== 2026-12-25 카멜레온 술래잡기: 숨기 놀이, 모드 둘. 게임방 접수대(CHAM.open)에서 친구와 하거나 혼자(컴퓨터 상대) 한다. 시작한 사람이 첫 판 술래.
+     색칠 위장(m 0): 숨는 쪽이 마을 어딘가에 서서 자기 몸에 붓으로 그림을 그려 배경에 녹아든다. 술래는 화면에서 의심 가는 곳을 눌러 눈덩이를 던진다(5개).
+     주민인 척(m 1): 마을 가운데에 가짜 주민이 잔뜩 있고 숨는 쪽도 주민 모습이다. 10~14초마다 미션(엎드리기·점프·한 바퀴 돌기·눈 굴리기·손 흔들기·멈춰 서기)이 나와 주민 전원이 같은 순간에 한다.
+       숨는 쪽에게만 3초 전 예고가 보이고, 행동 단추로 직접 맞춰 해야 한다. 술래는 늦거나 안 하는 한 마리를 지목한다(3번). 시간이 끝나거나 세 번 틀리면 숨은 쪽 승.
+       주민의 길과 미션은 씨앗(sd)과 시작 시각(t0)으로 정해져 두 화면이 같다.
+     혼자 하기(g.solo): 상대는 컴퓨터. 소식을 보내지 않는다. 혼자 하는 중에 친구 초대를 받으면 혼자 판을 접고 친구와 한다.
      소식 u:'C' 의 v: 1 하자(m) · 2 좋아(t 부른 사람) · 3 시작(t 상대, m, sd, t0, hd 숨는 시간, sk 찾는 시간) · 4 칠한 그림(p 색 목록, d 붓질 글자, i 몇째 조각, n 조각 수) · 5 찾기 시작(d) · 6 빗나감(c 남은 수, j 주민 번호)
-     · 7 한 판 더 · 8 끝(r 1 술래 승, 0 숨은 쪽 승, 2 그만둠, w 까닭) · 9 심부름 하나 끝(n) · 10 그림 다시 보내 줘 · 11 결과 카드에서 나감 · 0 다음에 ===== */
+     · 7 한 판 더 · 8 끝(r 1 술래 승, 0 숨은 쪽 승, 2 그만둠, w 까닭) · 10 그림 다시 보내 줘 · 11 결과 카드에서 나감 · 12 미션 동작을 지금 함(a 동작 번호) · 0 다음에 ===== */
   const CHAM = (() => {
     const PI = Math.PI, V3 = THREE.Vector3, cl = (v, a, b) => Math.min(b, Math.max(a, v));
-    const T = {p: {hide: 100, seek: 150}, c: {hide: 15, seek: 180}, stay: 3, prize: 1500};
-    const BALLS = 5, TRIES = 3, WALK = 1.3, N_DECOY = 12, AREA = {x0: -26.4, x1: 26.4, z0: -15.8, z1: 54};
-    const NAMES = ['방울', '구름이', '앙꼬', '루돌이', '든든이', '포근이', '튼튼이', '길잡이', '반짝이', '느림보', '씩씩이', '소복이', '꽁꽁이', '호호', '달콩', '보리'];
+    const T = {p: {hide: 100, seek: 150}, c: {hide: 8, seek: 96}, sp: {hide: 4, seek: 70}, sc: {hide: 4, seek: 96}, prize: 1500, solo: 500};
+    const BALLS = 5, TRIES = 3, WALK = 1.3, N_DECOY = 22, AREA = {x0: -26.4, x1: 26.4, z0: -15.8, z1: 54}, MID = {x0: -16, x1: 16, z0: -11.5, z1: 20.5};
+    const NAMES = ['방울', '구름이', '앙꼬', '루돌이', '든든이', '포근이', '튼튼이', '길잡이', '반짝이', '느림보', '씩씩이', '소복이', '꽁꽁이', '호호', '달콩', '보리', '모찌', '단추', '솔방울', '조약돌', '눈송이', '고드름', '보들이', '찹쌀', '밤톨', '귤이'];
     const NOPE = ['저 아닌데요', '사람 잘못 봤어요', '전 그냥 산책 중이에요', '누굴 찾는데요', '저요? 아니에요', '지나가던 주민이에요'];
-    const ERRANDS = [['큰 트리', -13, 8.6], ['우편함', 4.6, 8], ['산타 할아버지', 13, -8.4], ['케이블카 앞', -20.4, 15.2], ['불멍 자리', 19.5, 25], ['썰매 타는 곳', 13, 38.4], ['스케이트장 입구', -5, 20.6], ['소품샵 앞', 0, -12.2]];
-    const MODE = [{n: '색칠 위장', d: '숨는 사람이 몸에 그림을 그려 배경에 녹아들어요. 술래는 눈덩이 다섯 개로 맞혀요'}, {n: '주민인 척', d: '숨는 사람이 주민 펭귄으로 변해 섞여요. 술래는 세 번 안에 가려내요'}];
+    /* 미션 동작: D 걸리는 시간, pause 주민이 그동안 제자리에 서는지, btn 단추로 하는 동작인지 */
+    const ACTS = [{k: 'crawl', n: '엎드리기', D: 3, pause: 1, btn: 1}, {k: 'jump', n: '점프', D: 1.5, pause: 1, btn: 1}, {k: 'spin', n: '한 바퀴 돌기', D: 1.3, pause: 1, btn: 1}, {k: 'roll', n: '눈 굴리기', D: 3, pause: 0, btn: 1}, {k: 'wave', n: '손 흔들기', D: 1.8, pause: 1, btn: 1}, {k: 'stop', n: '멈춰 서기', D: 3, pause: 1, btn: 0}];
+    const SPOTS = [[-11.4, 8.2], [5.8, 7.4], [11.2, -8.8], [-19, 15], [17.6, 25.4], [11.6, 39.2], [-3, 20.4], [1.6, -12.2], [8, 16], [-17, 37], [20, 2], [-8, -6], [15, 46], [-20, -4], [22, 14]];
+    const MODE = [{n: '색칠 위장', d: '숨는 쪽이 몸에 그림을 그려 배경에 녹아들어요. 술래는 눈덩이 다섯 개로 맞혀요', how: ['숨는 쪽은 숨을 자리에 서서 둘레 색을 뽑아 몸에 칠해요', '술래는 의심 가는 곳을 눌러 눈덩이를 던져요. 다섯 개예요', '눈덩이를 다 쓰거나 시간이 끝나면 숨은 쪽이 이겨요']},
+      {n: '주민인 척', d: '주민들 틈에 섞여 미션을 똑같이 따라 해요. 술래는 다르게 움직이는 한 마리를 세 번 안에 가려내요', how: ['주민들이 한꺼번에 엎드리거나 뛰어요. 숨는 쪽에게만 3초 전에 알려 줘요', '숨는 쪽은 때맞춰 단추를 눌러 똑같이 해요', '술래는 늦거나 안 하는 한 마리를 지목해요. 기회는 세 번이에요']}];
     let g = null, ask = null, wait = null, el = null, lastDt = .016, endS = null, hintAt = -1e9, aim = null, T_ = null, pm = null, rt = null;
     const $e = id => document.getElementById(id), now = () => performance.now();
     const nick = k => (NET.list().find(l => l.k === k) || {}).nick || '친구';
     const fmt = t => { t = Math.max(0, t); return t >= 60 ? `${Math.floor(t/60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : String(Math.ceil(t)); };
     const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0)/4294967296; };
     const on = () => !!g;
-    const blind = k => !!g && g.role === 'seek' && k === g.other;
+    const blind = k => !!g && !g.solo && g.role === 'seek' && k === g.other;
     const frozen = () => !!g && (g.place || (g.role === 'seek' ? g.ph === 'hide' : g.m === 0 && (g.painting || g.ready)));
     const speed = running => g && g.m === 1 && g.role === 'hide' ? WALK/(running ? (room ? 5.6 : 7.6) : 4.6) : 1;
+    /* 상대: 친구면 그 친구의 펭귄, 혼자면 컴퓨터 펭귄 */
+    const opp = () => !g ? null : g.solo ? g.bot : NET.get(g.other);
+    const wire = pl => { if (g && g.solo) return; NET.send('u', {u: 'C', ...pl}); };
+    const who = () => g && g.solo ? '컴퓨터 펭귄' : '친구';
+    const tNow = () => (Date.now() - g.t0)/1000;
 
     /* ---------- 화면 조각 ---------- */
     const IC = {
@@ -6331,9 +6345,10 @@ const W2 = (() => {
       const d = document.createElement('div');
       d.innerHTML = `
 <div id="chVeil" hidden><b></b><span></span></div>
-<div id="chHud" hidden><b></b><span></span><ul></ul><div><button type="button" class="hint">힌트</button><button type="button" class="quit">그만하기</button></div></div>
+<div id="chHud" hidden><b></b><span></span><i class="bar" hidden><i></i></i><div><button type="button" class="hint">힌트</button><button type="button" class="quit">그만하기</button></div></div>
+<div id="chMis" hidden><b></b><span></span></div>
 <div id="chAsk" role="dialog" hidden><b></b><p></p><div><button type="button" class="no">다음에</button><button type="button" class="go">같이 하기</button></div></div>
-<div id="chPick" role="dialog" aria-label="카멜레온 술래잡기" hidden><div class="hd"><b>카멜레온 술래잡기</b><button type="button" class="x">닫기</button></div><p>둘이서 해요. 시작한 사람이 첫 판 술래예요</p><div class="ms"></div><small></small></div>
+<div id="chPick" role="dialog" aria-label="카멜레온 술래잡기" hidden><div class="hd"><b>카멜레온 술래잡기</b><button type="button" class="x">닫기</button></div><div class="ms"></div><small></small></div>
 <div id="chRing" hidden></div>
 <button id="chAim" type="button" hidden></button>
 <div id="chPaint" hidden></div>
@@ -6342,16 +6357,16 @@ const W2 = (() => {
   <div class="rw"><button type="button" class="pick">${IC.drop}<span>색 뽑기</span></button><div class="sz" role="group" aria-label="붓 굵기"><button type="button" data-z="0"><i></i></button><button type="button" data-z="1"><i></i></button><button type="button" data-z="2"><i></i></button></div><button type="button" class="undo" aria-label="되돌리기">${IC.undo}</button><button type="button" class="wipe" aria-label="모두 지우기">${IC.wipe}</button></div>
   <div class="rw fill"><em>채우기</em><button type="button" data-p="0">머리</button><button type="button" data-p="1">얼굴</button><button type="button" data-p="2">몸</button><button type="button" data-p="3">배</button><button type="button" data-p="4">날개</button><button type="button" data-p="5">발</button><button type="button" data-p="6">전체</button></div></div>
   <div class="rw end"><button type="button" class="move">자리 옮기기</button><button type="button" class="done">다 칠했어요</button></div></div>
-<div id="chEnd" role="dialog" hidden><b></b><p></p><small></small><div><button type="button" class="bye">그만하기</button><button type="button" class="again">역할 바꿔 한 판 더</button></div></div>`;
+<div id="chEnd" role="dialog" hidden><b></b><p></p><em></em><small></small><div><button type="button" class="bye">그만하기</button><button type="button" class="again">역할 바꿔 한 판 더</button></div><button type="button" class="duo" hidden>친구와 하기</button></div>`;
       const hud = $e('hud'); while (d.firstElementChild) hud.append(d.firstElementChild);
-      el = {veil: $e('chVeil'), hud: $e('chHud'), ask: $e('chAsk'), pick: $e('chPick'), ring: $e('chRing'), aim: $e('chAim'), pad: $e('chPaint'), tool: $e('chTool'), end: $e('chEnd')};
+      el = {veil: $e('chVeil'), hud: $e('chHud'), mis: $e('chMis'), ask: $e('chAsk'), pick: $e('chPick'), ring: $e('chRing'), aim: $e('chAim'), pad: $e('chPaint'), tool: $e('chTool'), end: $e('chEnd')};
       const dn = (q, f) => q.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); f(ev); });
       dn(el.hud.querySelector('.hint'), hint); dn(el.hud.querySelector('.quit'), quit);
       dn(el.ask.querySelector('.go'), accept); dn(el.ask.querySelector('.no'), decline);
       dn(el.pick.querySelector('.x'), () => closePick(true));
-      const ms = el.pick.querySelector('.ms'); MODE.forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<b>${m.n}</b><span>${m.d}</span>`; dn(b, () => invite(i)); ms.append(b); });
+      const ms = el.pick.querySelector('.ms'); MODE.forEach((m, i) => { const c = document.createElement('div'); c.className = 'md'; c.innerHTML = `<b>${m.n}</b><ul>${m.how.map(h => `<li>${h}</li>`).join('')}</ul><div><button type="button" class="duo">친구와 하기</button><button type="button" class="solo">혼자 하기</button></div>`; dn(c.querySelector('.duo'), () => invite(i)); dn(c.querySelector('.solo'), () => solo(i)); ms.append(c); });
       dn(el.aim, fire);
-      dn(el.end.querySelector('.again'), again); dn(el.end.querySelector('.bye'), bye);
+      dn(el.end.querySelector('.again'), again); dn(el.end.querySelector('.bye'), bye); dn(el.end.querySelector('.duo'), () => { bye(); open(); });
       const t = el.tool; dn(t.querySelector('.fold'), () => { t.classList.toggle('fold'); t.querySelector('.fold').textContent = t.classList.contains('fold') ? '펼치기' : '접기'; });
       dn(t.querySelector('.pick'), () => { if (!g || !g.painting) return; g.pk = !g.pk; toolShow(); if (g.pk) toast('화면에서 뽑고 싶은 색을 눌러요', 1600); });
       t.querySelectorAll('.sz button').forEach(b => dn(b, () => { if (!g) return; g.sz = +b.dataset.z; toolShow(); }));
@@ -6368,18 +6383,24 @@ const W2 = (() => {
     function cant(){ return !S.started || MT.on || S.carry || warping || busy || GB.on() || FW.writing || HIDE.state() || KISS.on || S.panel; }
     function open(){
       ui(); if (g) return toast('지금 술래잡기를 하는 중이에요', 1600);
-      el.pick.hidden = false; el.pick.querySelector('small').textContent = NET.list().length ? '' : '같은 마을에 친구가 있어야 할 수 있어요'; sfx.tap();
+      const fr = NET.list().length > 0; el.pick.hidden = false; el.pick.classList.toggle('alone', !fr); el.pick.querySelector('small').textContent = fr ? '친구와 하면 시작한 사람이 첫 판 술래예요' : '지금은 마을에 친구가 없어요. 혼자 하면 컴퓨터 펭귄이 상대해요'; sfx.tap();
     }
     function closePick(cancel){ if (!el) return; el.pick.hidden = true; el.pick.classList.remove('wait'); if (cancel && wait){ wait = null; NET.send('u', {u: 'C', v: 0}); } }
     function invite(m){
-      if (g || wait) return; if (!NET.list().length) return toast('같은 마을에 친구가 있어야 할 수 있어요', 1800);
+      if (g || wait) return; if (!NET.list().length) return toast('같은 마을에 친구가 있어야 같이 할 수 있어요. 혼자 하기를 눌러 봐요', 2400);
       if (S.carry) return toast('눈덩이를 먼저 내려놓아요', 1600);
       wait = {m, until: now() + 30000}; NET.send('u', {u: 'C', v: 1, m}); sfx.bell();
       el.pick.classList.add('wait'); el.pick.querySelector('small').textContent = `${MODE[m].n} · 친구가 받기를 기다려요`;
     }
+    /* 혼자 하기: 첫 판은 내가 술래, 그다음부터 번갈아 */
+    function solo(m, role = 'seek'){
+      if (g) return; ui(); if (wait) closePick(true); if (S.carry) return toast('눈덩이를 먼저 내려놓아요', 1600); if (cant() && !room) return toast('지금 하던 것을 마치고 해요', 1600);
+      const tm = m ? T.sc : T.sp, hd = role === 'hide' && m === 0 ? T.p.hide : tm.hide; startRound(role, null, m ? 1 : 0, (Math.random()*2147483647) | 0, Date.now() + 300, hd, tm.seek, true);
+    }
+    function soloStop(){ if (!g || !g.solo) return; restore(); g = null; paint(); }
     function accept(){
-      if (!ask || g) return; if (cant()){ toast('지금 하던 것을 마치고 받아요', 1600); return; }
-      el.ask.hidden = true; NET.send('u', {u: 'C', v: 2, t: ask.k}); ask.sent = now(); sfx.tap(); toast('곧 시작해요', 1400);
+      if (!ask) return; if (g && !g.solo) return; if (g) soloStop(); if (cant()){ toast('지금 하던 것을 마치고 받아요', 1600); return; }
+      el.ask.hidden = true; if (endS && endS.solo){ endS = null; el.end.hidden = true; } NET.send('u', {u: 'C', v: 2, t: ask.k}); ask.sent = now(); sfx.tap(); toast('곧 시작해요', 1400);
     }
     function decline(){ if (!ask) return; el.ask.hidden = true; ask = null; }
     function begin(other, m){
@@ -6387,16 +6408,16 @@ const W2 = (() => {
       NET.send('u', {u: 'C', v: 3, t: other, m, sd, t0, hd: tm.hide, sk: tm.seek});
       startRound('seek', other, m, sd, t0, tm.hide, tm.seek);
     }
-    function startRound(role, other, m, sd, t0, hd, sk){
-      ui(); closePick(false); wait = null; ask = null; el.ask.hidden = true; el.end.hidden = true; endS = null; aim = null;
+    function startRound(role, other, m, sd, t0, hd, sk, isSolo){
+      ui(); closePick(false); wait = null; if (!isSolo){ ask = null; el.ask.hidden = true; } el.end.hidden = true; endS = null; aim = null;
       if (S.panel && typeof closePanel === 'function') closePanel();
       stopAct(); setCrawl(false); EMO.close && EMO.close();
-      g = {role, other, m, sd, t0, hd, sk, ph: 'hide', t: hd, dl: 0, place: true, left: m ? TRIES : BALLS, got: 0, ready: false, painting: false, sz: 1, ci: 0, strokes: [], pal: PAL0.slice(), chunks: null, err: null, stay: 0, sel: -1, crowd: null};
+      g = {role, other, m, sd, t0, hd, sk, solo: !!isSolo, ph: 'hide', t: hd, dl: 0, place: true, left: m ? TRIES : BALLS, got: 0, ready: false, painting: false, sz: 1, ci: 0, strokes: [], pal: PAL0.slice(), chunks: null, sel: -1, crowd: null, mis: null, did: {}, my: null, bot: null, sb: null, score: null, sus: 0, seen: new Set(NET.list().map(l => l.k))};
       document.body.classList.add('cham-on'); document.body.classList.toggle('cham-hide', role === 'hide');
-      if (m === 1) crowdMake();
-      if (role === 'hide'){ if (m === 0){ dress(player, null); } else { const me_ = g.crowd.ids[N_DECOY]; dress(player, me_.fit); player.scale.setScalar(me_.s); tag && (tag.visible = false); const r = rng(sd ^ 0x5bd1e995), all = ERRANDS.map((_, i) => i); for (let i = all.length - 1; i > 0; i--){ const j = Math.floor(r()*(i + 1)); [all[i], all[j]] = [all[j], all[i]]; } g.err = all.slice(0, 3).map(i => ({i, done: false})); errMarks(); } }
+      if (m === 1){ misMake(); crowdMake(); }
+      if (role === 'hide'){ if (m === 0){ dress(player, null); } else { const me_ = g.crowd.ids[N_DECOY]; dress(player, me_.fit); player.scale.setScalar(me_.s); tag && (tag.visible = false); } }
       sfx.bell(); HAP.burst(2);
-      toast(role === 'seek' ? (m ? '내가 술래예요. 잠깐 눈을 감아요' : '내가 술래예요. 친구가 숨어서 그림을 그릴 동안 눈을 감아요') : (m ? '주민인 척 걸어 다니며 심부름 세 곳을 들러요' : '숨을 곳으로 가서 몸에 그림을 그려요'), 3000);
+      toast(role === 'seek' ? (m ? `내가 술래예요. ${who()}이 주민들 틈에 섞일 동안 눈을 감아요` : `내가 술래예요. ${who()}이 숨어서 몸을 칠할 동안 눈을 감아요`) : (m ? '주민처럼 걸어 다녀요. 미션이 나오면 단추로 똑같이 따라 해요' : '숨을 곳으로 가서 몸에 그림을 그려요'), 3400);
       paint();
     }
     /* 시작 자리로: 방 안이면 먼저 밖으로 나온다 */
@@ -6405,68 +6426,74 @@ const W2 = (() => {
       if (room){ if (!g.leaving){ g.leaving = true; leaveHouse(); } return; }
       let x = 0, z = 9;
       if (g.role === 'hide'){ if (g.m === 1){ const q = g.crowd.ids[N_DECOY]; x = q.x; z = q.z; } else { x = 2.2; z = 10.5; } }
-      player.position.set(x, 0, z); camPos.set(x, 8.2, z + 13.1); g.place = false; NET.pos(); NET.track(); paint();
+      player.position.set(x, 0, z); camPos.set(x, 8.2, z + 13.1); g.place = false; NET.pos(); NET.track(); if (g.solo) soloSetup(); paint();
     }
 
     /* ---------- 끝내기 ---------- */
+    function botDrop(b){ if (!b || !b.P) return; const u = b.P.userData; clearPaint(b.P); if (u.bubble){ clearTimeout(u.bubbleT); u.bubble.material.map.dispose(); u.bubble.material.dispose(); } if (b.tag){ b.tag.material.map.dispose(); b.tag.material.dispose(); } scene.remove(b.P); }
     function restore(){
       document.body.classList.remove('cham-on', 'cham-hide', 'cham-paint');
       if (!g) return; if (g.painting) camera.clearViewOffset();
-      if (g.role === 'hide'){ clearPaint(player); player.scale.setScalar(1); const f_ = player.userData.flock; if (f_) for (const k of f_.k) k.fresh = true; dress(player, S.outfit || null, S.nick || undefined); if (tag) tag.visible = true; }
-      const o = NET.get(g.other);
+      if (g.role === 'hide'){ clearPaint(player); poseOff(player); player.scale.setScalar(1); const f_ = player.userData.flock; if (f_) for (const k of f_.k) k.fresh = true; dress(player, S.outfit || null, S.nick || undefined); if (tag) tag.visible = true; }
+      const o = g.solo ? null : NET.get(g.other);
       if (o && o.p){ clearPaint(o.p); o.p.visible = !o.away; if (o.chBare){ o.chBare = false; dress(o.p, o.outfit, o.nick); } if (o.tag) o.tag.visible = true; const f = o.p.userData.flock; if (f) for (const k of f.k) k.fresh = true; if (o.p.userData.bubble) o.p.userData.bubble.visible = true; }
-      crowdDrop(); errDrop(); for (const n of npcs) if (!n.fixed) n.p.visible = true;
-      if (el){ el.veil.hidden = el.hud.hidden = el.ring.hidden = el.aim.hidden = el.pad.hidden = el.tool.hidden = true; }
+      if (g.solo){ if (g.bot && g.bot.own) botDrop(g.bot); botDrop(g.sb); g.bot = g.sb = null; }
+      crowdDrop(); for (const n of npcs) if (!n.fixed) n.p.visible = true;
+      if (el){ el.veil.hidden = el.hud.hidden = el.ring.hidden = el.aim.hidden = el.pad.hidden = el.tool.hidden = el.mis.hidden = true; }
       aim = null;
     }
     function end(r, mine, w){
-      if (!g) return; if (mine) NET.send('u', {u: 'C', v: 8, r, w: w || ''});
-      const role = g.role, other = g.other, m = g.m, win = r === 2 ? null : (r === 1) === (role === 'seek');
+      if (!g) return; if (mine) wire({v: 8, r, w: w || ''});
+      const role = g.role, other = g.other, m = g.m, isSolo = g.solo, wh = who(), win = r === 2 ? null : (r === 1) === (role === 'seek'), used = g.seekAt ? (now() - g.seekAt)/1000 : 0, prize = isSolo ? T.solo : T.prize;
       const why = r === 2 ? (w === 'gone' ? '친구가 나가서 끝났어요' : '술래잡기를 그만뒀어요')
-        : r === 1 ? (m ? (w === 'time' ? '심부름을 다 못 하고 시간이 끝났어요' : '주민인 척하던 친구를 가려냈어요') : '눈덩이가 숨은 친구를 맞혔어요')
-        : (w === 'errand' ? '심부름 세 곳을 들키지 않고 다 돌았어요' : w === 'out' ? (m ? '술래가 세 번 다 틀렸어요' : '술래가 눈덩이를 다 썼어요') : '끝까지 찾지 못했어요');
-      if (r === 1 && m === 0 && role === 'seek'){ const o = NET.get(other); if (o && o.p) sayOn(o.p, '들켰다', 2200); }
+        : r === 1 ? (m ? (role === 'seek' ? `주민인 척하던 ${wh}을 가려냈어요` : '술래가 나를 가려냈어요') : (role === 'seek' ? `눈덩이가 숨은 ${wh}을 맞혔어요` : '술래의 눈덩이에 맞았어요'))
+        : (w === 'out' ? (m ? '술래가 세 번 다 틀렸어요' : '술래가 눈덩이를 다 썼어요') : m ? '끝까지 주민인 척 들키지 않았어요' : '끝까지 찾지 못했어요');
+      const sum = r === 2 ? '' : [`걸린 시간 ${used < 60 ? Math.round(used) + '초' : fmt(used)}`, m ? `남은 기회 ${g.left}번` : `남은 눈덩이 ${g.left}개`, g.score != null ? `위장 점수 ${g.score}` : '', m && role === 'hide' && g.mis && g.mis.some(q => q.judged) ? `미션 ${g.misOk || 0}/${g.mis.filter(q => q.judged).length} 성공` : ''].filter(Boolean).join(' · ');
+      if (r === 1 && m === 0 && role === 'seek'){ const o = opp(); if (o && o.p) sayOn(o.p, '들켰다', 2200); }
       if (r === 1 && role === 'hide') sayOn(player, '들켰다', 2200);
       restore(); g = null;
-      if (win){ S.money += T.prize; refreshTop(); save(); sfx.chime(); HAP.burst(3); } else if (r !== 2) sfx.pop(.7);
+      if (win){ S.money += prize; refreshTop(); save(); sfx.chime(); HAP.burst(3); } else if (r !== 2){ sfx.pop(.7); HAP.burst(1); }
       if (r === 2 && w !== 'gone' && mine){ toast(why, 1800); paint(); return; }
-      endS = {other, m, role, me: false, you: false, gone: r === 2};
+      endS = {other, m, role, solo: isSolo, me: false, you: false, gone: r === 2};
       el.end.querySelector('b').textContent = r === 2 ? '술래잡기가 끝났어요' : (r === 1 ? '술래 승리' : '숨은 쪽 승리');
-      el.end.querySelector('p').textContent = why + (win ? ` · 상금 ${T.prize.toLocaleString()}원` : '');
-      el.end.querySelector('small').textContent = ''; el.end.querySelector('.again').hidden = r === 2 && w === 'gone'; el.end.querySelector('.again').disabled = false; el.end.hidden = false;
+      el.end.querySelector('p').textContent = (win === true ? '이겼어요. ' : win === false ? '졌어요. ' : '') + why + (win ? ` · 상금 ${prize.toLocaleString()}원` : '');
+      el.end.querySelector('em').textContent = sum;
+      el.end.querySelector('small').textContent = ''; el.end.querySelector('.again').hidden = r === 2 && w === 'gone'; el.end.querySelector('.again').disabled = false; el.end.querySelector('.duo').hidden = !(isSolo && NET.list().length); el.end.hidden = false;
       paint();
     }
     function quit(){ if (g) end(2, true, 'quit'); }
     function again(){
-      if (!endS || endS.gone || endS.me) return; if (!NET.get(endS.other)){ el.end.querySelector('small').textContent = '친구가 마을에 없어요'; return; }
+      if (!endS || endS.gone || endS.me) return;
+      if (endS.solo){ const m = endS.m, role = endS.role === 'seek' ? 'hide' : 'seek'; endS = null; el.end.hidden = true; return solo(m, role); }
+      if (!NET.get(endS.other)){ el.end.querySelector('small').textContent = '친구가 마을에 없어요'; return; }
       endS.me = true; NET.send('u', {u: 'C', v: 7}); el.end.querySelector('.again').disabled = true; el.end.querySelector('small').textContent = endS.you ? '' : '친구의 대답을 기다려요'; sfx.tap(); againGo();
     }
     function againGo(){ if (!endS || !endS.me || !endS.you) return; if (endS.role === 'hide'){ const o = endS.other, m = endS.m; begin(o, m); } /* 숨었던 사람이 새 술래: 그쪽에서 시작을 보낸다 */ }
-    function bye(){ if (!endS) return; if (!endS.gone) NET.send('u', {u: 'C', v: 11}); endS = null; el.end.hidden = true; }
+    function bye(){ if (!endS) return; if (!endS.gone && !endS.solo) NET.send('u', {u: 'C', v: 11}); endS = null; el.end.hidden = true; }
 
     /* ---------- 소식 ---------- */
     function onMsg(o, pl, k){
       const v = +pl.v;
-      if (v === 1){ if (g || wait || NET.isMuted(k)) return; ui(); ask = {k, m: +pl.m ? 1 : 0, until: now() + 28000}; el.ask.querySelector('b').textContent = `${o.nick}님이 카멜레온 술래잡기를 하재요`; el.ask.querySelector('p').textContent = `${MODE[ask.m].n} · ${MODE[ask.m].d}`; el.ask.hidden = false; sfx.bell(); HAP.tick(12, 0); return; }
+      if (v === 1){ if ((g && !g.solo) || wait || NET.isMuted(k)) return; ui(); ask = {k, m: +pl.m ? 1 : 0, until: now() + 28000}; el.ask.querySelector('b').textContent = `${o.nick}님이 카멜레온 술래잡기를 하재요`; el.ask.querySelector('p').textContent = `${MODE[ask.m].n} · ${MODE[ask.m].d}` + (g ? ' · 받으면 혼자 하던 판은 끝나요' : ''); el.ask.hidden = false; sfx.bell(); HAP.tick(12, 0); return; }
       if (v === 0){ if (ask && ask.k === k){ ask = null; el.ask.hidden = true; } return; }
       if (v === 2){ if (wait && pl.t === NET.me && !g){ const m = wait.m; begin(k, m); } return; }
-      if (v === 3){ if (pl.t !== NET.me){ if (ask && ask.k === k){ ask = null; el.ask.hidden = true; toast('다른 친구가 먼저 받았어요', 1600); } return; } if (g) return; if (endS && endS.other !== k) return;
+      if (v === 3){ if (pl.t !== NET.me){ if (ask && ask.k === k){ ask = null; el.ask.hidden = true; toast('다른 친구가 먼저 받았어요', 1600); } return; } if (g){ if (g.solo) soloStop(); else return; } if (endS && endS.solo){ endS = null; el.end.hidden = true; } if (endS && endS.other !== k) return;
         startRound('hide', k, +pl.m ? 1 : 0, (+pl.sd) | 0, +pl.t0 || Date.now(), cl(+pl.hd || 30, 3, 300), cl(+pl.sk || 120, 5, 600)); return; }
       if (v === 7){ if (endS && endS.other === k){ endS.you = true; if (!endS.me) el.end.querySelector('small').textContent = `${o.nick}님이 한 판 더 하재요`; againGo(); } return; }
       if (v === 11){ if (endS && endS.other === k){ endS.gone = true; el.end.querySelector('.again').hidden = true; el.end.querySelector('small').textContent = `${o.nick}님이 나갔어요`; } return; }
-      if (!g || k !== g.other) return;
+      if (!g || g.solo || k !== g.other) return;
       if (v === 4){ if (g.role !== 'seek') return; const n = cl(+pl.n || 1, 1, 8), i = cl(+pl.i || 0, 0, n - 1); if (!g.chunks || g.chunks.n !== n || i === 0) g.chunks = {n, p: [], d: []}; if (Array.isArray(pl.p)) g.chunks.p = pl.p.slice(0, 30).map(c => (+c) & 0xffffff); g.chunks.d[i] = String(pl.d || '').slice(0, 2400);
         let all = true; for (let j = 0; j < n; j++) if (g.chunks.d[j] == null) all = false; if (all){ g.got = 1; g.gotPal = g.chunks.p; g.gotOps = g.chunks.d.join(''); remotePaint(); if (g.ph === 'hide') seekGo(); } }
-      else if (v === 5){ if (g.role === 'hide' && g.ph === 'hide'){ g.ph = 'seek'; g.t = cl(+pl.d || g.sk, 5, 600); g.dl = 0; if (g.m === 0 && !g.ready) ready(false); sfx.bell(); HAP.burst(2); toast(g.m ? '술래가 찾기 시작했어요' : '술래가 찾기 시작했어요. 이제 가만히 있어요', 2400); } }
+      else if (v === 5){ if (g.role === 'hide' && g.ph === 'hide'){ g.ph = 'seek'; g.seekAt = now(); g.t = cl(+pl.d || g.sk, 5, 600); g.dl = 0; if (g.m === 0 && !g.ready) ready(false); sfx.bell(); HAP.burst(2); toast(g.m ? '술래가 보기 시작했어요. 미션을 때맞춰 따라 해요' : '술래가 찾기 시작했어요. 이제 가만히 있어요', 2600); } }
       else if (v === 6){ if (g.role === 'hide'){ g.left = cl(+pl.c || 0, 0, 9); toast(g.m ? `술래가 다른 주민을 지목했어요. 기회 ${g.left}번 남음` : `눈덩이가 빗나갔어요. ${g.left}개 남음`, 1800); sfx.pop(1.1); if (g.m === 1 && g.crowd){ const d = g.crowd.list[+pl.j]; if (d) sayOn(d.P, NOPE[(+pl.j + g.left) % NOPE.length], 2400); } } }
       else if (v === 8){ const r = +pl.r === 1 ? 1 : +pl.r === 2 ? 2 : 0; if (r === 1 && g.role === 'seek') return; end(r, false, typeof pl.w === 'string' ? pl.w.slice(0, 8) : ''); return; }
-      else if (v === 9){ if (g.role === 'seek'){ g.errN = cl(+pl.n || 0, 0, 3); toast(`친구가 심부름을 ${g.errN}곳 마쳤어요`, 1800); sfx.pop(1.3); } }
       else if (v === 10){ if (g.role === 'hide' && g.m === 0 && g.ready) sendPaint(); }
+      else if (v === 12){ if (g.role === 'seek' && g.m === 1 && g.crowd){ const a = ACTS[(+pl.a) | 0], d = g.crowd.list[N_DECOY]; if (a && a.btn && d) d.act = {k: a.k, at: now(), D: a.D}; } }
       paint();
     }
 
     /* ---------- 찾기 ---------- */
-    function seekGo(){ if (!g || g.role !== 'seek' || g.ph !== 'hide') return; g.ph = 'seek'; g.t = g.sk; g.dl = 0; NET.send('u', {u: 'C', v: 5, d: g.sk}); sfx.bell(); HAP.burst(2); toast(g.m ? '이제 가려내요. 의심 가는 펭귄을 눌러요' : '이제 찾아요. 의심 가는 곳을 눌러요', 2800); paint(); }
+    function seekGo(){ if (!g || g.role !== 'seek' || g.ph !== 'hide') return; g.ph = 'seek'; g.seekAt = now(); g.t = g.sk; g.dl = 0; wire({v: 5, d: g.sk}); sfx.bell(); HAP.burst(2); toast(g.m ? '이제 가려내요. 다 같이 움직일 때 늦거나 다른 펭귄을 눌러 지목해요' : '이제 찾아요. 의심 가는 곳을 눌러요', 3200); paint(); }
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), seg0 = new V3(), seg1 = new V3();
     function rayAt(x, y){ ndc.set(x/innerWidth*2 - 1, -(y/innerHeight)*2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); return ray.ray; }
     function capHit(r, P, s, pad){ seg0.set(P.position.x, P.position.y + .25*s, P.position.z); seg1.set(P.position.x, P.position.y + 1.35*s, P.position.z); const lim = .5*s + pad; return r.distanceSqToSegment(seg0, seg1) < lim*lim; /* 제곱근을 쓰면 정확히 한가운데를 눌렀을 때 오차로 NaN 이 된다 */ }
@@ -6477,29 +6504,29 @@ const W2 = (() => {
       else { aim = {x, y, o: r.origin.clone(), d: r.direction.clone(), px: player.position.x, pz: player.position.z}; sfx.tap(); }
       paint();
     }
-    function ballFly(to, hit){ const m = mesh(new THREE.SphereGeometry(.14, 10, 8), M(0xffffff, {roughness: 1}), false, false), a = new V3(player.position.x, 1.1, player.position.z), t0 = now(), T1 = cl(a.distanceTo(to)*28, 160, 520); add(m); const step = () => { const k = Math.min(1, (now() - t0)/T1); m.position.lerpVectors(a, to, k); m.position.y += Math.sin(k*PI)*1.1; if (k < 1) return requestAnimationFrame(step); scene.remove(m); m.geometry.dispose(); puff(to.x, to.y, to.z); sfx.pop(hit ? .8 : 1.4); }; step(); }
+    function ballFly(to, hit, from = player){ const m = mesh(new THREE.SphereGeometry(.14, 10, 8), M(0xffffff, {roughness: 1}), false, false), a = new V3(from.position.x, 1.1, from.position.z), t0 = now(), T1 = cl(a.distanceTo(to)*28, 160, 520); add(m); const step = () => { const k = Math.min(1, (now() - t0)/T1); m.position.lerpVectors(a, to, k); m.position.y += Math.sin(k*PI)*1.1; if (k < 1) return requestAnimationFrame(step); scene.remove(m); m.geometry.dispose(); puff(to.x, to.y, to.z); sfx.pop(hit ? .8 : 1.4); }; step(); }
     function fire(){
-      if (!g || g.role !== 'seek' || g.ph !== 'seek' || !aim) return; const o = NET.get(g.other); if (!o) return;
+      if (!g || g.role !== 'seek' || g.ph !== 'seek' || !aim) return; const o = opp(); if (!o) return;
       if (g.m === 1){
         const d = g.crowd.list[aim.i]; if (!d) return; if (Math.hypot(d.P.position.x - player.position.x, d.P.position.z - player.position.z) > 9) return toast('더 가까이 가서 지목해요', 1500);
         const i = aim.i; aim = null; sayOn(player, '너지', 1600);
-        if (d.me){ HAP.burst(3); return end(1, true, 'found'); }
-        g.left--; sayOn(d.P, NOPE[(i + g.left) % NOPE.length], 2400); d.cleared = true; NET.send('u', {u: 'C', v: 6, c: g.left, j: i}); sfx.pop(.7); HAP.burst(1);
+        if (d.me){ HAP.burst(3); sayOn(d.P, '들켰다', 2200); return end(1, true, 'found'); }
+        g.left--; sayOn(d.P, NOPE[(i + g.left) % NOPE.length], 2400); d.cleared = true; wire({v: 6, c: g.left, j: i}); sfx.pop(.7); HAP.burst(1);
         if (g.left <= 0) return end(0, true, 'out'); toast(`주민이었어요. 기회 ${g.left}번 남았어요`, 2000);
       } else {
         const r = new THREE.Ray(aim.o, aim.d), hit = !o.away && capHit(r, o.p, 1, .12) && Math.hypot(o.p.position.x - player.position.x, o.p.position.z - player.position.z) < 22;
         const to = new V3(); if (hit) to.set(o.p.position.x, .9, o.p.position.z); else { const t = aim.d.y < -.02 ? Math.min(40, (aim.o.y - .3)/-aim.d.y) : 22; to.copy(aim.o).addScaledVector(aim.d, t); }
         aim = null; ballFly(to, hit);
         if (hit){ HAP.burst(3); return end(1, true, 'found'); }
-        g.left--; NET.send('u', {u: 'C', v: 6, c: g.left}); HAP.burst(1);
+        g.left--; wire({v: 6, c: g.left}); HAP.burst(1);
         if (g.left <= 0) return end(0, true, 'out'); toast(`빗나갔어요. 눈덩이 ${g.left}개 남았어요`, 1800);
       }
       paint();
     }
     function hint(){
-      if (!g || g.role !== 'seek' || g.ph !== 'seek') return; const cool = g.m ? 40000 : 25000, t = now();
+      if (!g || g.role !== 'seek' || g.ph !== 'seek') return; const cool = g.solo ? 15000 : g.m ? 40000 : 25000, t = now();
       if (t - hintAt < cool) return toast(`힌트는 ${Math.ceil((cool - (t - hintAt))/1000)}초 뒤에 다시 들을 수 있어요`, 1400);
-      const o = NET.get(g.other); if (!o) return; hintAt = t;
+      const o = opp(); if (!o) return; hintAt = t;
       const dx = o.tx - player.position.x, dz = o.tz - player.position.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, -dz), dir = ['위쪽', '오른쪽 위', '오른쪽', '오른쪽 아래', '아래쪽', '왼쪽 아래', '왼쪽', '왼쪽 위'][((Math.round(a/(PI/4)) % 8) + 8) % 8];
       toast(`${dir}에서 기척이 느껴져요. ${d < 8 ? '아주 가까워요' : d < 20 ? '조금 멀어요' : '멀어요'}`, 2800); sfx.tap();
     }
@@ -6546,8 +6573,8 @@ const W2 = (() => {
     const opDab = (x, y, z, ci, sz) => q_(x, QX) + q_(y, QY) + q_(z, QZ) + String.fromCharCode(CH0 + ci + 30*sz), opFill = (part, ci) => '~' + String.fromCharCode(CH0 + part) + String.fromCharCode(CH0 + ci);
     function replay(R, pal, ops){ blank(R); for (let i = 0; i < ops.length;){ if (ops[i] === '~'){ const part = ops.charCodeAt(i + 1) - CH0, ci = ops.charCodeAt(i + 2) - CH0; if (part >= 0 && part <= 6 && pal[ci] != null) fillP(R, part, pal[ci]); i += 3; } else { if (i + 3 >= ops.length) break; const c4 = ops.charCodeAt(i + 3) - CH0, sz = Math.floor(c4/30), ci = c4 % 30; if (c4 >= 0 && sz < 3 && pal[ci] != null) dab(R, u_(ops, i, QX), u_(ops, i + 1, QY), u_(ops, i + 2, QZ), RAD[sz], pal[ci]); i += 4; } } }
     const opsAll = () => g.strokes.join(''), opN = () => g.strokes.reduce((a, s) => a + s.length, 0);
-    function remotePaint(){ const o = g && NET.get(g.other); if (!o || !o.p || g.gotOps == null) return; if (!o.chBare){ o.chBare = true; dress(o.p, null); } const R = rec(o.p); if (R) replay(R, g.gotPal, g.gotOps); }
-    function sendPaint(){ const s = opsAll(), n = Math.max(1, Math.ceil(s.length/1800)); for (let i = 0; i < n; i++) NET.send('u', {u: 'C', v: 4, i, n, d: s.slice(i*1800, (i + 1)*1800), ...(i === 0 ? {p: g.pal} : {})}); }
+    function remotePaint(){ const o = g && opp(); if (!o || !o.p || g.gotOps == null) return; if (!o.chBare){ o.chBare = true; dress(o.p, null); } const R = rec(o.p); if (R) replay(R, g.gotPal, g.gotOps); }
+    function sendPaint(){ const s = opsAll(), n = Math.max(1, Math.ceil(s.length/1800)); for (let i = 0; i < n; i++) wire({v: 4, i, n, d: s.slice(i*1800, (i + 1)*1800), ...(i === 0 ? {p: g.pal} : {})}); }
 
     /* 화면에 보이는 색을 그대로 뽑는다: 내 펭귄을 빼고 한 번 그려 그 점을 읽는다 */
     function pickAt(x, y){
@@ -6565,7 +6592,7 @@ const W2 = (() => {
       if (!g.told){ g.told = true; toast('색 뽑기로 둘레의 색을 고르고 몸에 칠해요. 빈 곳을 밀면 돌려 봐요', 3600); }
     }
     function paintClose(keep){ if (!g || !g.painting) return; g.painting = false; camera.clearViewOffset(); if (tag) tag.visible = true; document.body.classList.remove('cham-paint'); el.pad.hidden = true; el.tool.hidden = true; if (!keep) toast('다른 자리로 가서 다시 칠할 수 있어요. 그림은 그대로예요', 2200); paint(); }
-    function ready(mine){ if (!g || g.role !== 'hide' || g.m !== 0 || g.ready) return; rec(player); g.ready = true; if (g.painting) paintClose(true); joyReset(); NET.pos(); sendPaint(); sfx.chime(); if (mine) toast('다 칠했어요. 이제 가만히 숨어 있어요', 2200); paint(); }
+    function ready(mine){ if (!g || g.role !== 'hide' || g.m !== 0 || g.ready) return; rec(player); g.ready = true; if (g.painting) paintClose(true); joyReset(); NET.pos(); sendPaint(); sfx.chime(); if (g.solo) return soloHideGo(); if (mine) toast('다 칠했어요. 이제 가만히 숨어 있어요', 2200); paint(); }
     function undo(){ if (!g || !g.painting || !g.strokes.length) return; g.strokes.pop(); replay(rec(player), g.pal, opsAll()); sfx.tap(); }
     function wipe(){ if (!g || !g.painting || !g.strokes.length) return; g.strokes = []; blank(rec(player)); sfx.pop(.8); }
     function fillPart(p){ if (!g || !g.painting) return; if (opN() > 4700) return toast('더는 칠할 수 없어요. 되돌리기로 지워요', 1600); g.strokes.push(opFill(p, g.ci)); fillP(rec(player), p, g.pal[g.ci]); sfx.tap(); }
@@ -6590,47 +6617,113 @@ const W2 = (() => {
       const want = new V3(p.x + Math.sin(a)*hr, .85 + c.r*Math.sin(c.pit), p.z + Math.cos(a)*hr); if (!c.on){ c.on = true; camPos.lerp(want, .5); } camPos.lerp(want, Math.min(1, dt*9)); camera.position.copy(camPos); camera.lookAt(p.x, .82, p.z); const w = innerWidth, h = innerHeight, wide = w > h && h < 600, key = w + 'x' + h; if (c.vo !== key){ c.vo = key; wide ? camera.setViewOffset(w, h, Math.round(w*.2), 0, w, h) : camera.setViewOffset(w, h, 0, Math.round(h*.2), w, h); } return true;
     }
 
-    /* ---------- 주민인 척: 가짜 주민들. 길은 씨앗과 시각으로 정해져 두 화면이 같다.
+    /* ---------- 화면 색 읽기: 술래가 보는 쪽에서 본 화면 색을 그 자리에서 읽는다 (컴퓨터 펭귄이 제 몸을 칠할 때, 내 위장 점수를 잴 때) ---------- */
+    const SP = [[0, 1.42, 0, 0], [0, 1.28, .3, 1], [0, .9, -.05, 2], [0, .55, .25, 3], [.5, .72, 0, 4], [0, .06, .14, 5]];
+    const IN = [[0, 1.3, 0], [.14, 1.34, 0], [-.14, 1.34, 0], [0, 1.48, 0], [0, 1.14, .1], [0, .9, .1], [.22, .85, 0], [-.22, .85, 0], [0, .65, .2], [.25, .6, 0], [-.25, .6, 0], [0, .4, .15], [.2, .36, 0], [-.2, .36, 0], [.46, .72, 0], [-.46, .72, 0], [.14, .08, .12], [-.14, .08, .12]];
+    function readAt(P, pts, hideP){
+      const cam = camera, sp = cam.position.clone(), sq = cam.quaternion.clone(), x = P.position.x, z = P.position.z, vis = P.visible, pv = player.visible, gl = renderer.getContext(), pr = renderer.getPixelRatio(), buf = new Uint8Array(36), v = new V3(), out = [];
+      cam.clearViewOffset(); cam.position.set(x, 8.2, z + 13.1); cam.lookAt(x, .9, z - 1.6); cam.updateMatrixWorld(true); P.updateMatrixWorld(true); P.visible = !hideP; if (P !== player && hideP) player.visible = pv && Math.hypot(player.position.x - x, player.position.z - z) > 4;
+      renderer.render(scene, cam); const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
+      for (const [lx, ly, lz] of pts){ v.set(lx, ly, lz).applyMatrix4(P.matrixWorld).project(cam); const sx = cl(Math.round((v.x + 1)/2*W) - 1, 0, W - 3), sy = cl(Math.round((v.y + 1)/2*H) - 1, 0, H - 3); gl.readPixels(sx, sy, 3, 3, gl.RGBA, gl.UNSIGNED_BYTE, buf); let r = 0, g_ = 0, b = 0; for (let i = 0; i < 36; i += 4){ r += buf[i]; g_ += buf[i + 1]; b += buf[i + 2]; } out.push([r/9, g_/9, b/9]); }
+      P.visible = vis; player.visible = pv; cam.position.copy(sp); cam.quaternion.copy(sq); cam.updateMatrixWorld(true); return out;
+    }
+    /* 위장 점수: 내가 없을 때의 화면 색과 내가 있을 때의 화면 색이 얼마나 같은가 (0~100) */
+    function scoreOf(){ try { const a = readAt(player, IN, true), b = readAt(player, IN, false); let d = 0; for (let i = 0; i < a.length; i++) d += (Math.abs(a[i][0] - b[i][0]) + Math.abs(a[i][1] - b[i][1]) + Math.abs(a[i][2] - b[i][2]))/3; return cl(Math.round(100 - d/a.length*1.25), 0, 100); } catch(_){ return 50; } }
+
+    /* ---------- 혼자 하기: 컴퓨터 펭귄 ---------- */
+    function botMake(name, fit){ const P = makePenguin(); dress(P, fit || null); P.userData.npc = true; add(P); let tg = null; if (name){ tg = makeTag(name); tg.scale.set(1.3, .32, 1); tg.position.y = 2.3; P.add(tg); } return {P, p: P, tag: tg, own: true, tx: 0, tz: 0, gx: 0, gz: 0, ph: 0, k: 0, wait: 0, away: false}; }
+    function botWalk(b, dt, sp){ const P = b.P, u = P.userData, dx = b.gx - P.position.x, dz = b.gz - P.position.z, d = Math.hypot(dx, dz), mv = d > .15; if (mv){ const st = Math.min(d, sp*dt); P.position.x += dx/d*st; P.position.z += dz/d*st; b.ph += st*4.4; const h = Math.atan2(dx, dz); let df = h - P.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); P.rotation.y += df*Math.min(1, dt*7); } b.k = cl(b.k + (mv ? dt*6 : -dt*5), 0, 1); u.body.rotation.z = Math.sin(b.ph)*.13*b.k; u.legL.rotation.x = Math.sin(b.ph)*.55*b.k; u.legR.rotation.x = -Math.sin(b.ph)*.55*b.k; animProps(P, mv, dt); b.tx = P.position.x; b.tz = P.position.z; return d; }
+    const farPt = (lim, near) => { for (let k = 0; k < 60; k++){ const x = near ? near[0] + (Math.random() - .5)*2*near[2] : lim.x0 + Math.random()*(lim.x1 - lim.x0), z = near ? near[1] + (Math.random() - .5)*2*near[2] : lim.z0 + Math.random()*(lim.z1 - lim.z0); if (x > lim.x0 && x < lim.x1 && z > lim.z0 && z < lim.z1 && okPt(x, z)) return [x, z]; } return [0, 9]; };
+    function soloSetup(){
+      if (g.m === 0 && g.role === 'seek'){ /* 컴퓨터 펭귄이 숨는다: 자리 하나를 골라 서서, 그 자리 뒤로 보이는 색으로 제 몸을 부위마다 칠한다 */
+        const c = SPOTS.filter(([x, z]) => okPt(x, z) && Math.hypot(x, z - 9) > 9), [x, z] = c.length ? c[Math.floor(Math.random()*c.length)] : farPt(AREA), b = g.bot = botMake(null, null); b.P.position.set(x, 0, z); b.P.rotation.y = Math.random()*6.28; b.tx = x; b.tz = z; g.camoT = now() + 700; }
+      else if (g.m === 0){ /* 내가 숨는다: 다 칠하면 술래가 나온다 */ }
+      else if (g.role === 'seek'){ const d = g.crowd.list[N_DECOY], r = Math.random; d.plan = g.mis.map(m_ => { const skip = r() < .14, late = r() < .2; return {delay: skip ? 9 : (late ? 1 + r()*.8 : .3 + r()*.6), skip, a: !skip && r() < .08 ? (m_.a + 1 + Math.floor(r()*3)) % 5 : m_.a, done: false}; }); d.tb = 0; d.hold = 0; g.bot = {p: d.P, tx: d.P.position.x, tz: d.P.position.z, away: false}; }
+      else { const [x, z] = farPt(MID, [player.position.x, player.position.z, 14]); g.sb = botMake('술래', 'santaHat'); g.sb.P.position.set(x, 0, z); g.sb.gx = x; g.sb.gz = z; g.sus = .15; g.accAt = 26 + Math.random()*8; }
+    }
+    function botCamo(){ const b = g.bot, P = b.P, R = rec(P); if (!R) return; try { const cols = readAt(P, SP.map(q => q.slice(0, 3)), true); SP.forEach((q, i) => { const [r, g_, bl] = cols[i]; fillP(R, q[3], (Math.round(r) << 16) | (Math.round(g_) << 8) | Math.round(bl)); }); } catch(_){ fillP(R, 6, 0xf4f7fb); } g.got = 1; }
+    /* 내가 숨었다(색칠): 위장 점수를 재고 컴퓨터 술래가 나온다 */
+    function soloHideGo(){ g.score = scoreOf(); g.ph = 'seek'; g.seekAt = now(); g.t = g.sk; g.dl = 0; const [x, z] = farPt(AREA, [player.position.x, player.position.z, 18]); g.sb = botMake('술래', 'santaHat'); g.sb.P.position.set(x, 0, z); g.sb.gx = x; g.sb.gz = z; g.thr = 5; sfx.bell(); HAP.burst(2); toast(`위장 점수 ${g.score}점. 술래가 찾기 시작했어요. 가만히 있어요`, 3200); paint(); }
+    function soloTick(dt){
+      const t = now(), p = player.position;
+      if (g.m === 0 && g.role === 'seek'){ if (g.camoT && t > g.camoT && !el.veil.hidden){ g.camoT = 0; botCamo(); } return; }
+      if (g.m === 0){ const b = g.sb; if (!b || g.ph !== 'seek' || g.over) return; /* 컴퓨터 술래: 돌아다니다가 가까이 오면 위장 점수에 따라 알아챈다 */
+        if (botWalk(b, dt, 2.3) < .3 && (b.wait -= dt) <= 0){ b.wait = .6 + Math.random()*1.6; const [x, z] = Math.random() < .55 ? farPt(AREA, [p.x, p.z, 8]) : farPt(AREA); b.gx = x; b.gz = z; }
+        const d = Math.hypot(b.P.position.x - p.x, b.P.position.z - p.z); g.thr -= dt; if ((g.rollT = (g.rollT || 0) + dt) < 1) return; g.rollT = 0;
+        const pd = d < 8 && t - g.seekAt > 6000 ? cl(.24*Math.pow(1 - g.score/100, 1.6), .008, .24)*(d < 4 ? 1.5 : 1) : 0; /* 처음 6초는 봐준다. 가까이 왔을 때만, 위장 점수가 낮을수록 잘 들킨다 */
+        if (Math.random() < pd){ g.over = true; sayOn(b.P, '찾았다', 2000); ballFly(new V3(p.x, .9, p.z), true, b.P); setTimeout(() => { if (g && g.over) end(1, false, 'found'); }, 650); return; }
+        if (g.thr <= 0 && Math.random() < .22){ g.thr = 6 + Math.random()*4; const a = Math.random()*6.28, q = 3 + Math.random()*6; ballFly(new V3(b.P.position.x + Math.sin(a)*q, .3, b.P.position.z + Math.cos(a)*q), false, b.P); sayOn(b.P, ['여긴가', '저기 수상한데', '분명 이 근처인데'][Math.floor(Math.random()*3)], 1800); g.left--; if (g.left <= 0){ g.over = true; setTimeout(() => { if (g && g.over) end(0, false, 'out'); }, 900); } else toast(`술래의 눈덩이가 빗나갔어요. ${g.left}개 남았어요`, 1800); }
+        return; }
+      if (g.role === 'seek'){ const d = g.crowd.list[N_DECOY]; g.bot.tx = d.P.position.x; g.bot.tz = d.P.position.z; return; }
+      /* 주민인 척 · 내가 숨는다: 컴퓨터 술래는 의심이 다 차면 나를, 가끔은 엉뚱한 주민을 지목한다 */
+      const b = g.sb; if (!b || g.ph !== 'seek' || g.over) return; const tt = (t - g.seekAt)/1000;
+      if (g.sus >= 1 && !b.goal){ b.goal = 'me'; sayOn(b.P, '저 펭귄 수상한데', 2000); }
+      if (!b.goal && tt > g.accAt){ g.accAt = tt + 24 + Math.random()*10; const c = g.crowd.list.filter(q => !q.cleared); b.goal = c[Math.floor(Math.random()*c.length)] || null; }
+      if (b.goal === 'me'){ b.gx = p.x; b.gz = p.z; if (botWalk(b, dt, 2.8) < 2.2){ g.over = true; sayOn(b.P, '너지', 1800); setTimeout(() => { if (g && g.over) end(1, false, 'found'); }, 900); } return; }
+      if (b.goal){ const q = b.goal; b.gx = q.P.position.x; b.gz = q.P.position.z; if (botWalk(b, dt, 2.6) < 2){ b.goal = null; q.cleared = true; sayOn(b.P, '너지', 1600); sayOn(q.P, NOPE[Math.floor(Math.random()*NOPE.length)], 2400); g.left--; sfx.pop(1.1); if (g.left <= 0){ g.over = true; setTimeout(() => { if (g && g.over) end(0, false, 'out'); }, 900); } else toast(`술래가 다른 주민을 지목했어요. 기회 ${g.left}번 남음`, 2000); } return; }
+      if (botWalk(b, dt, 2) < .3 && (b.wait -= dt) <= 0){ b.wait = .8 + Math.random()*2; const [x, z] = Math.random() < .5 ? farPt(MID, [p.x, p.z, 7]) : farPt(MID); b.gx = x; b.gz = z; }
+    }
+
+    /* ---------- 주민인 척: 가짜 주민들과 미션. 길과 미션은 씨앗과 시각으로 정해져 두 화면이 같다.
        술래 화면에서는 숨은 친구도 주민과 같은 방식(조금씩 늦게 오는 자리를 따라 걷는 인형)으로 그려서 걸음으로는 가려낼 수 없다 ---------- */
+    const inMid = (x, z) => x > MID.x0 && x < MID.x1 && z > MID.z0 && z < MID.z1;
     const okPt = (x, z) => { if (x < -22 || x > 22 || z < -12.5 || z > 50) return false; if (x > -14.4 && x < 4.4 && z > 21.6 && z < 34.4) return false; if (Math.hypot(x - 6, z - 46) < 4.6) return false; if (Math.hypot(x - 13, z + 11) < 2.4) return false; for (const [qx, qz, qr] of PROPS){ if (qx < -30 || qx > 30 || qz > 60) continue; if (Math.hypot(x - qx, z - qz) < qr + .75) return false; } return true; };
     const okSeg = (ax, az, bx, bz) => { const d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d/.5)); for (let i = 1; i <= n; i++) if (!okPt(ax + (bx - ax)*i/n, az + (bz - az)*i/n)) return false; return true; };
+    /* 미션 차례: 찾기가 시작되고 7초 뒤부터 10~14초마다 하나 */
+    function misMake(){ const r = rng(g.sd ^ 0x2545f491), L = []; let t = g.hd + 7, last = -1; while (t + 4 < g.hd + g.sk){ let a; do a = Math.floor(r()*ACTS.length); while (a === last); last = a; L.push({t, a, D: ACTS[a].D}); t += ACTS[a].D + 9 + r()*4; } g.mis = L; g.misN = L.length; g.misOk = 0; }
+    /* 주민이 걷는 시계: 다 같이 제자리에 서는 미션 동안은 멈춘다 */
+    const teOf = t => { let e = t; for (const m of g.mis) if (ACTS[m.a].pause && t > m.t) e -= Math.min(m.D, t - m.t); return e; };
+    const misAt = (t, lead, tail) => g.mis ? g.mis.findIndex(m => t >= m.t - lead && t <= m.t + m.D + tail) : -1;
+    /* 동작 그리기: 주민, 술래 화면의 인형, 내 펭귄이 같은 함수를 쓴다 */
+    let ballG = null, ballM = null;
+    function pose(P, k, tau, D){ const u = P.userData, e = cl(Math.min(tau, D - tau)/.22, 0, 1); u.chPose = k;
+      if (k === 'crawl'){ u.body.rotation.x = 1.32*e; u.body.position.y = .2*e; u.body.position.z = -.26*e; u.finL.rotation.z = -.3 - e; u.finR.rotation.z = .3 + e; }
+      else if (k === 'jump'){ P.position.y = Math.abs(Math.sin(tau/D*PI*3))*.5*cl((D - tau)/.15, 0, 1); u.finL.rotation.z = -.3 - 1.5*e; u.finR.rotation.z = .3 + 1.5*e; }
+      else if (k === 'spin'){ if (u.chSp == null) u.chSp = P.rotation.y; const q = cl(tau/D, 0, 1); P.rotation.y = u.chSp + q*q*(3 - 2*q)*PI*2; }
+      else if (k === 'wave'){ u.finR.rotation.z = .3 + 2*e + Math.sin(tau*13)*.38*e; u.finL.rotation.z = -.3; }
+      else if (k === 'roll'){ u.body.rotation.x = .42*e; u.finL.rotation.x = u.finR.rotation.x = -1.15*e; u.finL.rotation.z = -.3; u.finR.rotation.z = .3; if (!u.chBall){ ballG = ballG || new THREE.SphereGeometry(.34, 14, 10); ballM = ballM || M(0xffffff, {roughness: 1}); u.chBall = mesh(ballG, ballM, true, false); u.chBall.position.set(0, .34, .72); P.add(u.chBall); } u.chBall.visible = true; u.chBall.scale.setScalar(.35 + .65*cl(tau/.4, 0, 1)); u.chBall.rotation.x = tau*4; } }
+    function poseOff(P){ const u = P.userData; if (!u.chPose) return; u.chPose = null; u.body.rotation.x = 0; u.body.position.y = 0; u.body.position.z = 0; u.finL.rotation.set(0, 0, -.3); u.finR.rotation.set(0, 0, .3); P.position.y = 0; if (u.chSp != null){ P.rotation.y = u.chSp; u.chSp = null; } if (u.chBall) u.chBall.visible = false; }
+    /* 내가 미션 동작을 한다(행동 단추). 누른 그 순간이 술래 화면의 인형에 그대로 보인다 */
+    function doAct(){ if (!g || g.m !== 1 || g.role !== 'hide' || g.ph !== 'seek') return; const t = tNow(), i = misAt(t, 3, 1.5); if (i < 0 || g.did[i] != null) return; const a = ACTS[g.mis[i].a]; if (!a.btn) return; g.did[i] = t - g.mis[i].t; g.my = {k: a.k, at: now(), D: a.D}; wire({v: 12, a: g.mis[i].a}); sfx.tap(); HAP.tick(12, 0); paint(); }
+    /* 혼자 · 내가 숨는다: 미션 하나가 끝날 때마다 내 반응을 매긴다 */
+    function misJudge(t){ g.mis.forEach((m, i) => { if (m.judged || t < m.t + m.D + .3) return; m.judged = true; const a = ACTS[m.a]; let ok, dv;
+        if (a.btn){ const r = g.did[i]; ok = r != null && r > -.6 && r < .9; dv = r == null ? .34 : r < -.6 ? .22 : r < .9 ? -.14 : cl(.12 + (r - .9)*.2, .12, .3); }
+        else { ok = (m.moved || 0) < .5; dv = ok ? -.12 : .3; }
+        if (ok) g.misOk++; if (g.solo && g.role === 'hide'){ g.sus = cl(g.sus + dv, 0, 1); if (!ok) toast(a.btn ? (g.did[i] == null ? `${a.n}를 놓쳤어요. 술래의 의심이 커졌어요` : '때가 어긋났어요. 술래의 의심이 커졌어요') : '멈추지 못했어요. 술래의 의심이 커졌어요', 2000); } }); }
     function crowdMake(){
       const r = rng(g.sd), names = NAMES.slice(); for (let i = names.length - 1; i > 0; i--){ const j = Math.floor(r()*(i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
-      const ids = []; for (let i = 0; i <= N_DECOY; i++){ let x = 0, z = 9; for (let k = 0; k < 40; k++){ x = -21 + r()*42; z = -11 + r()*60; if (okPt(x, z) && Math.hypot(x, z - 9) > 6 && !ids.some(q => Math.hypot(q.x - x, q.z - z) < 2.5)) break; } ids.push({name: names[i], fit: [null, 'rudolph', 'santaHat'][Math.floor(r()*3)], s: +(.7 + r()*.35).toFixed(2), x, z, h: r()*6.28}); }
-      const list = [], want = g.role === 'seek' ? N_DECOY + 1 : N_DECOY; /* 술래 화면에는 숨은 친구 인형까지 */
+      const ids = []; for (let i = 0; i <= N_DECOY; i++){ let x = 0, z = 9; for (let k = 0; k < 60; k++){ x = MID.x0 + 1 + r()*(MID.x1 - MID.x0 - 2); z = MID.z0 + 1 + r()*(MID.z1 - MID.z0 - 2); if (okPt(x, z) && Math.hypot(x, z - 9) > 4 && !ids.some(q => Math.hypot(q.x - x, q.z - z) < 2)) break; } ids.push({name: names[i], fit: [null, 'rudolph', 'santaHat'][Math.floor(r()*3)], s: +(.7 + r()*.35).toFixed(2), x, z, h: r()*6.28}); }
+      const list = [], want = g.role === 'seek' ? N_DECOY + 1 : N_DECOY; /* 술래 화면에는 숨은 쪽 인형까지 */
       for (let i = 0; i < want; i++){ const q = ids[i], P = makePenguin(); dress(P, q.fit); P.userData.npc = true; P.scale.setScalar(q.s); P.position.set(q.x, 0, q.z); P.rotation.y = q.h; add(P);
         const tg = makeTag(q.name); tg.scale.set(1.3, .32, 1); tg.position.y = 2.3; tg.visible = false; P.add(tg);
-        list.push({P, s: q.s, tag: tg, me: i === N_DECOY, tx: q.x, tz: q.z, ph: r()*6, at: (i*.071) % .25, r: rng(g.sd*31 + i*977 + 5), leg: {x: q.x, z: q.z, t0: 0, w: 1 + (i % 5)*.8, tx: q.x, tz: q.z, d: 0}}); }
+        list.push({P, s: q.s, tag: tg, me: i === N_DECOY, tx: q.x, tz: q.z, ph: r()*6, at: (i*.071) % .25, jit: (i*.037) % .13, r: rng(g.sd*31 + i*977 + 5), leg: {x: q.x, z: q.z, t0: 0, w: 1 + (i % 5)*.8, tx: q.x, tz: q.z, d: 0}}); }
       g.crowd = {ids, list};
       for (const n of npcs) if (!n.fixed) n.p.visible = false;
     }
     function crowdDrop(){ if (!g || !g.crowd) return; for (const d of g.crowd.list){ const u = d.P.userData; if (u.bubble){ clearTimeout(u.bubbleT); u.bubble.material.map.dispose(); u.bubble.material.dispose(); } d.tag.material.map.dispose(); d.tag.material.dispose(); scene.remove(d.P); } g.crowd = null; }
-    /* 주민 한 명의 지금 자리: 쉬었다가 가까운 곳으로 걸어가기를 되풀이 */
-    function legAt(d, t){ let L = d.leg, n = 0; while (t > L.t0 + L.w + L.d && n++ < 400){ const x = L.tx, z = L.tz, t0 = L.t0 + L.w + L.d, r = d.r; let tx = x, tz = z; for (let k = 0; k < 10; k++){ const a = cl(x + (r() - .5)*11, -22, 22), b = cl(z + (r() - .5)*11, -12.5, 50); if (okSeg(x, z, a, b)){ tx = a; tz = b; break; } } L = d.leg = {x, z, t0, w: 1.5 + r()*4, tx, tz, d: Math.hypot(tx - x, tz - z)/WALK}; }
+    /* 주민 한 명의 지금 자리: 쉬었다가 가까운 곳으로 걸어가기를 되풀이 (마을 가운데 안에서만) */
+    function legAt(d, t){ let L = d.leg, n = 0; while (t > L.t0 + L.w + L.d && n++ < 400){ const x = L.tx, z = L.tz, t0 = L.t0 + L.w + L.d, r = d.r; let tx = x, tz = z; for (let k = 0; k < 10; k++){ const a = cl(x + (r() - .5)*10, MID.x0 + .6, MID.x1 - .6), b = cl(z + (r() - .5)*10, MID.z0 + .6, MID.z1 - .6); if (okSeg(x, z, a, b)){ tx = a; tz = b; break; } } L = d.leg = {x, z, t0, w: 1.2 + r()*3.4, tx, tz, d: Math.hypot(tx - x, tz - z)/WALK}; }
       const k = L.d > 0 ? cl((t - L.t0 - L.w)/L.d, 0, 1) : 0; return [L.x + (L.tx - L.x)*k, L.z + (L.tz - L.z)*k]; }
     function crowdTick(dt){
-      const c = g.crowd; if (!c) return; const t = Math.max(0, (Date.now() - g.t0)/1000), o = NET.get(g.other), px = player.position.x, pz = player.position.z;
+      const c = g.crowd; if (!c) return; const t = Math.max(0, tNow()), te = teOf(t), o = g.solo ? null : NET.get(g.other), px = player.position.x, pz = player.position.z, mi = misAt(t, 0, .15), M_ = mi >= 0 ? g.mis[mi] : null, mk = M_ ? ACTS[M_.a] : null;
       for (const d of c.list){
-        if (d.me){ if (o){ d.tx = o.tx; d.tz = o.tz; } }
-        else { d.at -= dt; if (d.at <= 0){ d.at += .25; if (d.at < 0) d.at = .25; const [x, z] = legAt(d, t); d.tx = x; d.tz = z; } }
+        if (d.me){ if (o){ d.tx = o.tx; d.tz = o.tz; }
+          else if (d.plan){ /* 컴퓨터 범인: 사람처럼 조금 늦게 따라 하고, 가끔 놓치거나 다른 동작을 한다 */
+            g.mis.forEach((m, i) => { const q = d.plan[i]; if (q.done || q.skip || t < m.t + q.delay) return; q.done = true; const a = ACTS[q.a]; if (a.btn) d.act = {k: a.k, at: now(), D: a.D}; if (a.pause) d.hold = Math.max(.4, m.t + m.D - t); });
+            if (d.hold > 0) d.hold -= dt; else d.tb += dt; const [x, z] = legAt(d, d.tb); d.tx = x; d.tz = z; } }
+        else { d.at -= dt; if (d.at <= 0){ d.at += .25; if (d.at < 0) d.at = .25; const [x, z] = legAt(d, te); d.tx = x; d.tz = z; } }
         const P = d.P, u = P.userData, dx = d.tx - P.position.x, dz = d.tz - P.position.z, dist = Math.hypot(dx, dz);
         if (dist > 9){ P.position.x = d.tx; P.position.z = d.tz; }
         const vw = dist > .03 ? Math.min(WALK*1.35, dist*3.2) : 0; d.v = (d.v || 0) + (vw - (d.v || 0))*Math.min(1, dt*(vw > (d.v || 0) ? 5 : 8)); /* 자리 소식이 뚝뚝 와도 걸음은 고르게 */ const v = d.v, st = Math.min(dist, v*dt), mv = v > .22;
         if (st > 0){ P.position.x += dx/dist*st; P.position.z += dz/dist*st; d.ph += st*5; }
-        if (mv){ const h = Math.atan2(dx, dz); let df = h - P.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); P.rotation.y += df*Math.min(1, dt*6); d.k = Math.min(1, (d.k || 0) + dt*6); } else d.k = Math.max(0, (d.k || 0) - dt*5);
+        if (mv && u.chSp == null){ const h = Math.atan2(dx, dz); let df = h - P.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); P.rotation.y += df*Math.min(1, dt*6); d.k = Math.min(1, (d.k || 0) + dt*6); } else if (!mv) d.k = Math.max(0, (d.k || 0) - dt*5);
         u.body.rotation.z = Math.sin(d.ph)*.14*d.k; u.legL.rotation.x = Math.sin(d.ph)*.5*d.k; u.legR.rotation.x = -Math.sin(d.ph)*.5*d.k; animProps(P, mv, dt);
+        /* 미션 동작 */ let k = null, tau = 0, D = 0;
+        if (d.me){ if (d.act){ tau = (now() - d.act.at)/1000; D = d.act.D; if (tau < D) k = d.act.k; else d.act = null; } }
+        else if (mk && mk.btn){ tau = t - M_.t - d.jit; D = M_.D - .13; if (tau > 0 && tau < D) k = mk.k; }
+        if (k) pose(P, k, tau, D); else poseOff(P);
         d.tag.visible = Math.hypot(px - P.position.x, pz - P.position.z) < 5;
       }
-    }
-    /* 심부름: 숨는 사람에게만 보이는 바닥 표시 */
-    function errMarks(){ g.marks = g.err.map(e => { const [, x, z] = ERRANDS[e.i], m = new THREE.Mesh(new THREE.RingGeometry(.9, 1.1, 40), new THREE.MeshBasicMaterial({color: 0x3ddc84, transparent: true, opacity: .85, depthWrite: false, fog: false, side: THREE.DoubleSide})); m.rotation.x = -PI/2; m.position.set(x, .07, z); m.renderOrder = 9; add(m); return m; }); }
-    function errDrop(){ if (!g || !g.marks) return; for (const m of g.marks){ scene.remove(m); m.geometry.dispose(); m.material.dispose(); } g.marks = null; }
-    function errTick(dt){
-      if (g.ph !== 'seek' && g.ph !== 'hide') return; let near = null; const p = player.position;
-      g.err.forEach((e, j) => { if (e.done) return; const [, x, z] = ERRANDS[e.i]; if (Math.hypot(p.x - x, p.z - z) < 2.3) near = j; });
-      if (near == null || g.ph !== 'seek'){ g.stay = 0; g.near = near; return; }
-      g.near = near; g.stay += dt;
-      if (g.stay >= T.stay){ const e = g.err[near]; e.done = true; g.stay = 0; g.marks[near].visible = false; const n = g.err.filter(q => q.done).length; NET.send('u', {u: 'C', v: 9, n}); sfx.chime(); HAP.burst(1); if (n >= 3) return end(0, true, 'errand'); toast(`${ERRANDS[e.i][0]} 심부름 끝. ${3 - n}곳 남았어요`, 2000); }
     }
 
     /* ---------- 매 순간 ---------- */
@@ -6638,57 +6731,62 @@ const W2 = (() => {
       lastDt = dt; const t = now();
       if (ask && (t > ask.until || !NET.get(ask.k))){ ask = null; if (el) el.ask.hidden = true; }
       if (wait && t > wait.until){ wait = null; if (el){ el.pick.classList.remove('wait'); el.pick.querySelector('small').textContent = '친구가 받지 않았어요. 다시 골라 봐요'; } }
-      if (endS && !endS.gone && !NET.get(endS.other)){ endS.gone = true; el.end.querySelector('.again').hidden = true; el.end.querySelector('small').textContent = '친구가 마을에서 나갔어요'; }
+      if (endS && !endS.solo && !endS.gone && !NET.get(endS.other)){ endS.gone = true; el.end.querySelector('.again').hidden = true; el.end.querySelector('small').textContent = '친구가 마을에서 나갔어요'; }
       if (!g) return;
-      if (!NET.get(g.other)){ if ((g.lost = (g.lost || 0) + dt) > 4) return end(2, false, 'gone'); } else g.lost = 0;
+      if (g.solo){ for (const l of NET.list()) if (!g.seen.has(l.k)){ g.seen.add(l.k); toast(`${l.nick}님이 왔어요. 이 판이 끝나면 같이 할 수 있어요`, 3000); } }
+      else if (!NET.get(g.other)){ if ((g.lost = (g.lost || 0) + dt) > 4) return end(2, false, 'gone'); } else g.lost = 0;
       placeTick(); if (!g || g.place) return paint();
       if (S.crawl) setCrawl(false);
       if (!g.dl) g.dl = now() + g.t*1000; g.t = (g.dl - now())/1000; /* 남은 시간은 실제 시계로 (기기마다 장수가 달라도 같이 끝나게) */
       if (g.role === 'seek'){
         if (g.ph === 'hide'){ if (g.t <= 0) seekGo(); }
-        else { if (g.m === 0 && !g.got && (g.askT = (g.askT || 0) + dt) > 3){ g.askT = 0; NET.send('u', {u: 'C', v: 10}); }
+        else { if (g.m === 0 && !g.got && !g.solo && (g.askT = (g.askT || 0) + dt) > 3){ g.askT = 0; wire({v: 10}); }
           if (aim && g.m === 0 && Math.hypot(player.position.x - aim.px, player.position.z - aim.pz) > .3) aim = null;
-          if (g.t <= 0) return end(g.m ? 1 : 0, true, 'time'); }
+          if (g.t <= 0) return end(0, true, 'time'); }
       } else {
-        if (g.ph === 'hide' && g.t < -5){ g.ph = 'seek'; g.t = g.sk; g.dl = 0; if (g.m === 0 && !g.ready) ready(false); }
-        if (g.m === 0 && g.ph === 'hide' && g.t <= 0 && !g.ready) ready(false);
-        if (g.m === 1) errTick(dt); if (!g) return;
-        if (g.ph === 'seek' && g.t < -8) return end(2, false, 'gone');
-        if (g.marks){ const s = 1 + Math.sin(t*.005)*.06; for (const m of g.marks) m.scale.setScalar(s); }
+        if (g.solo){ if (g.m === 1 && g.ph === 'hide' && g.t <= 0){ g.ph = 'seek'; g.seekAt = now(); g.t = g.sk; g.dl = 0; sfx.bell(); toast('술래가 보기 시작했어요. 미션을 때맞춰 따라 해요', 2600); } if (g.ph === 'seek' && g.t <= 0 && !g.over) return end(0, false, 'time'); }
+        else { if (g.ph === 'hide' && g.t < -5){ g.ph = 'seek'; g.seekAt = now(); g.t = g.sk; g.dl = 0; if (g.m === 0 && !g.ready) ready(false); }
+          if (g.ph === 'seek' && g.t < -8) return end(2, false, 'gone'); }
+        if (g.m === 0 && g.ph === 'hide' && g.t <= 0 && !g.ready) ready(false); if (!g) return;
+        if (g.m === 1 && g.ph === 'seek'){ const tt = tNow(), i = misAt(tt, 0, 0); if (i >= 0 && !ACTS[g.mis[i].a].btn && tt > g.mis[i].t + .7){ const m = g.mis[i], p = player.position; if (m.px != null) m.moved = (m.moved || 0) + Math.hypot(p.x - m.px, p.z - m.pz); m.px = p.x; m.pz = p.z; } misJudge(tt); }
       }
+      if (g.solo){ soloTick(dt); if (!g) return; }
       if (g.m === 1) crowdTick(dt);
-      if ((tick.n = (tick.n || 0) + 1) % 5 === 0 || aim) paint();
+      if ((tick.n = (tick.n || 0) + 1) % 5 === 0 || aim || (g.m === 1 && g.role === 'hide')) paint();
     }
-    /* 친구 펭귄 겉모습: 술래 화면에서 숨은 친구의 이름표·쪼꼬미·말풍선을 가린다. 주민인 척에서는 진짜 몸도 가리고 인형이 대신 선다 */
+    /* 겉모습 덮어쓰기: 술래 화면에서 숨은 친구의 이름표·쪼꼬미·말풍선을 가린다. 주민인 척에서는 진짜 몸도 가리고 인형이 대신 선다. 내 미션 동작도 여기서 내 펭귄에 입힌다 */
     function post(){
-      if (!g) return; const o = NET.get(g.other); if (!o || !o.p) return;
-      if (g.role === 'seek'){
-        if (o.tag) o.tag.visible = false; const u = o.p.userData; if (u.bubble) u.bubble.visible = false; if (u.emo) u.emo.s.visible = false; if (u.flock) for (const k of u.flock.k) k.m.visible = false; if (o.ball) o.ball.visible = false;
-        if (g.m === 1) o.p.visible = false; else if (g.got && !u.chP) remotePaint();
-      } else if (g.m === 1){ const u = player.userData; if (u.flock) for (const k of u.flock.k) k.m.visible = false; if (tag) tag.visible = false; } else if (g.painting && tag) tag.visible = false;
+      if (!g) return;
+      if (g.role === 'hide'){ if (g.m === 1){ const u = player.userData; if (u.flock) for (const k of u.flock.k) k.m.visible = false; if (tag) tag.visible = false; if (g.my){ const tau = (now() - g.my.at)/1000; if (tau < g.my.D) pose(player, g.my.k, tau, g.my.D); else { g.my = null; poseOff(player); } } } else if (g.painting && tag) tag.visible = false; return; }
+      if (g.solo) return; const o = NET.get(g.other); if (!o || !o.p) return;
+      if (o.tag) o.tag.visible = false; const u = o.p.userData; if (u.bubble) u.bubble.visible = false; if (u.emo) u.emo.s.visible = false; if (u.flock) for (const k of u.flock.k) k.m.visible = false; if (o.ball) o.ball.visible = false;
+      if (g.m === 1) o.p.visible = false; else if (g.got && !u.chP) remotePaint();
     }
-    /* 마을 가운데를 벗어나지 않게, 주민인 척일 때는 주민과 똑같은 빠르기로 */
+    /* 색칠 위장은 마을 가운데 구역 안, 주민인 척은 그 한가운데 안에서만. 주민인 척으로 숨을 때는 주민과 똑같은 빠르기로 */
     function clip(p, ox, oz){
       if (!g || g.place || room) return;
       if (g.m === 1 && g.role === 'hide'){ const dx = p.x - ox, dz = p.z - oz, d = Math.hypot(dx, dz); if (d > 1e-5){ const k = WALK*lastDt/d; p.x = ox + dx*k; p.z = oz + dz*k; } }
-      p.x = cl(p.x, AREA.x0, AREA.x1); p.z = cl(p.z, AREA.z0, AREA.z1);
+      const A = g.m === 1 ? MID : AREA; p.x = cl(p.x, A.x0, A.x1); p.z = cl(p.z, A.z0, A.z1);
     }
     function mode(){
       if (!g) return null;
       if (g.role === 'hide' && g.m === 0 && g.ph === 'hide' && !g.ready && !g.painting && !g.place){ nearSpot = 'chPaint'; return ['w2', '여기서 칠하기']; }
+      if (g.role === 'hide' && g.m === 1 && g.ph === 'seek'){ const i = misAt(tNow(), 3, 1.5); if (i >= 0 && ACTS[g.mis[i].a].btn && g.did[i] == null){ nearSpot = 'chDo'; return ['w2', ACTS[g.mis[i].a].n]; } }
       nearSpot = 'chNop'; return ['w2', g.role === 'seek' ? '찾는 중' : '숨는 중'];
     }
-    function act(n){ if (n === 'chPaint'){ paintOpen(); return true; } return n === 'chNop'; }
+    function act(n){ if (n === 'chPaint'){ paintOpen(); return true; } if (n === 'chDo'){ doAct(); return true; } return n === 'chNop'; }
 
     function paint(){
-      if (!el) return; const onG = !!g; el.hud.hidden = !onG; if (!onG){ el.veil.hidden = el.ring.hidden = el.aim.hidden = true; return; }
-      const seek = g.role === 'seek', [b, sp, ul] = el.hud.children; let a = '', c = '', li = '';
+      if (!el) return; const onG = !!g; el.hud.hidden = !onG; if (!onG){ el.veil.hidden = el.ring.hidden = el.aim.hidden = el.mis.hidden = true; return; }
+      const seek = g.role === 'seek', [b, sp, bar] = el.hud.children, wh = who(); let a = '', c = '', gauge = -1, mis = null;
       el.veil.hidden = !(seek && g.ph === 'hide' && !g.place);
-      if (!el.veil.hidden){ el.veil.firstChild.textContent = fmt(g.t); el.veil.lastChild.textContent = g.m ? '눈을 감고 있어요. 친구가 주민들 틈에 섞이는 중이에요' : '눈을 감고 있어요. 친구가 숨어서 몸에 그림을 그리는 중이에요'; }
-      if (seek){ a = g.ph === 'hide' ? `술래 · 눈 감는 중 ${fmt(g.t)}` : `술래 · ${fmt(g.t)}`; c = g.ph === 'hide' ? MODE[g.m].n : g.m ? `지목 기회 ${g.left}번 · 친구 심부름 ${g.errN || 0}/3` : `눈덩이 ${g.left}개 · 의심 가는 곳을 눌러요`; }
-      else if (g.m === 0){ a = g.ph === 'hide' ? `숨는 시간 ${fmt(g.t)}` : `숨는 중 ${fmt(g.t)}`; c = g.ready ? (g.ph === 'hide' ? '다 칠했어요. 술래를 기다려요' : `술래 눈덩이 ${g.left}개 남음`) : g.painting ? '몸에 그림을 그려요' : '숨을 곳에 서서 칠하기를 눌러요'; }
-      else { a = g.ph === 'hide' ? `섞이는 시간 ${fmt(g.t)}` : `주민인 척 ${fmt(g.t)}`; c = g.ph === 'hide' ? '주민처럼 걸어 다녀요' : `술래 기회 ${g.left}번 · 초록 표시에서 3초`; const AR = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'], yw = VIEW.yaw || 0; li = g.err.map((e, j) => { const [n_, x, z] = ERRANDS[e.i], dx = x - player.position.x, dz = z - player.position.z, at = g.near === j && !e.done && g.ph === 'seek', a_ = Math.atan2(dx, -dz) + yw; return `<li class="${e.done ? 'ok' : ''}${at ? ' now' : ''}">${n_}${e.done ? '' : at ? ` ${Math.max(0, Math.ceil(T.stay - g.stay))}` : ` ${AR[((Math.round(a_/(PI/4)) % 8) + 8) % 8]} ${Math.round(Math.hypot(dx, dz))}m`}</li>`; }).join(''); }
-      if (b.textContent !== a) b.textContent = a; if (sp.textContent !== c) sp.textContent = c; if (ul.innerHTML !== li) ul.innerHTML = li; ul.hidden = !li;
+      if (!el.veil.hidden){ el.veil.firstChild.textContent = fmt(g.t); el.veil.lastChild.textContent = g.m ? `눈을 감고 있어요. ${wh}이 주민들 틈에 섞이는 중이에요` : `눈을 감고 있어요. ${wh}이 숨어서 몸에 그림을 그리는 중이에요`; }
+      if (seek){ a = g.ph === 'hide' ? `술래 · 눈 감는 중 ${fmt(g.t)}` : `술래 · ${fmt(g.t)}`; c = g.ph === 'hide' ? MODE[g.m].n : g.m ? `지목 기회 ${g.left}번 · 다 같이 움직일 때 다른 한 마리를 찾아요` : `눈덩이 ${g.left}개 · 의심 가는 곳을 눌러요`; }
+      else if (g.m === 0){ a = g.ph === 'hide' ? `숨는 시간 ${fmt(g.t)}` : `숨는 중 ${fmt(g.t)}`; c = g.ready ? (g.ph === 'hide' ? '다 칠했어요. 술래를 기다려요' : (g.score != null ? `위장 점수 ${g.score} · ` : '') + `술래 눈덩이 ${g.left}개 남음`) : g.painting ? '몸에 그림을 그려요' : '숨을 곳에 서서 칠하기를 눌러요'; }
+      else { a = g.ph === 'hide' ? `섞이는 시간 ${fmt(g.t)}` : `주민인 척 ${fmt(g.t)}`; c = g.ph === 'hide' ? '주민처럼 걸어 다녀요' : `술래 기회 ${g.left}번` + (g.solo ? ' · 술래의 의심' : ' · 미션을 똑같이 따라 해요'); if (g.solo && g.ph === 'seek') gauge = g.sus;
+        if (g.ph === 'seek'){ const t = tNow(), i = misAt(t, 3, 0); if (i >= 0){ const m = g.mis[i], A = ACTS[m.a], left = m.t - t; mis = left > 0 ? [`${Math.ceil(left)}초 뒤 ${A.n}`, A.btn ? '0이 되는 순간 오른쪽 아래 단추를 눌러요' : '0이 되는 순간 그 자리에 멈춰요'] : [`지금 ${A.n}`, A.btn ? (g.did[i] != null ? '했어요' : '오른쪽 아래 단추를 눌러요') : '움직이지 말아요']; } } }
+      if (b.textContent !== a) b.textContent = a; if (sp.textContent !== c) sp.textContent = c; bar.hidden = gauge < 0; if (gauge >= 0){ bar.firstChild.style.width = Math.round(gauge*100) + '%'; bar.classList.toggle('hot', gauge > .66); }
+      el.mis.hidden = !mis; if (mis){ const [m1, m2] = el.mis.children; if (m1.textContent !== mis[0]) m1.textContent = mis[0]; if (m2.textContent !== mis[1]) m2.textContent = mis[1]; el.mis.classList.toggle('go', mis[0].startsWith('지금')); }
       el.hud.querySelector('.hint').hidden = !(seek && g.ph === 'seek');
       if (g.painting) toolShow();
       /* 조준 표시 */
@@ -6699,12 +6797,13 @@ const W2 = (() => {
       }
       el.ring.hidden = el.aim.hidden = !show; if (show){ el.ring.style.transform = `translate(${sx}px,${sy}px)`; if (el.aim.textContent !== label) el.aim.textContent = label; }
     }
-    return {open, mode, act, tick, onMsg, cam, clip, post, frozen, speed, blind, on, T, quit, tapAt, fire, hint, accept, decline, invite, again, bye, paintOpen, ready, fillPart, undo, wipe,
+    return {open, mode, act, tick, onMsg, cam, clip, post, frozen, speed, blind, on, T, ACTS, quit, tapAt, fire, hint, accept, decline, invite, solo, again, bye, paintOpen, ready, fillPart, undo, wipe, doAct, _set: o => { if (g) Object.assign(g, o); },
       strokeAt: (x, y, z) => { if (!g || !g.painting) return; g.strokes.push(opDab(x, y, z, g.ci, g.sz)); dab(rec(player), x, y, z, RAD[g.sz], g.pal[g.ci]); }, pick: (x, y) => g && addColor(pickAt(x, y)),
-      state: () => ({on: !!g, ask: ask ? {k: ask.k, m: ask.m} : null, wait: wait ? wait.m : null, end: endS ? {me: endS.me, you: endS.you, gone: endS.gone, role: endS.role} : null,
-        ...(g ? {role: g.role, m: g.m, ph: g.ph, t: +g.t.toFixed(1), left: g.left, place: !!g.place, ready: g.ready, painting: g.painting, got: g.got, ops: g.role === 'hide' ? opN() : (g.gotOps || '').length, pal: g.pal.length, aim: aim ? (aim.i != null ? aim.i : 'xy') : null,
-          err: g.err ? g.err.map(e => ({n: ERRANDS[e.i][0], x: ERRANDS[e.i][1], z: ERRANDS[e.i][2], done: e.done})) : null, errN: g.errN || 0,
-          crowd: g.crowd ? g.crowd.list.map((d, i) => ({i, me: d.me, name: g.crowd.ids[i].name, x: +d.P.position.x.toFixed(2), z: +d.P.position.z.toFixed(2), s: d.s})) : null, hider: g.crowd ? g.crowd.ids[N_DECOY] : null} : {})})};
+      state: () => ({on: !!g, ask: ask ? {k: ask.k, m: ask.m} : null, wait: wait ? wait.m : null, end: endS ? {me: endS.me, you: endS.you, gone: endS.gone, role: endS.role, solo: !!endS.solo} : null,
+        ...(g ? {role: g.role, m: g.m, ph: g.ph, solo: g.solo, t: +g.t.toFixed(1), left: g.left, place: !!g.place, ready: g.ready, painting: g.painting, got: g.got, ops: g.role === 'hide' ? opN() : (g.gotOps || '').length, pal: g.pal.length, aim: aim ? (aim.i != null ? aim.i : 'xy') : null, score: g.score, sus: +g.sus.toFixed(2), over: !!g.over,
+          tn: g.mis ? +tNow().toFixed(2) : 0, mis: g.mis ? g.mis.map(m => ({t: +m.t.toFixed(2), a: m.a, k: ACTS[m.a].k, D: m.D})) : null, did: g.did, my: g.my ? g.my.k : null, misOk: g.misOk || 0,
+          bot: g.bot && g.bot.p ? {x: +g.bot.p.position.x.toFixed(2), z: +g.bot.p.position.z.toFixed(2)} : null, sb: g.sb ? {x: +g.sb.P.position.x.toFixed(2), z: +g.sb.P.position.z.toFixed(2)} : null,
+          crowd: g.crowd ? g.crowd.list.map((d, i) => ({i, me: d.me, name: g.crowd.ids[i].name, x: +d.P.position.x.toFixed(2), z: +d.P.position.z.toFixed(2), s: d.s, pose: d.P.userData.chPose || null, y: +d.P.position.y.toFixed(2)})) : null, hider: g.crowd ? g.crowd.ids[N_DECOY] : null} : {})})};
   })();
   /*@end:cham.js*/
 
