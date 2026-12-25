@@ -540,7 +540,10 @@ body.cham-paint #chHud{display:none}
 #chHud .bar{display:block;width:180px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:4px;overflow:hidden}#chHud .bar i{display:block;height:100%;width:0;border-radius:4px;background:#3ddc84;transition:width .3s}#chHud .bar.hot i{background:#ff8a7a}
 #chMis{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 250px);width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 18px;border-radius:16px;background:rgba(14,24,48,.92);color:#fff;z-index:42;display:grid;justify-items:center;gap:2px;text-align:center;pointer-events:none}#chMis b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}#chMis span{font-size:13px;color:#bfe0f4}#chMis.go{background:#3ddc84;color:#0c2a18}#chMis.go span{color:#0c2a18}
 #chEnd em{font-style:normal;font-size:13px;line-height:1.5;color:#5a6274}#chEnd em:empty{display:none}#chEnd .duo{min-height:46px;border-radius:12px;font-size:15px;font-weight:600;background:#3ddc84;color:#0c2a18}
-@media (orientation:landscape) and (max-height:600px){#chMis{top:calc(env(safe-area-inset-top) + 150px)}#chPick .ms{grid-template-columns:1fr 1fr;max-height:calc(100dvh - 120px)}}
+/* 눕힌 폰: 안내판은 글과 단추를 한 줄로 낮게, 미션 알림은 그 바로 아래, 고르기 판은 넓게 */
+@media (orientation:landscape) and (max-height:600px){#chHud{grid-template-columns:auto auto;column-gap:14px;padding:7px 8px 7px 14px;align-items:center}#chHud b,#chHud span,#chHud .bar{grid-column:1}#chHud div{grid-column:2;grid-row:1/span 3;margin:0}
+#chMis{top:calc(env(safe-area-inset-top) + 128px);padding:7px 16px}#chMis b{font-size:22px}
+#chPick{width:min(640px,calc(100vw - 24px));padding:10px 12px;gap:6px;bottom:calc(env(safe-area-inset-bottom) + 8px)}#chPick .ms{grid-template-columns:1fr 1fr;max-height:calc(100dvh - 118px)}#chPick .md{padding:10px;align-content:start}#chPick .md button{white-space:nowrap;font-size:14px}}
 /*@end:cham.css*/
 #kissAsk{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 118px);width:min(320px,calc(100vw - 24px));box-sizing:border-box;padding:14px;border-radius:16px;background:#fbfaf6;border:1px solid #e4e0d4;box-shadow:0 10px 26px rgba(40,30,20,.18);z-index:60;display:grid;gap:10px;text-align:center}#kissAsk[hidden]{display:none}#kissAsk b{font-size:16px;font-weight:600;color:#2b3242}#kissAsk div{display:flex;gap:8px}#kissAsk button{flex:1;min-height:46px;border-radius:12px;font-size:15px;font-weight:600;background:#eceae2;color:#5a6274}#kissAsk .go{background:#e8457a;color:#fff}
 #chatBtn:active{transform:translateY(3px)}#chatBtn #chatDot{position:absolute;right:-1px;top:-1px;border:2px solid #fff;box-sizing:content-box}
@@ -6399,7 +6402,7 @@ const W2 = (() => {
     }
     function soloStop(){ if (!g || !g.solo) return; restore(); g = null; paint(); }
     function accept(){
-      if (!ask) return; if (g && !g.solo) return; if (g) soloStop(); if (cant()){ toast('지금 하던 것을 마치고 받아요', 1600); return; }
+      if (!ask) return; if (g && !g.solo) return; if (cant()){ toast('지금 하던 것을 마치고 받아요', 1600); return; } if (g) soloStop();
       el.ask.hidden = true; if (endS && endS.solo){ endS = null; el.end.hidden = true; } NET.send('u', {u: 'C', v: 2, t: ask.k}); ask.sent = now(); sfx.tap(); toast('곧 시작해요', 1400);
     }
     function decline(){ if (!ask) return; el.ask.hidden = true; ask = null; }
@@ -6478,7 +6481,9 @@ const W2 = (() => {
       if (v === 0){ if (ask && ask.k === k){ ask = null; el.ask.hidden = true; } return; }
       if (v === 2){ if (wait && pl.t === NET.me && !g){ const m = wait.m; begin(k, m); } return; }
       if (v === 3){ if (pl.t !== NET.me){ if (ask && ask.k === k){ ask = null; el.ask.hidden = true; toast('다른 친구가 먼저 받았어요', 1600); } return; } if (g){ if (g.solo) soloStop(); else return; } if (endS && endS.solo){ endS = null; el.end.hidden = true; } if (endS && endS.other !== k) return;
-        startRound('hide', k, +pl.m ? 1 : 0, (+pl.sd) | 0, +pl.t0 || Date.now(), cl(+pl.hd || 30, 3, 300), cl(+pl.sk || 120, 5, 600)); return; }
+        /* 시작 시각은 술래 폰의 시계로 온다. 두 폰의 시계가 어긋나 있으면 미션이 서로 다른 순간에 나오므로, 받은 때와 맞지 않으면 받은 때를 기준으로 삼는다 */
+        const lt = Date.now(), st = +pl.t0 || 0, gap = st - 600 - lt, t0 = gap > -1200 && gap < 300 ? st : lt + 450;
+        startRound('hide', k, +pl.m ? 1 : 0, (+pl.sd) | 0, t0, cl(+pl.hd || 30, 3, 300), cl(+pl.sk || 120, 5, 600)); return; }
       if (v === 7){ if (endS && endS.other === k){ endS.you = true; if (!endS.me) el.end.querySelector('small').textContent = `${o.nick}님이 한 판 더 하재요`; againGo(); } return; }
       if (v === 11){ if (endS && endS.other === k){ endS.gone = true; el.end.querySelector('.again').hidden = true; el.end.querySelector('small').textContent = `${o.nick}님이 나갔어요`; } return; }
       if (!g || g.solo || k !== g.other) return;
