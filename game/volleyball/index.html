@@ -23,7 +23,7 @@ window.addEventListener("pageshow",function(){var w=document.querySelector('[nam
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 html{color-scheme:light}
-html,body{margin:0;height:100%;background:#d9d9d9;overflow:hidden}
+html,body{margin:0;height:100%;background:#f3f3f3;overflow:hidden}
 body{font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
 #wrap{position:absolute;left:0;top:0;transform-origin:0 0}
 .ui{position:relative;width:1440px;height:860px;overflow:hidden;background:#f3f3f3;color:#242424;font-size:12px;user-select:none;-webkit-user-select:none}
@@ -41,7 +41,7 @@ button,input{font-family:inherit}
 .sw b::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#107c41;transition:.15s}
 .sw.off b{background:transparent}.sw.off b::after{right:16px;background:#fff}
 .ttl{position:absolute;left:356px;font-size:12.5px;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:4px}
-.srch{position:absolute;left:640px;width:380px;height:26px;border-radius:5px;background:#e8f2ec;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box}
+.srch{position:absolute;left:max(640px,calc(50% - 190px));width:380px;height:26px;border-radius:5px;background:#e8f2ec;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box}
 .srch input{flex:1;border:0;background:none;outline:0;font-size:12px;color:#242424}
 .srch:focus-within{background:#fff;box-shadow:0 0 0 2px #0b5c30}
 .win{position:absolute;right:0;top:0;display:flex}
@@ -97,7 +97,7 @@ button,input{font-family:inherit}
 #fxText{flex:1;padding:0 10px;font-size:12.5px;border:0;outline:0;background:none;color:#242424;height:22px}
 .nofx .fx{display:none}
 /* 시트 */
-.sheet{position:absolute;left:0;top:204px;width:1440px;bottom:56px;background:#fff;overflow:hidden;border-top:1px solid #dcdcdc}
+.sheet{position:absolute;left:0;top:204px;width:100%;bottom:56px;background:#fff;overflow:hidden;border-top:1px solid #dcdcdc}
 .fold .fx{top:80px}.fold .sheet{top:112px}
 .nofx .sheet{top:172px}.fold.nofx .sheet{top:80px}
 .colh{position:absolute;left:34px;top:0;height:20px;display:flex;background:#f8f8f8;border-bottom:1px solid #d4d4d4;transform-origin:0 0;z-index:7}
@@ -110,7 +110,7 @@ button,input{font-family:inherit}
 .rowh div.on{background:#d3e6da;color:#107c41;font-weight:600;box-shadow:inset -2px 0 0 #107c41}
 .clip{position:absolute;left:34px;top:20px;right:14px;bottom:0;overflow:hidden}
 .nohd .colh,.nohd .rowh,.nohd .corner{display:none}.nohd .clip{left:0;top:0}
-.cells{position:absolute;left:0;top:0;width:3328px;height:2000px;transform-origin:0 0;cursor:cell}
+.cells{position:absolute;left:0;top:0;width:3328px;height:3200px;transform-origin:0 0;cursor:cell}
 .grid{background-image:linear-gradient(#e2e2e2 1px,transparent 1px),linear-gradient(90deg,#e2e2e2 1px,transparent 1px);background-size:64px 20px;background-position:-1px -1px}
 .lay{position:absolute;inset:0}
 .c{position:absolute;height:20px;line-height:20px;padding:0 4px;box-sizing:border-box;font-size:12.5px;white-space:nowrap}
@@ -135,7 +135,7 @@ button,input{font-family:inherit}
 .cbtn{position:absolute;width:26px;height:26px;background:#fff;border:1px solid #c7c7c7;border-radius:3px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;z-index:3}
 .cbtn:hover{background:#e8f2ec}
 /* 시트 탭 · 상태 */
-.stabs{position:absolute;left:0;bottom:28px;width:1440px;height:28px;border-top:1px solid #d4d4d4;display:flex;align-items:stretch;font-size:12.5px;box-sizing:border-box;background:#f3f3f3}
+.stabs{position:absolute;left:0;bottom:28px;width:100%;height:28px;border-top:1px solid #d4d4d4;display:flex;align-items:stretch;font-size:12.5px;box-sizing:border-box;background:#f3f3f3}
 .stabs .nav{display:flex;align-items:center;gap:10px;padding:0 10px;color:#8a8a8a;font-size:10px}
 .stabs .s{padding:0 16px;display:flex;align-items:center;color:#424242}
 .stabs .s:hover{background:#e6e6e6}
@@ -143,7 +143,7 @@ button,input{font-family:inherit}
 .hsc{margin-left:auto;width:520px;display:flex;align-items:center;padding-right:16px;gap:6px;color:#9a9a9a;font-size:10px}
 .hsc i{flex:1;height:8px;border-radius:4px;background:#e6e6e6;position:relative}
 .hsc i b{position:absolute;left:0;width:45%;top:0;bottom:0;border-radius:4px;background:#c4c4c4}
-.stb{position:absolute;left:0;bottom:0;width:1440px;height:28px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;color:#424242;gap:18px}
+.stb{position:absolute;left:0;bottom:0;width:100%;height:28px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;color:#424242;gap:18px}
 .zoom{margin-left:auto;display:flex;align-items:center;gap:10px}
 .zoom .z{width:18px;height:18px;text-align:center;line-height:16px;border-radius:3px;font-size:14px}.zoom .z:hover{background:#e1e1e1}
 #zr{width:110px;height:16px;position:relative}
@@ -411,7 +411,7 @@ function openTab(n) {
 }
 
 // ---------- 셀 ----------
-const CW = 64, RH = 20, NC = 52, NR = 100;
+const CW = 64, RH = 20, NC = 52, NR = 160;
 const cname = i => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + i % 26);
 const rc = ref => { const m = /^([A-Z]+)(\d+)$/.exec(ref); if (!m) return null; let c = 0; for (const h of m[1]) c = c * 26 + h.charCodeAt(0) - 64; return { c: c - 1, r: +m[2] - 1 }; };
 const nm = (c, r) => cname(c) + (r + 1);
@@ -551,7 +551,7 @@ const PRE = {
 function run(a, el) { if (!a) return; const i = a.indexOf(':'); if (i > 0 && PRE[a.slice(0, i)]) PRE[a.slice(0, i)](a.slice(i + 1)); else ACT[a]?.(el); if (el?.classList?.contains('ck')) document.querySelectorAll(`.ck[data-a="${a}"]`).forEach(e => e.classList.toggle('on', !!chk[a])); syncRibbon(); }
 
 // ---------- 메뉴 · 풍선 도움말 ----------
-let menu = null; const k1 = () => ui.getBoundingClientRect().width / 1440;
+let menu = null; const k1 = () => ui.getBoundingClientRect().width / ui.offsetWidth;
 const loc = (x, y) => { const r = ui.getBoundingClientRect(); return [(x - r.left) / k1(), (y - r.top) / k1()]; };
 function closeMenu() { menu?.remove(); menu = null; }
 function openMenu(key, x, y) {
@@ -578,7 +578,7 @@ $('back').addEventListener('click', e => { if (e.target.closest('[data-close]'))
 
 // ---------- 검색 (Alt+Q) ----------
 const CMDS = Object.entries(RIB).flatMap(([tn, gs]) => gs.flatMap(g => [...g.h.matchAll(/data-a="([^"_][^"]*)"[^>]*data-t="([^"]+)"/g)].map(m => [m[2].replace(/\s\(.*/, ''), m[1], tn]))).concat([['눈금선 표시', 'grid', '보기'], ['수식 입력줄 표시', 'fxbar', '보기'], ['합계', 'fn:SUM', '수식'], ['평균', 'fn:AVERAGE', '수식'], ['실행 취소', 'undo', '홈'], ['리본 축소', 'fold', '보기'], ['데이터 막대', 'databar', '홈']]);
-$('q').addEventListener('input', () => { const v = $('q').value.trim(); if (!v) return closeMenu(); const l = CMDS.filter((c, i) => c[0].includes(v) && CMDS.findIndex(d => d[0] === c[0]) === i).slice(0, 8); openMenu(l.length ? l : [['결과 없음', 'x']], 640, 38); menu.style.width = '368px'; menu.firstChild.classList.add('hi'); });
+$('q').addEventListener('input', () => { const v = $('q').value.trim(); if (!v) return closeMenu(); const l = CMDS.filter((c, i) => c[0].includes(v) && CMDS.findIndex(d => d[0] === c[0]) === i).slice(0, 8); openMenu(l.length ? l : [['결과 없음', 'x']], document.querySelector('.srch').offsetLeft, 38); menu.style.width = '368px'; menu.firstChild.classList.add('hi'); });
 $('q').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && menu) { const a = menu.querySelector('.hi')?.dataset.a; closeMenu(); $('q').value = ''; $('q').blur(); run(a); } if (e.key === 'Escape') { closeMenu(); $('q').value = ''; $('q').blur(); } });
 
 // ---------- 확대 · 스크롤 ----------
@@ -590,7 +590,7 @@ function view() {
 }
 function zoom(v) { z = Math.max(.5, Math.min(2, Math.round(v * 20) / 20)); view(); }
 function scroll(x, y) { sx = Math.max(0, Math.min(NC * CW - 700, x)); sy = Math.max(0, Math.min(NR * RH - 300, y)); view(); }
-function follow(c, r) { const w = 1392 / z, h = $('clip').offsetHeight / z; let x = sx, y = sy; if (c * CW < sx) x = c * CW; if ((c + 1) * CW > sx + w) x = (c + 1) * CW - w; if (r * RH < sy) y = r * RH; if ((r + 1) * RH > sy + h) y = (r + 1) * RH - h; if (x !== sx || y !== sy) scroll(x, y); }
+function follow(c, r) { const w = $('clip').offsetWidth / z, h = $('clip').offsetHeight / z; let x = sx, y = sy; if (c * CW < sx) x = c * CW; if ((c + 1) * CW > sx + w) x = (c + 1) * CW - w; if (r * RH < sy) y = r * RH; if ((r + 1) * RH > sy + h) y = (r + 1) * RH - h; if (x !== sx || y !== sy) scroll(x, y); }
 $('clip').addEventListener('wheel', e => { e.preventDefault(); if (hooks.busy?.()) return; if (e.ctrlKey) return zoom(z - Math.sign(e.deltaY) * .05); scroll(sx + (e.shiftKey ? e.deltaY : e.deltaX), sy + (e.shiftKey ? 0 : e.deltaY)); }, { passive: false });
 const drag = (el, fn) => el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const p = { x: e.clientX, y: e.clientY, sx, sy }; fn(e, p, 0); const mv = v => fn(v, p, 1); el.addEventListener('pointermove', mv); el.addEventListener('pointerup', () => el.removeEventListener('pointermove', mv), { once: true }); });
 drag($('zr'), e => { const r = $('zr').getBoundingClientRect(), t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); zoom(t <= .5 ? .5 + t : 1 + (t - .5) * 2); });
@@ -625,7 +625,7 @@ addEventListener('keydown', e => {
   if (hooks.playing?.()) return;
   if (e.key.length === 1 || e.key === 'Process') edit('');
 });
-function fit() { const s = Math.min(innerWidth / 1440, innerHeight / 860), w = $('wrap'); w.style.transform = `scale(${s})`; w.style.left = Math.max(0, (innerWidth - 1440 * s) / 2) + 'px'; w.style.top = Math.max(0, (innerHeight - 860 * s) / 2) + 'px'; }
+function fit() { const s = Math.min(innerWidth / 1440, innerHeight / 860), w = $('wrap'); w.style.transform = `scale(${s})`; w.style.left = w.style.top = '0px'; ui.style.width = Math.ceil(innerWidth / s) + 'px'; ui.style.height = Math.ceil(innerHeight / s) + 'px'; } // 화면 채우기 (taek.ai): 1440x860 이 다 보이는 배율, 남는 쪽은 여백 대신 시트를 더 보여 준다
 addEventListener('resize', fit); fit();
 
 function useSheet(key, label) { if (editing) commit(true); if (sheet) sheet.lay.style.display = 'none'; sheet = sheets[key]; sheet.lay.style.display = ''; document.querySelectorAll('[data-sheet]').forEach(e => e.classList.toggle('on', e.dataset.sheet === (label || key))); const s = sheet.sel; select(s.c, s.r, s.c2, s.r2); }
