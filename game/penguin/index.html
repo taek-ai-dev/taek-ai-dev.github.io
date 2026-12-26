@@ -4469,8 +4469,8 @@ const W2 = (() => {
       /* 문 셋은 ZONE 에서 */ K.done(); add(K.g); }
     
     /* 울타리: 마을과 동쪽 거리 사이는 문으로만 */
-    function fence(p, ox){ if (room || MT.on || p.z > 100) return; const gate = GATES.some(([a, b]) => p.z > a && p.z < b); if (p.x > 27 && p.x < 28.7 && !gate){ if (ox > 27 && ox < 28.7){ const g = GATES.reduce((m, q) => Math.abs(p.z - (q[0] + q[1])/2) < Math.abs(p.z - (m[0] + m[1])/2) ? q : m); p.z = cl(p.z, g[0] + .05, g[1] - .05); } else p.x = ox <= 27 ? 27 : 28.7; } else if (ox <= 27 && p.x >= 28.7 && !gate) p.x = 27; else if (ox >= 28.7 && p.x <= 27 && !gate) p.x = 28.7; ZONE.walls(p, ox); }
-    const ballBad = (x, z, r) => x > 27.8 - r && x < 27.8 + r && !GATES.some(([a, b]) => z > a - .4 + r && z < b + .4 - r) || inIce(x, z, 1.1);
+    function fence(p, ox){ if (room || MT.on || p.z > 100 || p.z < -17.5) return; /* 2026-12-27 북쪽 터미널 터에는 이 벽이 없다 */ const gate = GATES.some(([a, b]) => p.z > a && p.z < b); if (p.x > 27 && p.x < 28.7 && !gate){ if (ox > 27 && ox < 28.7){ const g = GATES.reduce((m, q) => Math.abs(p.z - (q[0] + q[1])/2) < Math.abs(p.z - (m[0] + m[1])/2) ? q : m); p.z = cl(p.z, g[0] + .05, g[1] - .05); } else p.x = ox <= 27 ? 27 : 28.7; } else if (ox <= 27 && p.x >= 28.7 && !gate) p.x = 27; else if (ox >= 28.7 && p.x <= 27 && !gate) p.x = 28.7; ZONE.walls(p, ox); }
+    const ballBad = (x, z, r) => z > -17.5 && x > 27.8 - r && x < 27.8 + r && !GATES.some(([a, b]) => z > a - .4 + r && z < b + .4 - r) || inIce(x, z, 1.1);
 
     /* 스케이트 신발 */
     const bladeM = new THREE.MeshStandardMaterial({color: 0xdfe6ec, metalness: .8, roughness: .2}); function shoes(P, v){ const u = P.userData; if (!u.ska){ if (!v) return; u.ska = [u.legL, u.legR].map(l => { const g = new THREE.Group(), w = mesh(new THREE.SphereGeometry(.135, 14, 10), M(0xffffff, {roughness: .5})), b = mesh(new THREE.BoxGeometry(.028, .1, .34), bladeM); w.scale.set(1, .95, 1.4); w.position.y = .03; b.position.y = -.09; const s = l.scale; g.scale.set(1/s.x, 1/s.y, 1/s.z); g.add(w, b); l.add(g); return g; }); } for (const g of u.ska) g.visible = v; }
