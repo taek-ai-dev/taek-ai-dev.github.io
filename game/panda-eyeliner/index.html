@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><script>(function(){
+var F="https://aimcswldllmydxjopdtx.supabase.co/functions/v1/taek";
+function m(u){return typeof u==="string"&&u.indexOf("/api/")===0?F+u.slice(4):u}
+var of=window.fetch;window.fetch=function(i,o){if(typeof i==="string")i=m(i);else if(i instanceof URL&&i.origin===location.origin&&i.pathname.indexOf("/api/")===0)i=F+i.pathname.slice(4)+i.search;return of.call(this,i,o)};
+if(navigator.sendBeacon){var ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){var t=m(u);if(t!==u&&d instanceof Blob)d=new Blob([d],{type:"text/plain"});return ob(t,d)}}
+var STATIC=/^\/(cheer|jamsil|gwanghwamun|mallang|jikgwan|game)(\/|$)/;
+document.addEventListener("submit",function(e){var f=e.target,w=f&&f.querySelector&&f.querySelector('[name="word"]');if(!w)return;e.preventDefault();e.stopImmediatePropagation();
+var en=location.pathname.indexOf("/en")===0,b=f.querySelector("button[type=submit],button"),msg=document.getElementById("fb-word-msg");
+if(!msg){msg=document.createElement("p");msg.id="fb-word-msg";msg.setAttribute("role","alert");msg.className="mt-3 text-center text-sm text-coral";f.appendChild(msg)}msg.textContent="";if(b)b.disabled=true;
+of.call(window,F+"/word",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({word:String(w.value||"").slice(0,80)})}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.ok){var to=j.to,p=(en&&!STATIC.test(to)?"/en":"")+to;location.href=p+(to==="/cheer"?"?via=word":"?from=ig_word");return}
+msg.textContent=j&&j.reason==="busy"?(en?"Too many tries. Please try again in a moment":"너무 여러 번 시도했어요. 잠시 뒤 다시 해 주세요"):(en?"That password doesn't match. Type the word from the DM exactly":"맞는 암호가 아니에요. DM에 적힌 단어를 그대로 넣어 주세요");if(b)b.disabled=false
+}).catch(function(){msg.textContent=en?"Please try again":"잠시 뒤 다시 해 주세요";if(b)b.disabled=false})},true);
+// 뒤로 가기로 돌아오면 브라우저가 떠날 때 모습(버튼 잠김)을 그대로 보여 준다 (bfcache). 그때 암호 칸을 다시 쓸 수 있게 푼다
+window.addEventListener("pageshow",function(){var w=document.querySelector('[name="word"]');if(!w||!w.form)return;var b=w.form.querySelector("button[type=submit],button");if(b)b.disabled=false;var msg=document.getElementById("fb-word-msg");if(msg)msg.textContent=""});
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>판다 아이라인 그려주기</title>
+<meta name="claude:search" content="아이라인 없는 민낯 아기 판다 얼굴에 손가락으로 눈 패치와 볼터치를 그려 주는 3D 낙서 놀이. 다 그리면 내가 그린 얼굴 그대로 판다가 옆으로 누워 포즈를 잡고 걸어 다니고, 이름을 붙여 사진으로 저장할 수 있다. 꿀빛 배경의 복슬복슬한 털 판다 꾸미기 게임.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 한 화면 무대: 위는 판다, 아래는 도구. 그리기 → 완성(춤) 두 단계 */
+  --honey:#f3c66b; --amber:#c98a2e; --bark:#3a2a1c; --milk:#fffaf0; --leaf:#5e9e2f; --blush:#f59aaa; --ink:#221a12;
+  --display:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% 28%,#ffe9ad 0%,var(--honey) 45%,var(--amber) 100%);color:var(--ink);font-family:var(--body);overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:400 15px/1 var(--display);padding:10px 13px;border-radius:999px;border:2px solid var(--bark);background:var(--milk);color:var(--bark);cursor:pointer;box-shadow:0 3px 0 var(--bark)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bark)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed="true"]{background:var(--bark);color:var(--milk)}
+button.go{background:var(--leaf);color:#fff;font-size:18px;padding:13px 20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body data-mode="draw">
+<style>
+#stage{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+body[data-mode="draw"] #stage{cursor:crosshair}
+.tag{position:fixed;left:16px;right:16px;top:14px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
+.tag h1{margin:0;font:400 26px/1.1 var(--display);color:var(--bark)}
+.tag p{margin:0;font-size:13px;color:#5a4428}
+</style>
+<canvas id="stage" aria-label="판다 얼굴. 손가락이나 마우스로 그릴 수 있어요"></canvas>
+<div class="tag"><h1>판다 아이라인 그려주기</h1><p id="hint">민낯 판다예요. 얼굴에 손가락으로 아이라인을 그려 주세요.</p></div>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center}
+.row .lab{font:400 13px var(--display);color:#5a4428}
+.thick{width:100%;max-width:340px;flex-wrap:nowrap}
+.thick input{flex:1;min-width:0;height:34px;accent-color:var(--bark)}
+.tip{width:46px;height:46px;flex:none;display:grid;place-items:center;background:var(--milk);border:2px solid var(--bark);border-radius:50%}
+.tip i{display:block;border-radius:50%;background:var(--bark)}
+.sw{width:38px;height:38px;padding:0;border-radius:50%}
+.sw[aria-pressed="true"]{outline:3px solid #fff;outline-offset:1px}
+body[data-mode="draw"] .show,body[data-mode="show"] .draw{display:none}
+</style>
+<div class="dock">
+  <div class="row draw">
+    <button class="sw" data-color="#1d1a1b" style="background:#1d1a1b" aria-pressed="true" aria-label="검은 털"></button>
+    <button class="sw" data-color="#f59aaa" style="background:#f59aaa" aria-pressed="false" aria-label="볼터치 분홍"></button>
+    <button id="eraser" aria-pressed="false">지우개</button>
+    <button id="mirror" aria-pressed="true">좌우 대칭</button>
+  </div>
+  <div class="row draw thick">
+    <label class="lab" for="size">두께</label>
+    <input type="range" id="size" min="0.010" max="0.095" step="0.001" value="0.04" aria-label="붓 두께">
+    <span class="tip" aria-hidden="true"><i id="tip"></i></span>
+  </div>
+  <div class="row draw">
+    <button id="undo">되돌리기</button>
+    <button id="clear">전부 지우기</button>
+    <button class="go" id="done">완성!</button>
+  </div>
+  <div class="row show">
+    <button data-clip="Lounge">유혹 포즈</button>
+    <button data-clip="Wave">인사</button>
+    <button data-clip="ButtWiggle">엉덩이 씰룩</button>
+    <button id="stroll" aria-pressed="false">산책</button>
+  </div>
+  <div class="row show">
+    <button id="redo">다시 그리기</button>
+    <button class="go" id="snap">사진 찍기</button>
+  </div>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(34,26,18,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.card{background:var(--milk);border:2px solid var(--bark);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;max-width:360px;width:100%}
+.card img{width:100%;border-radius:12px;display:block;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+.card label{font:400 14px var(--display);color:var(--bark);display:flex;gap:8px;align-items:center}
+.card input{flex:1;min-width:0;font:400 16px var(--display);padding:9px 12px;border-radius:12px;border:2px solid var(--bark);background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.card p{margin:0;font-size:13px;color:#5a4428;text-align:center}
+#err{position:fixed;left:16px;right:16px;top:45%;text-align:center;font-size:14px;color:var(--bark)}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="card">
+    <img id="photo" alt="내가 그린 판다 사진">
+    <label>이름 <input id="pname" maxlength="10" placeholder="예: 콩떡이" autocomplete="off"></label>
+    <p id="saveMsg">사진을 꾹 누르면 저장할 수 있어요.</p>
+    <div class="row"><button id="save" class="go" hidden>사진 저장</button><button id="close">닫기</button></div>
+  </div>
+</div>
+<div id="err" role="status"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { addFur } from './podong-fur.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+const controls = new OrbitControls(camera, canvas);
+controls.enablePan = false; controls.enableDamping = true; controls.minDistance = 2.2; controls.maxDistance = 8; controls.maxPolarAngle = Math.PI * 0.55;
+const key = new THREE.DirectionalLight(0xffe6c4, 2.4); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0015; key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 2, bottom: -1, near: 0.5, far: 12 });
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0xffd08a, 1.6); rim.position.set(-2.5, 2.5, -3); scene.add(rim);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.ShadowMaterial({ color: 0x5a3408, opacity: 0.32 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const STAGE = 3.0;
+{ const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); gr.addColorStop(0, 'rgba(255,246,214,.75)'); gr.addColorStop(0.8, 'rgba(255,240,200,.45)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 150; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 225; g.fillStyle = i % 2 ? 'rgba(160,104,30,.28)' : 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(256 + Math.cos(a) * d, 256 + Math.sin(a) * d, 2 + r() * 4, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(STAGE + 0.6, 48), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }));
+  disc.rotation.x = -Math.PI / 2; disc.position.y = -0.002; scene.add(disc); }
+
+// ---------- 그림판: 얼굴 정면(x,y)에 대응하는 캔버스 ----------
+const PAINT = { x: -0.5, y: 0.66, w: 1.0, h: 1.0, px: 512 };
+const pc = document.createElement('canvas'); pc.width = pc.height = PAINT.px;
+const pg = pc.getContext('2d', { willReadFrequently: true });
+const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace; ptex.generateMipmaps = false; ptex.minFilter = THREE.LinearFilter;
+PAINT.texture = ptex;
+const toPx = (x, y) => [(x - PAINT.x) / PAINT.w * PAINT.px, (1 - (y - PAINT.y) / PAINT.h) * PAINT.px];
+const M = PAINT.px / PAINT.w;                      // 1m 가 몇 픽셀인지
+const tool = { color: '#1d1a1b', size: 0.04, erase: false, mirror: true };
+const undo = [];
+const EYE = { x: 0.127, y: 1.113 };                // 눈 위치 (모델 좌표)
+function pushUndo() { undo.push(pg.getImageData(0, 0, PAINT.px, PAINT.px)); if (undo.length > 12) undo.shift(); }
+function changed() { ptex.needsUpdate = true; clearTimeout(changed.t); changed.t = setTimeout(save, 400); }
+function stroke(a, b) {
+  pg.globalCompositeOperation = tool.erase ? 'destination-out' : 'source-over';
+  pg.strokeStyle = pg.fillStyle = tool.color; pg.lineWidth = tool.size * 2 * M; pg.lineCap = pg.lineJoin = 'round';
+  for (const s of tool.mirror ? [1, -1] : [1]) {
+    const [x0, y0] = toPx(a.x * s, a.y), [x1, y1] = toPx(b.x * s, b.y);
+    pg.beginPath(); pg.moveTo(x0, y0); pg.lineTo(x1 + 0.01, y1); pg.stroke();
+  }
+  pg.globalCompositeOperation = 'source-over'; changed();
+}
+function save() { try { localStorage.setItem('panda-eyeliner', pc.toDataURL()); } catch (e) {} }
+function restore(url) { if (!url) return; const im = new Image(); im.onload = () => { pg.clearRect(0, 0, PAINT.px, PAINT.px); pg.drawImage(im, 0, 0); ptex.needsUpdate = true; }; im.src = url; }
+
+// ---------- 판다 ----------
+let model, mixer, actions = {}, current, proxy, skeleton;
+const SPEED = { Walk: 0.5, Run: 1.65 };
+const go = { target: null, stroll: false, wait: 0, speed: 0, turn: 0 };
+const clock = new THREE.Clock();
+let mode = 'draw', camGoal = null;
+const aspectDist = (width, min) => Math.max(min, width / (2 * Math.tan(THREE.MathUtils.degToRad(15)) * camera.aspect));
+const VIEW = {
+  draw: () => ({ pos: new THREE.Vector3(0, 1.06, aspectDist(1.0, 2.3)), target: new THREE.Vector3(0, 1.02, 0) }),
+  show: () => ({ pos: new THREE.Vector3(0.5, 1.0, aspectDist(1.9, 4.2)), target: new THREE.Vector3(0.05, 0.55, 0) }),
+};
+function fit() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (mode === 'draw') { const v = VIEW.draw(); camera.position.copy(v.pos); controls.target.copy(v.target); }
+}
+addEventListener('resize', fit);
+
+function play(name, once) {
+  const next = actions[name]; if (!next) return;
+  if (next === current && !once) return;
+  next.reset(); next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); next.clampWhenFinished = false;
+  const f = name === 'Lounge' || current === actions.Lounge ? 0.7 : 0.35;   // 눕고 일어날 때는 천천히
+  next.fadeIn(f).play(); if (current && current !== next) current.fadeOut(f);
+  current = next;
+}
+function setMode(m) {
+  mode = m; document.body.dataset.mode = m;
+  go.target = null; setStroll(false);
+  if (!model) return;
+  if (m === 'draw') {
+    mixer.stopAllAction(); current = null; skeleton.pose();
+    model.position.set(0, 0, 0); model.rotation.y = 0;
+    controls.enabled = false; camGoal = VIEW.draw();
+    $('hint').textContent = '얼굴에 손가락으로 아이라인을 그려 주세요.';
+  } else {
+    controls.enabled = true; camGoal = VIEW.show();
+    play('Lounge');
+    $('hint').textContent = '드래그하면 돌려 볼 수 있고, 바닥을 누르면 걸어가요.';
+  }
+}
+function setStroll(on) { go.stroll = on; go.wait = 0; if (!on && go.target) { go.target = null; play('Idle'); } $('stroll').setAttribute('aria-pressed', String(on)); }
+function walkTo(x, z) { const l = Math.hypot(x, z); if (l > STAGE) { x *= STAGE / l; z *= STAGE / l; } go.target = new THREE.Vector3(x, 0, z); }
+
+new GLTFLoader().load('podong.glb', gltf => {
+  model = gltf.scene;
+  let base;
+  model.traverse(o => { if (o.isSkinnedMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material.name === 'Fur') base = o; } });
+  skeleton = base.skeleton;
+  scene.add(model);
+  addFur(model, { shells: matchMedia('(pointer:coarse)').matches ? 22 : 28, paint: PAINT });
+  mixer = new THREE.AnimationMixer(model);
+  for (const clip of gltf.animations) actions[clip.name] = mixer.clipAction(clip);
+  mixer.addEventListener('finished', () => { if (mode === 'show') play('Idle'); });
+  // 그릴 때 쓰는 얼굴 앞면만 추린 충돌용 메쉬 (기본 자세 좌표)
+  const P = base.geometry.getAttribute('position'), I = base.geometry.index, tri = [];
+  for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2);
+    if (Math.min(P.getY(a), P.getY(b), P.getY(c)) > 0.8 && Math.min(P.getZ(a), P.getZ(b), P.getZ(c)) > -0.05) for (const k of [a, b, c]) tri.push(P.getX(k), P.getY(k), P.getZ(k)); }
+  const pgeo = new THREE.BufferGeometry(); pgeo.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3));
+  proxy = new THREE.Mesh(pgeo, new THREE.MeshBasicMaterial()); proxy.updateMatrixWorld();
+  fit(); setMode(mode);
+  window.__panda = { setMode, play, stroke, walkTo, go, model, mixer, camera, controls, snap, step: dt => tick(dt), render: () => renderer.render(scene, camera) };
+}, undefined, () => { $('err').textContent = '판다를 불러오지 못했어요. 새로고침해 보세요.'; });
+
+// ---------- 입력 ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+function aim(e) { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); }
+function facePoint(e) { if (!proxy) return null; aim(e); const h = ray.intersectObject(proxy)[0]; return h ? h.point : null; }
+let last = null, down = null;
+canvas.addEventListener('pointerdown', e => {
+  down = { x: e.clientX, y: e.clientY, t: performance.now() };
+  if (mode !== 'draw') return;
+  const p = facePoint(e); if (!p) return;
+  canvas.setPointerCapture(e.pointerId); pushUndo(); last = p.clone(); stroke(last, last);
+});
+canvas.addEventListener('pointermove', e => {
+  if (mode !== 'draw' || !last) return;
+  for (const ev of e.getCoalescedEvents ? e.getCoalescedEvents() : [e]) { const p = facePoint(ev); if (p) { stroke(last, p); last.copy(p); } }
+});
+const lift = e => {
+  last = null;
+  if (mode !== 'show' || !down || !model || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || performance.now() - down.t > 500) return;
+  aim(e); if (ray.ray.intersectPlane(floor, hit)) { setStroll(false); walkTo(hit.x, hit.z); }
+};
+canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', () => { last = null; });
+
+const press = (sel, key, val) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[key] === val)));
+document.querySelector('.dock').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.color) { tool.color = d.color; tool.erase = false; press('[data-color]', 'color', d.color); $('eraser').setAttribute('aria-pressed', 'false'); setSize(); }
+  else if (d.clip) { setStroll(false); go.target = null; model.rotation.y = d.clip === 'Lounge' ? 0 : model.rotation.y; play(d.clip, d.clip !== 'Lounge'); }
+  else if (b.id === 'eraser') { tool.erase = !tool.erase; b.setAttribute('aria-pressed', String(tool.erase)); setSize(); }
+  else if (b.id === 'mirror') { tool.mirror = !tool.mirror; b.setAttribute('aria-pressed', String(tool.mirror)); }
+  else if (b.id === 'undo') { const im = undo.pop(); if (im) { pg.putImageData(im, 0, 0); changed(); } }
+  else if (b.id === 'clear') { pushUndo(); pg.clearRect(0, 0, PAINT.px, PAINT.px); changed(); }
+  else if (b.id === 'done') setMode('show');
+  else if (b.id === 'redo') setMode('draw');
+  else if (b.id === 'stroll') setStroll(!go.stroll);
+  else if (b.id === 'snap') snap();
+});
+
+const sizeEl = $('size'), tipEl = $('tip');
+function setSize() { tool.size = +sizeEl.value; const px = Math.max(3, Math.round(tool.size / 0.095 * 38)); tipEl.style.width = tipEl.style.height = px + 'px'; tipEl.style.background = tool.erase ? '#fff' : tool.color; tipEl.style.outline = tool.erase ? '2px dashed var(--bark)' : 'none'; }
+sizeEl.addEventListener('input', setSize); setSize();
+
+// ---------- 사진 ----------
+let downloads = null, photoBlob = null;
+if (!window.claude) { $('save').hidden = false; $('saveMsg').textContent = '이름을 붙이고 저장해 보세요.'; }
+window.claude?.use?.('downloads').then(d => { downloads = d; if (d) { $('save').hidden = false; $('saveMsg').textContent = '이름을 붙이고 저장해 보세요.'; } }).catch(() => {});
+function compose() {
+  renderer.render(scene, camera);
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.3, H * 0.9); gr.addColorStop(0, '#ffe9ad'); gr.addColorStop(0.5, '#f3c66b'); gr.addColorStop(1, '#c98a2e');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const sw = canvas.width, sh = canvas.height, k = Math.max(W / sw, (H - 170) / sh), dw = sw * k, dh = sh * k;
+  g.drawImage(canvas, (W - dw) / 2, (H - 170 - dh) / 2, dw, dh);
+  g.fillStyle = '#fffaf0'; g.fillRect(0, H - 170, W, 170); g.fillStyle = '#3a2a1c'; g.fillRect(0, H - 174, W, 6);
+  const name = $('pname').value.trim() || '이름 없는 판다';
+  g.textAlign = 'center'; g.fillStyle = '#3a2a1c'; g.font = '400 70px Jua, sans-serif'; g.fillText(name, W / 2, H - 82);
+  g.fillStyle = '#5a4428'; g.font = '400 30px Jua, sans-serif'; g.fillText('내가 아이라인 그려 준 판다', W / 2, H - 32);
+  return c;
+}
+function refreshPhoto() { const c = compose(); $('photo').src = c.toDataURL('image/jpeg', 0.9); c.toBlob(b => { photoBlob = b; }, 'image/png'); }
+function snap() { $('sheet').hidden = false; refreshPhoto(); }
+$('pname').addEventListener('input', refreshPhoto);
+$('close').addEventListener('click', () => { $('sheet').hidden = true; });
+$('save').addEventListener('click', async () => {
+  if (!downloads && photoBlob && !window.claude) {   // 직접 배포한 사이트에서는 일반 다운로드
+    const u = URL.createObjectURL(photoBlob), l = document.createElement('a'); l.href = u; l.download = 'my-panda.png'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); return;
+  }
+  if (!downloads || !photoBlob) return;
+  try { await downloads.save({ filename: 'my-panda.png', data: photoBlob }); $('saveMsg').textContent = '저장했어요!'; }
+  catch (err) { $('saveMsg').textContent = err && err.code === 'declined' ? '저장을 취소했어요.' : '여기서는 저장이 안 돼요. 사진을 꾹 눌러 저장해 보세요.'; }
+});
+
+// ---------- 루프 ----------
+function locomote(dt) {
+  if (go.stroll && !go.target) { go.wait -= dt; if (go.wait <= 0) { const a = Math.random() * 6.283, d = 0.8 + Math.random() * (STAGE - 0.8); walkTo(Math.cos(a) * d, Math.sin(a) * d); } }
+  if (go.target) {
+    const dx = go.target.x - model.position.x, dz = go.target.z - model.position.z, d = Math.hypot(dx, dz);
+    if (d < 0.05) { go.target = null; go.speed = 0; go.wait = 1.2 + Math.random() * 1.5; play('Idle'); }
+    else {
+      const m = d > 1.5 || (current === actions.Run && d > 0.6) ? 'Run' : 'Walk'; play(m);
+      let diff = Math.atan2(dx, dz) - model.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      go.turn += (diff * 9 - go.turn) * (1 - Math.exp(-10 * dt));
+      model.rotation.y += Math.sign(go.turn) * Math.min(Math.abs(go.turn * dt), Math.abs(diff));
+      const want = SPEED[m] * Math.max(0, Math.cos(Math.min(1.57, Math.abs(diff) * 1.3))) * Math.min(1, 0.35 + d / 0.5);
+      go.speed += (want - go.speed) * (1 - Math.exp(-6 * dt));
+      const step = Math.min(d, go.speed * dt);
+      model.position.x += Math.sin(model.rotation.y) * step; model.position.z += Math.cos(model.rotation.y) * step;
+      actions[m].timeScale = Math.min(1.15, Math.max(0.55, go.speed / SPEED[m]));
+    }
+  }
+  const tx = model.position.x - controls.target.x, tz = model.position.z - controls.target.z, k = 1 - Math.exp(-4 * dt);
+  controls.target.x += tx * k; controls.target.z += tz * k; camera.position.x += tx * k; camera.position.z += tz * k;
+  key.position.set(model.position.x + 2.2, 4, model.position.z + 3); key.target.position.copy(model.position);
+}
+function tick(dt) {
+  if (!model) return;
+  if (camGoal) { const k = 1 - Math.exp(-5 * dt); camera.position.lerp(camGoal.pos, k); controls.target.lerp(camGoal.target, k); if (camera.position.distanceTo(camGoal.pos) < 0.01) camGoal = null; }
+  if (mode === 'show') { locomote(dt); mixer.update(dt); controls.update(); }
+  else { key.position.set(2.2, 4, 3); camera.lookAt(controls.target); }
+}
+renderer.setAnimationLoop(() => { if (window.__freeze) return; tick(Math.min(clock.getDelta(), 0.05)); renderer.render(scene, camera); });
+
+// 새 버전이 올라와도 그리던 얼굴이 남게
+const hot = window.claude?.hot; let boot = null; try { boot = localStorage.getItem('panda-eyeliner'); } catch (e) {}
+hot?.snapshot?.(() => ({ paint: pc.toDataURL(), name: $('pname').value }));
+const start = d => { restore(d?.paint || boot); if (d?.name) $('pname').value = d.name; };
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+fit();
+</script>
+<script>
+/* 방문 기록 (taek.ai): /api/visit 에 경로와 ?from= 꼬리표만. 같은 브라우저는 처음 한 번만 (src/lib/first-time.ts 와 같은 방식) */
+(function(){try{var p="/game/panda-eyeliner",k="seen:visit:"+p;try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1");}catch(e){}
+  var body=JSON.stringify({path:p,from:new URLSearchParams(location.search).get("from")});
+  if(navigator.sendBeacon)navigator.sendBeacon("/api/visit",new Blob([body],{type:"application/json"}));
+  else fetch("/api/visit",{method:"POST",body:body,keepalive:true,headers:{"content-type":"application/json"}});}catch(e){}})();
+</script>
+</body>
+</html>
