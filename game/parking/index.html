@@ -683,7 +683,7 @@ const cycle = d => { const o = [...S.cars].sort((a, b) => a.y - b.y || a.x - b.x
 
 // ---------- 표 ----------
 const WD = [16, 86, 66, 74, 18, ...Array(N).fill(CELL), 54, 18, 44, 44, 44, 56, 18, 44, 44, 44, 56];
-XL.addSheet('g', WD); XL.addSheet('boss', [16, 70, 70, 70, 70, 70, 90, 18, 90, 70, 70]); XL.addSheet('차량목록', [16, 90, 80, 90, 70, 110]); XL.addSheet('월별현황', [16, 100]);
+XL.addSheet('g', WD); XL.addSheet('boss', [10, 40, 118, 84, 60, 96, 84, 84, 60, 82, 98, 86, 100, 98, 62, 98, 78, 98, 92, 88, 68, 150]); XL.addSheet('차량목록', [16, 90, 80, 90, 70, 110]); XL.addSheet('월별현황', [16, 100]);
 function table(sn, c0, r, title, head, rows, span) {        // r = 제목 행 번호(1부터)
   const c = XL.rc(c0 + 1).c, cell = (i, y) => XL.nm(c + i, y - 1); XL.put(sn, cell(0, r), title, 'tt', null, span || head.length);
   head.forEach((h, i) => XL.put(sn, cell(i, r + 1), h.replace('>', ''), 'h' + (h[0] === '>' ? ' n' : '')));
@@ -698,17 +698,44 @@ const HALF = Math.ceil(LEVELS.length / 2), LCOL = [['N', 'O', 'P', 'Q'], ['S', '
 LCOL.forEach((cs, k) => table('g', cs[0], 3, k ? '' : '단계별 기록', ['>단계', '>이동', '>최소', '별'], Array.from({ length: HALF }, () => ['', '', '', ''])));
 const lvCell = (i, j) => XL.cell('g', LCOL[i < HALF ? 0 : 1][j] + (5 + i % HALF));
 LEVELS.forEach((_, i) => { for (let j = 0; j < 4; j++) { const e = lvCell(i, j).el; e.style.cursor = 'pointer'; e.addEventListener('click', () => { if (live() && unlocked(i)) start(i); }); } });
-// Esc 화면: 평범한 주차 현황표
 const FLOOR = [['지하 1층', 48, 41], ['지하 2층', 52, 36], ['지하 3층', 52, 19], ['지상', 12, 12]];
-XL.put('boss', 'B1', '지하주차장 배차 현황', 'tt', null, 4).el.style.fontSize = '15px'; XL.put('boss', 'B2', '2027년 1월 4일 월요일 기준', '', null, 4).el.style.color = '#707070';
-table('boss', 'B', 3, '층별 주차 대수', ['층', '>전체', '>주차', '>빈자리', '>이용률'], FLOOR.map(([n, a, b]) => [n, a, b, a - b, Math.round(b / a * 100) + '%']));
 const DEPT = ['영업1팀', '영업2팀', '인사팀', '재무팀', '개발팀', '총무팀', '기획팀', '디자인팀'], plate = (a, b) => `${10 + (a * 7 + b * 13) % 89}${'가나다라마바사아'[(a + b) % 8]} ${1000 + (a * 911 + b * 37) % 9000}`;
-table('boss', 'B', 10, '오늘 배차', ['시간', '차량', '부서', '행선지', '>거리(km)'], Array.from({ length: 12 }, (_, i) => [`${String(9 + (i >> 1)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`, plate(i, 3), DEPT[i % 8], ['본사', '물류센터', '고객사', '공항', '지점'][i % 5], 8 + (i * 17) % 60]));
-table('boss', 'I', 3, '구역별 빈자리', ['구역', '>빈자리', '비고'], ['A', 'B', 'C', 'D', 'E'].map((n, i) => [n + '구역', [3, 0, 7, 2, 9][i], i === 1 ? '만차' : '']));
+// Esc 화면: 영업관리팀 거래처별 영업 실적 현황 (어느 회사에나 있을 법한 업무 시트, 화면을 꽉 채운다)
+{
+  const B = 'boss', LINE = '#bfbfbf', put = (c, r, v, css = '', f, span) => { const x = XL.put(B, XL.nm(c, r), v, '', f || null, span); x.el.style.cssText += `;font-size:12px;${css}`; return x; };
+  const won = n => Math.round(n).toLocaleString(), col = c => 'ABCDEFGHIJKLMNOPQRSTUV'[c];
+  const day = n => { let d = new Date(Date.UTC(2027, 0, n)); while (d.getUTCDay() % 6 === 0) d = new Date(d.getTime() + 86400000);   // 주말이면 다음 월요일로
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`; };
+  put(1, 0, '2027년 1월 영업 실적 현황 (거래처별)', 'font-size:16px;font-weight:700', null, 8);
+  put(1, 1, '작성부서: 영업관리팀   기준일: 2027-01-29(금)   단위: 원 (공급가액 기준, VAT 별도)', 'color:#595959', null, 9);
+  // 결재란
+  ['담당', '팀장', '본부장'].forEach((t, i) => { put(14 + i, 0, t, `text-align:center;background:#f2f2f2;border:1px solid ${LINE};margin-left:-1px;font-size:11px`); const e = put(14 + i, 1, '', `border:1px solid ${LINE};margin-left:-1px;margin-top:-1px;height:49px`).el; if (i === 0) { e.textContent = '김민준'; e.style.cssText += ';text-align:center;line-height:48px;color:#c00000;font-weight:700;font-size:11px'; } });
+  put(13, 0, '결', `text-align:center;background:#f2f2f2;border:1px solid ${LINE};line-height:24px`); put(13, 1, '재', `text-align:center;background:#f2f2f2;border:1px solid ${LINE};margin-top:-1px;height:49px;line-height:48px`);
+  const HEAD = ['No', '거래처명', '사업부', '담당자', '품목군', '계약일', '납기일', '수량', '단가', '공급가액', '부가세', '합계금액', '목표금액', '달성률', '전월 실적', '전월 대비', '수금액', '미수금', '수금예정일', '상태', '비고'];
+  const HR = 3;   // 머리글은 4행
+  HEAD.forEach((h, i) => put(1 + i, HR, h, `background:#d9e1f2;font-weight:700;text-align:left;padding-left:6px;border:1px solid ${LINE};border-bottom:2px solid #8ea9db;margin-left:-1px;font-size:11.5px`).el.insertAdjacentHTML('beforeend', '<i style="position:absolute;right:2px;bottom:3px;width:13px;height:13px;border:1px solid #a6a6a6;border-radius:2px;background:#fff;box-sizing:border-box;font:normal 7px/11px sans-serif;color:#444;text-align:center">▼</i>'));
+  const CORP = ['(주)가람전자', '나래물산(주)', '다온테크', '(주)라온정밀', '마루산업', '바른상사(주)', '새솔엔지니어링', '(주)아람화학', '자인유통', '차오름기계(주)', '하늘포장', '(주)누리소재', '도담식품', '미르건설(주)', '보람통신', '(주)소담가구', '이든시스템', '(주)한울금속'];
+  const DIV = ['국내영업1팀', '국내영업2팀', '해외영업팀', '특판팀'], WHO = ['김민준', '이서연', '박지호', '최유진', '정하늘', '강도윤', '조은서', '윤태현'], ITEM = ['산업용 센서', '제어 모듈', '전원 장치', '포장 자재', '계측 장비', '소모품', '유지보수 계약', '케이블'], PRICE = [48000, 135000, 262000, 3400, 1280000, 7800, 2400000, 12500];
+  const ROWS = 36, R1 = HR + 1, T = { k: 0, l: 0, m: 0, n: 0, p: 0, r: 0, s: 0 };
+  for (let j = 0; j < ROWS; j++) {
+    const r = R1 + j, n = r + 1, it = (j * 5 + 1) % 8, price = PRICE[it], qty = it === 6 ? 1 + j % 3 : it === 4 ? 2 + (j * 3) % 9 : it === 3 || it === 5 || it === 7 ? 400 + (j * 173) % 2600 : 20 + (j * 37) % 260;
+    const sup = qty * price, vat = sup * .1, tot = sup + vat, goal = Math.round(sup * [.82, 1.18, .95, 1.32, 1.04, .9, 1.25, 1][j % 8] / 100000) * 100000 || 100000, rate = sup / goal, prev = Math.round(sup * [.74, 1.12, .93, 1.21, .88, 1.05][j % 6] / 10000) * 10000, diff = sup / prev - 1;
+    const c0 = 2 + Math.floor(j * 26 / ROWS), due = c0 + 7 + (j * 5) % 14, payDay = due + 30, state = j % 9 === 4 ? '연체' : j % 3 === 0 ? '진행중' : '수금완료', paid = state === '수금완료' ? tot : state === '진행중' && j % 2 === 0 ? tot * .5 : 0, left = tot - paid;
+    const note = state === '연체' ? '회수 계획 제출 요망' : rate < .8 ? '목표 미달, 사유 확인' : j % 7 === 2 ? '세금계산서 발행 완료' : j % 11 === 5 ? '분할 납품' : '';
+    const cell = `border:1px solid ${LINE};border-top:0;margin-left:-1px;background:${state === '연체' ? '#fce4d6' : '#fff'}`, num = cell + ';text-align:right', mid = cell + ';text-align:center';
+    const row = [[j + 1, mid], [CORP[(j * 7) % 18], cell], [DIV[j % 4], cell], [WHO[(j * 3) % 8], mid], [ITEM[it], cell], [day(c0), mid], [day(due), mid], [won(qty), num], [won(price), num], [won(sup), num, `=I${n}*J${n}`], [won(vat), num, `=K${n}*0.1`], [won(tot), num + ';font-weight:600', `=K${n}+L${n}`], [won(goal), num], [Math.round(rate * 100) + '%', num + (rate < .8 ? ';color:#c00000;font-weight:600' : rate >= 1 ? ';color:#375623' : ''), `=K${n}/N${n}`], [won(prev), num], [(diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff * 100).toFixed(1) + '%', num + (diff < 0 ? ';color:#c00000' : ';color:#1f4e79'), `=K${n}/P${n}-1`], [paid ? won(paid) : '-', num], [left ? won(left) : '-', num + (left ? ';font-weight:600' : ''), `=M${n}-R${n}`], [day(payDay), mid], [state, mid + (state === '수금완료' ? ';color:#375623' : state === '진행중' ? ';background:#fff2cc' : ';color:#fff;background:#c00000')], [note, cell + ';color:#595959;font-size:11.5px']];
+    row.forEach(([v, css, f], i) => put(1 + i, r, v, css, f)); T.k += sup; T.l += vat; T.m += tot; T.n += goal; T.p += prev; T.r += paid; T.s += left;
+  }
+  const TR = R1 + ROWS, tcss = `border:1px solid ${LINE};border-top:2px solid #595959;margin-left:-1px;background:#f2f2f2;font-weight:700`, sumf = c => `=SUM(${col(c)}${R1 + 1}:${col(c)}${TR})`;
+  put(1, TR, '합  계', tcss + ';text-align:center', null, 9);
+  [[10, won(T.k), sumf(10)], [11, won(T.l), sumf(11)], [12, won(T.m), sumf(12)], [13, won(T.n), sumf(13)], [14, Math.round(T.k / T.n * 100) + '%', `=K${TR + 1}/N${TR + 1}`], [15, won(T.p), sumf(15)], [16, (T.k >= T.p ? '▲ ' : '▼ ') + Math.abs((T.k / T.p - 1) * 100).toFixed(1) + '%', `=K${TR + 1}/P${TR + 1}-1`], [17, won(T.r), sumf(17)], [18, won(T.s), sumf(18)]].forEach(([c, v, f]) => put(c, TR, v, tcss + ';text-align:right', f));
+  put(19, TR, '', tcss); put(20, TR, `${ROWS}건`, tcss + ';text-align:center'); put(21, TR, '', tcss);
+  put(1, TR + 2, '※ 달성률 80% 미만은 빨간색 표시. 수금 "연체" 건은 담당자 확인 후 2/5(금)까지 회수 계획 제출. 전월 대비는 공급가액 기준.', 'color:#595959;font-size:11.5px', null, 14);
+}
 table('차량목록', 'B', 2, '등록 차량', ['차량 번호', '차종', '부서', '>연식', '비고'], Array.from({ length: 16 }, (_, i) => [plate(i, 1), ['승용', '승합', '화물', '승용'][i % 4], DEPT[i % 8], 2019 + i % 7, i % 5 === 0 ? '정기 점검 예정' : '']));
 table('월별현황', 'B', 2, '월별 출차 건수', ['층', ...[7, 8, 9, 10, 11, 12].map(m => '>' + m + '월'), '>합계'], FLOOR.map(([n], i) => { const v = [0, 1, 2, 3, 4, 5].map(m => 310 + (i * 53 + m * 29) % 140); return [n, ...v, v.reduce((a, b) => a + b)]; }));
 for (let r = 4; r < 8; r++) XL.cell('월별현황', 'I' + r).f = `=SUM(C${r}:H${r})`;
-XL.start(['g', 'F4']); XL.start(['boss', 'C5']); XL.start(['차량목록', 'C4']); XL.start(['월별현황', 'I4']);
+XL.start(['g', 'F4']); XL.start(['boss', 'O8']); XL.start(['차량목록', 'C4']); XL.start(['월별현황', 'I4']);
 
 // ---------- 화면 ----------
 const host = XL.cell('g', 'F1').el.parentNode, bx = XL.colX('g', C0), by = R0 * RH, bw = N * CELL;
