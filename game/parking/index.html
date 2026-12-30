@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="ko">
+<head><script>(function(){
+var F="https://aimcswldllmydxjopdtx.supabase.co/functions/v1/taek";
+function m(u){return typeof u==="string"&&u.indexOf("/api/")===0?F+u.slice(4):u}
+var of=window.fetch;window.fetch=function(i,o){if(typeof i==="string")i=m(i);else if(i instanceof URL&&i.origin===location.origin&&i.pathname.indexOf("/api/")===0)i=F+i.pathname.slice(4)+i.search;return of.call(this,i,o)};
+if(navigator.sendBeacon){var ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u,d){var t=m(u);if(t!==u&&d instanceof Blob)d=new Blob([d],{type:"text/plain"});return ob(t,d)}}
+var STATIC=/^\/(cheer|jamsil|gwanghwamun|mallang|jikgwan|game)(\/|$)/;
+document.addEventListener("submit",function(e){var f=e.target,w=f&&f.querySelector&&f.querySelector('[name="word"]');if(!w)return;e.preventDefault();e.stopImmediatePropagation();
+var en=location.pathname.indexOf("/en")===0,b=f.querySelector("button[type=submit],button"),msg=document.getElementById("fb-word-msg");
+if(!msg){msg=document.createElement("p");msg.id="fb-word-msg";msg.setAttribute("role","alert");msg.className="mt-3 text-center text-sm text-coral";f.appendChild(msg)}msg.textContent="";if(b)b.disabled=true;
+of.call(window,F+"/word",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({word:String(w.value||"").slice(0,80)})}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.ok){var to=j.to,p=(en&&!STATIC.test(to)?"/en":"")+to;location.href=p+(to==="/cheer"?"?via=word":"?from=ig_word");return}
+msg.textContent=j&&j.reason==="busy"?(en?"Too many tries. Please try again in a moment":"너무 여러 번 시도했어요. 잠시 뒤 다시 해 주세요"):(en?"That password doesn't match. Type the word from the DM exactly":"맞는 암호가 아니에요. DM에 적힌 단어를 그대로 넣어 주세요");if(b)b.disabled=false
+}).catch(function(){msg.textContent=en?"Please try again":"잠시 뒤 다시 해 주세요";if(b)b.disabled=false})},true);
+// 뒤로 가기로 돌아오면 브라우저가 떠날 때 모습(버튼 잠김)을 그대로 보여 준다 (bfcache). 그때 암호 칸을 다시 쓸 수 있게 푼다
+window.addEventListener("pageshow",function(){var w=document.querySelector('[name="word"]');if(!w||!w.form)return;var b=w.form.querySelector("button[type=submit],button");if(b)b.disabled=false;var msg=document.getElementById("fb-word-msg");if(msg)msg.textContent=""});
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027_지하주차장_배차_현황.xlsx</title>
+<meta name="claude:search" content="엑셀 회의실 예약표처럼 보이는 웹 페이지 안에서 하는 블록 쌓기 게임. 색칠된 예약 블록이 셀 위로 떨어지고, 한 줄이 꽉 차면 엑셀의 행 삭제처럼 사라진다. 보관, 다음 블록, 실행 취소가 있고 Esc를 누르면 평범한 예약표로 바뀐다. 행 삭제 게임, 엑셀 위장 게임, falling block puzzle.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+html{color-scheme:light}
+html,body{margin:0;height:100%;background:#f3f3f3;overflow:hidden}
+body{font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+#wrap{position:absolute;left:0;top:0;transform-origin:0 0}
+.ui{position:relative;width:1440px;height:860px;overflow:hidden;background:#f3f3f3;color:#242424;font-size:12px;user-select:none;-webkit-user-select:none}
+svg{display:block;flex:none}
+button,input{font-family:inherit}
+[data-a],[data-m]{cursor:default}
+/* 제목 표시줄 */
+.tb{height:40px;background:#107c41;color:#fff;display:flex;align-items:center;padding-left:10px;gap:4px}
+.tb .ic{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px}
+.tb .ic:hover,.ttl:hover{background:rgba(255,255,255,.16)}
+.tb .ic.off{opacity:.4}
+.logo{width:22px;height:22px;border-radius:4px;background:#fff;color:#107c41;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;margin-right:4px}
+.sw{display:inline-flex;align-items:center;gap:6px;margin:0 6px 0 4px}
+.sw b{width:30px;height:15px;border-radius:8px;background:#fff;position:relative;border:1px solid #fff;box-sizing:border-box}
+.sw b::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#107c41;transition:.15s}
+.sw.off b{background:transparent}.sw.off b::after{right:16px;background:#fff}
+.ttl{position:absolute;left:356px;font-size:12.5px;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:4px}
+.srch{position:absolute;left:max(640px,calc(50% - 190px));width:380px;height:26px;border-radius:5px;background:#e8f2ec;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box}
+.srch input{flex:1;border:0;background:none;outline:0;font-size:12px;color:#242424}
+.srch:focus-within{background:#fff;box-shadow:0 0 0 2px #0b5c30}
+.win{position:absolute;right:0;top:0;display:flex}
+.win span{width:46px;height:40px;display:flex;align-items:center;justify-content:center}
+.win span:hover{background:rgba(255,255,255,.16)}.win span:last-child:hover{background:#c42b1c}
+.av{position:absolute;right:154px;top:7px;width:26px;height:26px;border-radius:50%;background:#f4c9a8;color:#6b3a16;font-weight:700;display:flex;align-items:center;justify-content:center}
+/* 탭 */
+.tabsr{height:34px;display:flex;align-items:center;padding:0 10px;gap:2px;font-size:13px}
+.tabsr .t{padding:6px 10px;position:relative;border-radius:4px;white-space:nowrap}
+.tabsr .t:hover{background:#e6e6e6}
+.tabsr .t.on{color:#107c41;font-weight:600}
+.tabsr .t.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:2px;background:#107c41}
+.tabsr .ctx{color:#107c41}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:5px;font-size:12.5px;box-sizing:border-box}
+/* 리본 */
+.rb{position:relative;height:92px;margin:0 8px;background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);display:flex;padding:4px 22px 0 2px;box-sizing:border-box}
+.fold .rb{display:none}
+.g{display:flex;flex-direction:column;padding:0 5px;position:relative;flex:none}
+.g::after{content:"";position:absolute;right:0;top:6px;bottom:8px;width:1px;background:#e1e1e1}
+.g:last-of-type::after{display:none}
+.gb{height:68px;flex:none;display:flex;gap:1px;align-items:flex-start}
+.lb{height:18px;line-height:16px;font-size:11px;color:#616161;text-align:center;position:relative;white-space:nowrap}
+.lb i{position:absolute;right:-1px;top:3px}
+.big{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:3px 4px 2px;border-radius:4px;font-size:11.5px;line-height:1.2;text-align:center;box-sizing:border-box;white-space:nowrap;border:1px solid transparent}
+.big svg{width:30px;height:30px;margin-bottom:3px}
+.big:hover,.sm:hover{background:#ececec}.big:active,.sm:active{background:#dcdcdc}
+.sm.on,.big.on{background:#d5e8dc;border-color:#9cc9ae}
+.col{display:flex;flex-direction:column;gap:0}
+.row{display:flex;align-items:center;gap:1px;height:22px}
+.two{padding-top:3px;gap:6px}
+.sm{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:21px;min-width:19px;padding:0 2px;border-radius:3px;font-size:12px;white-space:nowrap;box-sizing:border-box;border:1px solid transparent}
+.sm svg{width:16px;height:16px}
+.car{font-size:8px;color:#616161;margin-left:1px}
+.sel{height:22px;border:1px solid #c7c7c7;border-radius:3px;background:#fff;display:inline-flex;align-items:center;justify-content:space-between;padding:0 3px 0 6px;font-size:12px;box-sizing:border-box}
+.sel:hover{border-color:#107c41}
+.vs{width:1px;height:18px;background:#e1e1e1;margin:0 3px;flex:none}
+.ck{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 5px;border-radius:3px;white-space:nowrap}
+.ck:hover{background:#ececec}
+.ck b{width:12px;height:12px;border:1px solid #616161;border-radius:2px;background:#fff;box-sizing:border-box;position:relative}
+.ck.on b{background:#107c41;border-color:#107c41}
+.ck.on b::after{content:"";position:absolute;left:3px;top:0;width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(40deg)}
+.gal{display:flex;gap:4px;border:1px solid #d6d6d6;border-radius:4px;padding:3px;height:60px;box-sizing:border-box}
+.gal span{height:52px;align-items:center!important;width:62px;height:52px;border:1px solid #e1e1e1;box-sizing:border-box;border-radius:2px;background:#fff;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:6px}
+.gal span i{width:12px;height:22px}
+.gal span:hover{border-color:#107c41}.gal span.on{outline:2px solid #107c41}
+.foldb{position:absolute;right:5px;bottom:5px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:3px}
+.foldb:hover{background:#ececec}
+/* 수식 줄 */
+.fx{position:absolute;left:8px;right:8px;top:172px;height:26px;display:flex;align-items:center;background:#fff;border:1px solid #dcdcdc;border-radius:4px;box-sizing:border-box}
+.nb{width:96px;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 6px;box-sizing:border-box;border-right:1px solid #e1e1e1}
+.nb input{width:70px;border:0;outline:0;font-size:12px;background:none}
+.fxi{display:flex;align-items:center;gap:12px;padding:0 10px;border-right:1px solid #e1e1e1;height:100%}
+#fxText{flex:1;padding:0 10px;font-size:12.5px;border:0;outline:0;background:none;color:#242424;height:22px}
+.nofx .fx{display:none}
+/* 시트 */
+.sheet{position:absolute;left:0;top:204px;width:100%;bottom:56px;background:#fff;overflow:hidden;border-top:1px solid #dcdcdc}
+.fold .fx{top:80px}.fold .sheet{top:112px}
+.nofx .sheet{top:172px}.fold.nofx .sheet{top:80px}
+.colh{position:absolute;left:34px;top:0;height:20px;display:flex;background:#f8f8f8;border-bottom:1px solid #d4d4d4;transform-origin:0 0;z-index:7}
+.colh div{width:64px;flex:none;text-align:center;line-height:20px;border-right:1px solid #e1e1e1;box-sizing:border-box;color:#444;font-size:11.5px}
+.colh div.on{background:#d3e6da;color:#107c41;font-weight:600;box-shadow:inset 0 -2px 0 #107c41}
+.corner{position:absolute;left:0;top:0;width:34px;height:21px;background:#f8f8f8;border-right:1px solid #d4d4d4;border-bottom:1px solid #d4d4d4;box-sizing:border-box;z-index:9}
+.corner::after{content:"";position:absolute;right:2px;bottom:2px;border-left:9px solid transparent;border-bottom:9px solid #b9b9b9}
+.rowh{position:absolute;left:0;top:20px;width:34px;background:#f8f8f8;border-right:1px solid #d4d4d4;box-sizing:border-box;transform-origin:0 0;z-index:7}
+.rowh div{line-height:24px;height:24px;text-align:center;color:#444;font-size:11.5px;box-sizing:border-box;border-bottom:1px solid #e6e6e6}
+.rowh div.on{background:#d3e6da;color:#107c41;font-weight:600;box-shadow:inset -2px 0 0 #107c41}
+.clip{position:absolute;left:34px;top:20px;right:14px;bottom:0;overflow:hidden}
+.nohd .colh,.nohd .rowh,.nohd .corner{display:none}.nohd .clip{left:0;top:0}
+.cells{position:absolute;left:0;top:0;width:3328px;height:3840px;transform-origin:0 0;cursor:cell}
+.grid{background-image:linear-gradient(#e2e2e2 1px,transparent 1px);background-size:100% 24px;background-position:-1px -1px}
+.lay{position:absolute;inset:0}
+.c{position:absolute;height:24px;line-height:24px;padding:0 4px;box-sizing:border-box;font-size:12.5px;white-space:nowrap}
+.c.n{text-align:right}.c.m{text-align:center}
+.c.h{background:#107c41;color:#fff;font-weight:600}
+.c.b1{background:#e2efda}.c.b0{background:#fff}
+.c.tt{font-weight:700;font-size:13px}
+.c.red{color:#c00000}.c.grn{color:#107c41}
+.c.tot{border-top:1px solid #107c41;border-bottom:3px double #107c41;font-weight:700;background:#fff}
+.c.bar{background-repeat:no-repeat;background-position:2px 4px;background-size:0 16px;background-image:linear-gradient(90deg,#63be7b,#d3efdb)}
+.c.flash{animation:fl .9s}
+@keyframes fl{0%,40%{background-color:#c6efce}}
+.selbox{position:absolute;border:2px solid #107c41;box-sizing:border-box;pointer-events:none;z-index:2;background:rgba(16,124,65,.06)}
+.selbox::after{content:"";position:absolute;right:-4px;bottom:-4px;width:6px;height:6px;background:#107c41;border:1px solid #fff}
+.selbox.cp{border-style:dashed}
+#ed{position:absolute;z-index:6;height:21px;border:2px solid #107c41;box-sizing:border-box;font-size:12.5px;padding:0 2px;outline:0;display:none;min-width:65px}
+.vscroll{position:absolute;right:0;top:0;bottom:0;width:14px;background:#f8f8f8;border-left:1px solid #e6e6e6;z-index:8;box-sizing:border-box}
+.vscroll i{position:absolute;left:3px;right:3px;top:18px;height:160px;border-radius:4px;background:#c4c4c4}
+.vscroll i:hover,.hsc i b:hover{background:#9a9a9a}
+.obj{position:absolute;background:#fff;box-sizing:border-box;z-index:3;cursor:default}
+.hd{position:absolute;width:7px;height:7px;border:1px solid #6a6a6a;background:#fff;border-radius:50%;box-sizing:border-box}
+.cbtn{position:absolute;width:26px;height:26px;background:#fff;border:1px solid #c7c7c7;border-radius:3px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;z-index:3}
+.cbtn:hover{background:#e8f2ec}
+/* 시트 탭 · 상태 */
+.stabs{position:absolute;left:0;bottom:28px;width:100%;height:28px;border-top:1px solid #d4d4d4;display:flex;align-items:stretch;font-size:12.5px;box-sizing:border-box;background:#f3f3f3}
+.stabs .nav{display:flex;align-items:center;gap:10px;padding:0 10px;color:#8a8a8a;font-size:10px}
+.stabs .s{padding:0 16px;display:flex;align-items:center;color:#424242}
+.stabs .s:hover{background:#e6e6e6}
+.stabs .s.on{background:#fff;color:#107c41;font-weight:600;box-shadow:inset 0 -2px 0 #107c41}
+.hsc{margin-left:auto;width:520px;display:flex;align-items:center;padding-right:16px;gap:6px;color:#9a9a9a;font-size:10px}
+.hsc i{flex:1;height:8px;border-radius:4px;background:#e6e6e6;position:relative}
+.hsc i b{position:absolute;left:0;width:45%;top:0;bottom:0;border-radius:4px;background:#c4c4c4}
+.stb{position:absolute;left:0;bottom:0;width:100%;height:28px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;color:#424242;gap:18px}
+.zoom{margin-left:auto;display:flex;align-items:center;gap:10px}
+.zoom .z{width:18px;height:18px;text-align:center;line-height:16px;border-radius:3px;font-size:14px}.zoom .z:hover{background:#e1e1e1}
+#zr{width:110px;height:16px;position:relative}
+#zr::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:#8a8a8a}
+#zr i{position:absolute;left:50%;top:2px;width:5px;height:12px;margin-left:-2px;background:#424242;border-radius:1px}
+/* 메뉴 · 도움말 풍선 */
+.menu{position:absolute;z-index:50;background:#fff;border:1px solid #d1d1d1;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.18);padding:5px;min-width:180px;font-size:12.5px}
+.menu>div{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:4px;white-space:nowrap}
+.menu>div:hover,.menu>div.hi{background:#e8f2ec}
+.menu>div em{margin-left:auto;font-style:normal;color:#8a8a8a;padding-left:20px}
+.menu>div.x{color:#a8a8a8}
+.menu>hr{border:0;border-top:1px solid #e6e6e6;margin:4px 6px}
+.menu .pal{display:grid;grid-template-columns:repeat(8,20px);gap:3px;padding:6px}.menu .pal:hover{background:none}
+.pal i{width:20px;height:20px;border:1px solid #d1d1d1;box-sizing:border-box;border-radius:2px}.pal i:hover{outline:2px solid #107c41}
+.tip{position:absolute;z-index:60;background:#fff;border:1px solid #d1d1d1;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.16);padding:6px 10px;font-size:12px;pointer-events:none;white-space:nowrap}
+.tip b{font-weight:600}.tip span{color:#616161;margin-left:6px}
+/* 파일 화면 */
+.back{position:absolute;inset:40px 0 0 0;z-index:40;background:#fff;display:none}
+.back.on{display:flex}
+.back nav{width:170px;background:#0e6c39;color:#fff;font-size:13.5px;padding-top:10px}
+.back nav div{padding:10px 20px}.back nav div:hover,.back nav .on{background:rgba(255,255,255,.16)}
+.back section{padding:30px 44px;flex:1}
+.back h2{font-size:24px;font-weight:400;margin:0 0 18px}
+.nf{width:130px;height:92px;border:1px solid #d1d1d1;border-radius:4px;margin-bottom:6px;display:grid;place-items:center;color:#107c41;font-size:26px}
+.nf:hover{border-color:#107c41;background:#f4faf6}
+.fl{display:grid;grid-template-columns:28px 1fr 180px 120px;align-items:center;padding:10px 8px;border-bottom:1px solid #eee;font-size:13px}
+.fl:hover{background:#f4f4f4}.fl span:nth-child(n+3){color:#616161;font-size:12px}
+#vlines i{position:absolute;top:0;bottom:0;width:1px;background:#e2e2e2}
+
+/* 게임 */
+.k{text-align:center;padding:0!important;font-size:11px!important;overflow:hidden;border:0 solid transparent}
+.rowsel{position:absolute;left:0;width:4000px;border:2px solid #107c41;box-sizing:border-box;background:rgba(16,124,65,.14);z-index:3;pointer-events:none}
+.mm{position:absolute;z-index:5;pointer-events:none;background:#fff;border:1px solid #d1d1d1;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.18);padding:4px;font-size:12px;width:128px}
+.mm div{padding:3px 10px;border-radius:3px}.mm div.hi{background:#d3e6da;color:#0b5c30;font-weight:600}
+.pop{position:absolute;z-index:6;pointer-events:none;font-weight:700;color:#107c41;font-size:20px;white-space:nowrap;transform:translate(-50%,0);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;animation:pp 1s forwards}
+@keyframes pp{0%{opacity:0;margin-top:10px}15%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-26px}}
+#msg{z-index:7;border:1.5px solid #107c41;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.14);text-align:center;padding:14px 10px;line-height:1.6;font-size:13px}
+#msg b{display:block;font-size:17px;color:#107c41}
+#msg button{height:28px;padding:0 10px;margin:8px 2px 4px;border:1px solid #c7c7c7;border-radius:3px;background:#fff;font-size:12px;cursor:pointer}
+#msg button.on{background:#e2efda;border-color:#107c41;color:#107c41;font-weight:700}
+#msg button:focus-visible{outline:2px solid #107c41;outline-offset:1px}
+kbd{display:inline-block;min-width:13px;padding:0 5px;margin:0 1px;border:1px solid #b5b5b5;border-bottom-width:2px;border-radius:3px;background:#fafafa;color:#242424;font:11px/16px Consolas,monospace;text-align:center}
+/* 출차 */
+.lot{position:absolute;pointer-events:none}
+.lot svg,.car svg{display:block}
+.obj.car{background:none;z-index:1;cursor:grab;transition:left .11s ease-out,top .11s ease-out,opacity .35s;touch-action:none}
+.obj.car.on{z-index:1}
+</style>
+</head>
+<body>
+<div id="wrap"><div class="ui" id="ui" tabindex="-1" style="outline:0">
+<div class="tb">
+  <span class="logo">X</span>
+  <span class="sw" data-a="auto">자동 저장 <b></b> <span>켬</span></span>
+  <span class="ic" data-i="save" data-a="save" data-t="저장 (Ctrl+S)"></span><span class="ic off" id="bUndo" data-i="undo" data-a="undo" data-t="실행 취소 (Ctrl+Z)"></span><span class="ic off" id="bRedo" data-i="redo" data-a="redo" data-t="다시 실행 (Ctrl+Y)"></span>
+  <span class="ttl" data-m="file"><span>2027_지하주차장_배차_현황</span><span>•</span><span id="saved">저장됨</span><span data-i="chevw"></span></span>
+  <label class="srch"><span data-i="search"></span><input id="q" placeholder="검색(Alt+Q)" autocomplete="off" aria-label="명령 검색"></label>
+  <span class="ic" style="position:absolute;right:186px" data-i="bell"></span><span class="av">나</span>
+  <span class="win"><span data-i="min" data-a="boss"></span><span data-i="max"></span><span data-i="close" data-a="boss"></span></span>
+</div>
+<div class="tabsr" id="tabs">
+  <span style="flex:1"></span>
+  <span class="pill" style="border:1px solid #c7c7c7;background:#fff"><span data-i="comment"></span>메모</span>
+  <span class="pill" style="background:#107c41;color:#fff;margin-left:6px"><span data-i="share"></span>공유<span data-i="chevw"></span></span>
+</div>
+<div class="rb" id="rb"></div>
+<div class="fx">
+  <div class="nb"><input id="nameBox" aria-label="이름 상자"><span class="car">▾</span></div>
+  <span style="color:#a0a0a0;padding:0 6px">⋮</span>
+  <div class="fxi"><span data-i="xg"></span><span data-i="vg"></span><span style="font:italic 14px 'Times New Roman',serif;color:#555" data-a="edit" data-t="함수 삽입">fx</span></div>
+  <input id="fxText" aria-label="수식 입력줄" autocomplete="off" spellcheck="false">
+</div>
+<div class="sheet">
+  <div class="corner"></div><div class="colh" id="colh"></div><div class="rowh" id="rowh"></div>
+  <div class="clip" id="clip"><div class="cells" id="cells">
+    <div id="vlines"></div>
+    <div class="selbox" id="selbox"></div><input id="ed" aria-label="셀 편집" autocomplete="off" spellcheck="false">
+    <div class="obj play" id="msg" role="dialog" aria-live="polite"></div>
+  </div></div>
+  <div class="vscroll"><i id="vs"></i></div>
+</div>
+<div class="stabs">
+  <span class="nav"><span>◀</span><span>▶</span></span>
+  <span class="s on" data-sheet="주차현황">주차현황</span><span class="s" data-sheet="차량목록">차량목록</span><span class="s" data-sheet="월별현황">월별현황</span><span class="s" style="font-size:16px;padding:0 10px">+</span>
+  <span class="hsc"><span style="padding:0 6px">⋮</span><span>◀</span><i><b id="hs"></b></i><span>▶</span></span>
+</div>
+<div class="stb">
+  <span id="ready" style="min-width:42px">준비</span><span style="display:flex;align-items:center;gap:5px"><span data-i="acc"></span>접근성: 계속 진행 가능</span>
+  <span class="zoom"><span id="stRight" style="margin-right:14px;white-space:pre"></span><span data-i="vnormal"></span><span data-i="vpage"></span><span data-i="vbreak"></span><span class="z" data-a="zout" style="margin-left:8px">−</span><span id="zr"><i></i></span><span class="z" data-a="zin">+</span><span style="width:34px;text-align:right" id="zp" data-a="z100">100%</span></span>
+</div>
+<div class="back" id="back"><nav><div data-close>← 뒤로</div><div class="on">홈</div><div data-close>새로 만들기</div><div data-close>열기</div><div data-close>저장</div><div data-close>인쇄</div><div data-close>닫기</div></nav>
+  <section><h2>안녕하세요</h2><div style="display:flex;gap:18px;margin-bottom:26px;text-align:center"><div data-close><div class="nf">+</div>새 통합 문서</div><div data-close><div class="nf">Σ</div>수식 자습서</div><div data-close><div class="nf">▤</div>월간 예산</div><div data-close><div class="nf">▦</div>일정표</div></div>
+  <b style="font-size:14px">최근 항목</b><div style="margin-top:8px"><div class="fl" data-close><span class="logo" style="background:#107c41;color:#fff">X</span><b style="font-weight:500">2027_지하주차장_배차_현황</b><span>방금 전</span><span>내 문서</span></div><div class="fl" data-close><span class="logo" style="background:#107c41;color:#fff">X</span><span style="font-size:13px">비품_신청_목록</span><span>어제</span><span>내 문서</span></div><div class="fl" data-close><span class="logo" style="background:#107c41;color:#fff">X</span><span style="font-size:13px">주간_업무_일정</span><span>12월 22일</span><span>공유됨</span></div></div></section></div>
+</div></div>
+<script>
+const k = '#424242';
+const I = {
+  save:`<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2.5 2.5h9l2 2v9h-11z" fill="none" stroke="#fff"/><path d="M5 2.5v3.5h5V2.5M4.5 13.5V9h7v4.5" fill="none" stroke="#fff"/></svg>`,
+  undo:`<svg width="16" height="16" viewBox="0 0 16 16"><path d="M5 4L2 7l3 3M2.5 7H10a3.5 3.5 0 010 7H7" fill="none" stroke="#fff" stroke-width="1.2"/></svg>`,
+  redo:`<svg width="16" height="16" viewBox="0 0 16 16"><path d="M11 4l3 3-3 3M13.5 7H6a3.5 3.5 0 000 7h3" fill="none" stroke="#fff" stroke-width="1.2"/></svg>`,
+  chev:`<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  chevw:`<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="#fff" stroke-width="1.2"/></svg>`,
+  search:`<svg width="14" height="14" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#424242" stroke-width="1.3"/><path d="M10 10l4 4" stroke="#424242" stroke-width="1.3"/></svg>`,
+  bell:`<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 018 0v4l1.5 1.5h-11zM6.5 14h3" fill="none" stroke="#fff"/></svg>`,
+  min:`<svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="#fff"/></svg>`,
+  max:`<svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#fff"/></svg>`,
+  close:`<svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="#fff"/></svg>`,
+  comment:`<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2.5 3h11v8h-6l-3 2.5V11h-2z" fill="none" stroke="${k}"/></svg>`,
+  share:`<svg width="16" height="16" viewBox="0 0 16 16"><path d="M9 3l4 4-4 4M13 7H7a4 4 0 00-4 4v1" fill="none" stroke="#fff" stroke-width="1.2"/></svg>`,
+  launch:`<svg width="8" height="8" viewBox="0 0 8 8"><path d="M1 1h6v6M7 7L2.5 2.5" fill="none" stroke="#8a8a8a"/></svg>`,
+  paste:`<svg viewBox="0 0 32 32"><rect x="5" y="5" width="17" height="22" rx="2" fill="#d9b382" stroke="#8a6a3a"/><rect x="9.5" y="3" width="8" height="5" rx="1.5" fill="#6b6b6b"/><rect x="13" y="11" width="14" height="17" fill="#fff" stroke="#6b6b6b"/><path d="M16 16h8M16 19.5h8M16 23h5" stroke="#9a9a9a"/></svg>`,
+  cut:`<svg viewBox="0 0 16 16"><circle cx="4.5" cy="12" r="2.2" fill="none" stroke="${k}"/><circle cx="11.5" cy="12" r="2.2" fill="none" stroke="${k}"/><path d="M5.8 10.3L11 2M10.2 10.3L5 2" stroke="${k}" fill="none"/></svg>`,
+  copy:`<svg viewBox="0 0 16 16"><rect x="2.5" y="1.5" width="8" height="10" rx="1" fill="#fff" stroke="${k}"/><rect x="5.5" y="4.5" width="8" height="10" rx="1" fill="#fff" stroke="${k}"/></svg>`,
+  brush:`<svg viewBox="0 0 16 16"><rect x="2" y="1.5" width="10" height="4" rx="1" fill="#f2c14e" stroke="${k}"/><path d="M12 3.5h2v4H8v2" fill="none" stroke="${k}"/><rect x="7" y="9.5" width="2" height="5.5" rx=".5" fill="${k}"/></svg>`,
+  fup:`<svg viewBox="0 0 16 16"><text x="1" y="14" font-size="12" font-family="Segoe UI" fill="${k}">A</text><path d="M11 6l2.5-3L16 6" fill="none" stroke="${k}"/></svg>`,
+  fdn:`<svg viewBox="0 0 16 16"><text x="1" y="14" font-size="10" font-family="Segoe UI" fill="${k}">A</text><path d="M10.5 3l2.5 3 2.5-3" fill="none" stroke="${k}"/></svg>`,
+  border:`<svg viewBox="0 0 16 16"><path d="M2.5 2.5h11v11h-11zM8 2.5v11M2.5 8h11" fill="none" stroke="#9a9a9a" stroke-dasharray="1 1"/><path d="M2 13.5h12" stroke="#242424" stroke-width="1.6"/></svg>`,
+  fill:`<svg viewBox="0 0 16 16"><path d="M3.5 6.5L8 2l4.5 4.5L8 11z" fill="#fff" stroke="${k}"/><path d="M13 7.5c-.8 1.4-1 2.2 0 2.6 1-.4.8-1.2 0-2.6z" fill="${k}"/><rect x="1" y="12.5" width="14" height="3" fill="#ffd400"/></svg>`,
+  fcolor:`<svg viewBox="0 0 16 16"><path d="M4 11L8 1.5l4 9.5M5.6 7.5h4.8" fill="none" stroke="#242424" stroke-width="1.3"/><rect x="1" y="12.5" width="14" height="3" fill="#e0201b"/></svg>`,
+  vt:`<svg viewBox="0 0 16 16"><path d="M2 2.5h12M5 5.5h6M5 8h6" stroke="${k}"/></svg>`,
+  vm:`<svg viewBox="0 0 16 16"><path d="M2 2h12M2 14h12M5 7h6M5 9.5h6" stroke="${k}"/></svg>`,
+  vb:`<svg viewBox="0 0 16 16"><path d="M5 8h6M5 10.5h6M2 13.5h12" stroke="${k}"/></svg>`,
+  hl:`<svg viewBox="0 0 16 16"><path d="M2 3h12M2 6h8M2 9h12M2 12h8" stroke="${k}"/></svg>`,
+  hc:`<svg viewBox="0 0 16 16"><path d="M2 3h12M4 6h8M2 9h12M4 12h8" stroke="${k}"/></svg>`,
+  hr:`<svg viewBox="0 0 16 16"><path d="M2 3h12M6 6h8M2 9h12M6 12h8" stroke="${k}"/></svg>`,
+  ind1:`<svg viewBox="0 0 16 16"><path d="M7 3h7M7 6.5h7M7 10h7M2 13.5h12M5 4.5L2 6.5l3 2" fill="none" stroke="${k}"/></svg>`,
+  ind2:`<svg viewBox="0 0 16 16"><path d="M7 3h7M7 6.5h7M7 10h7M2 13.5h12M2 4.5l3 2-3 2" fill="none" stroke="${k}"/></svg>`,
+  orient:`<svg viewBox="0 0 16 16"><text x="1" y="13" font-size="8" font-family="Segoe UI" fill="${k}" transform="rotate(-35 6 10)">ab</text><path d="M10 13l4-6M14 7v3M14 7h-3" fill="none" stroke="#2b7cd3"/></svg>`,
+  wrap:`<svg viewBox="0 0 16 16"><path d="M2 3h12M2 7h10a2.2 2.2 0 010 4.4H8.5M10 9.8l-1.5 1.6 1.5 1.6M2 11.4h4M2 14.5h12" fill="none" stroke="${k}"/></svg>`,
+  merge:`<svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" fill="#fff" stroke="${k}"/><path d="M4 8h8M5.8 6.2L4 8l1.8 1.8M10.2 6.2L12 8l-1.8 1.8" fill="none" stroke="#2b7cd3"/></svg>`,
+  decu:`<svg viewBox="0 0 18 16"><text x="0" y="7" font-size="7" font-family="Segoe UI" fill="${k}">.0</text><text x="5" y="15" font-size="7" font-family="Segoe UI" fill="${k}">.00</text><path d="M1 12h3" stroke="#2b7cd3"/></svg>`,
+  decd:`<svg viewBox="0 0 18 16"><text x="0" y="7" font-size="7" font-family="Segoe UI" fill="${k}">.00</text><text x="7" y="15" font-size="7" font-family="Segoe UI" fill="${k}">.0</text><path d="M1 12h3" stroke="#2b7cd3"/></svg>`,
+  cond:`<svg viewBox="0 0 32 32"><rect x="4.5" y="4.5" width="23" height="23" fill="#fff" stroke="#7a7a7a"/><path d="M4.5 12h23M4.5 19.5h23M13 4.5v23" stroke="#c8c8c8"/><rect x="14.5" y="6.5" width="11" height="3.5" fill="#e15759"/><rect x="14.5" y="14" width="7" height="3.5" fill="#f2c14e"/><rect x="14.5" y="21.5" width="4" height="3.5" fill="#59a14f"/></svg>`,
+  table:`<svg viewBox="0 0 32 32"><rect x="4.5" y="5.5" width="23" height="21" fill="#fff" stroke="#7a7a7a"/><rect x="4.5" y="5.5" width="23" height="5" fill="#2b7cd3"/><rect x="5" y="15.5" width="22" height="5" fill="#dce9f7"/><path d="M12.5 10.5v16M20 10.5v16" stroke="#c8c8c8"/></svg>`,
+  cstyle:`<svg viewBox="0 0 32 32"><rect x="3.5" y="8.5" width="25" height="15" fill="#fff" stroke="#7a7a7a"/><rect x="4" y="9" width="12" height="14" fill="#c6efce"/><rect x="16" y="9" width="12" height="14" fill="#ffc7ce"/><path d="M16 8.5v15" stroke="#7a7a7a"/></svg>`,
+  ins:`<svg viewBox="0 0 32 32"><rect x="3.5" y="5.5" width="20" height="20" fill="#fff" stroke="#7a7a7a"/><path d="M3.5 12h20M3.5 19h20M10 5.5v20M17 5.5v20" stroke="#c8c8c8"/><circle cx="24" cy="23" r="6" fill="#107c41"/><path d="M24 20v6M21 23h6" stroke="#fff" stroke-width="1.8"/></svg>`,
+  del:`<svg viewBox="0 0 32 32"><rect x="3.5" y="5.5" width="20" height="20" fill="#fff" stroke="#7a7a7a"/><path d="M3.5 12h20M3.5 19h20M10 5.5v20M17 5.5v20" stroke="#c8c8c8"/><circle cx="24" cy="23" r="6" fill="#d13438"/><path d="M21.8 20.8l4.4 4.4M26.2 20.8l-4.4 4.4" stroke="#fff" stroke-width="1.8"/></svg>`,
+  fmt:`<svg viewBox="0 0 32 32"><rect x="3.5" y="5.5" width="20" height="20" fill="#fff" stroke="#7a7a7a"/><path d="M3.5 12h20M3.5 19h20M10 5.5v20M17 5.5v20" stroke="#c8c8c8"/><path d="M24 15v13M21 18l3-3 3 3M21 25l3 3 3-3" fill="none" stroke="#2b7cd3" stroke-width="1.5"/></svg>`,
+  sum:`<svg viewBox="0 0 16 16"><path d="M12.5 3H3.5l4.5 5-4.5 5h9" fill="none" stroke="#242424" stroke-width="1.3"/></svg>`,
+  filld:`<svg viewBox="0 0 16 16"><rect x="2.5" y="1.5" width="11" height="13" fill="#fff" stroke="${k}"/><path d="M8 4v7M5.5 8.5L8 11l2.5-2.5" fill="none" stroke="#2b7cd3" stroke-width="1.3"/></svg>`,
+  clear:`<svg viewBox="0 0 16 16"><path d="M6 13.5l-3.5-3.5 7-7 5 5-5.5 5.5zM5 7.5l4.5 4.5" fill="#f6c2d2" stroke="${k}"/><path d="M6 13.5h8" stroke="${k}"/></svg>`,
+  sort:`<svg viewBox="0 0 32 32"><text x="3" y="13" font-size="11" font-weight="700" font-family="Segoe UI" fill="#2b7cd3">A</text><text x="3" y="27" font-size="11" font-weight="700" font-family="Segoe UI" fill="#424242">Z</text><path d="M14 5v19m-3-3l3 3 3-3" stroke="#424242" fill="none" stroke-width="1.3"/><path d="M19 8h10l-4 5.5v8l-2-1.2v-6.8z" fill="#fff" stroke="#424242"/></svg>`,
+  find:`<svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="7.5" fill="#e8f1fb" stroke="#424242" stroke-width="2"/><path d="M18.5 18.5l8 8" stroke="#424242" stroke-width="3" stroke-linecap="round"/></svg>`,
+  analyze:`<svg viewBox="0 0 32 32"><rect x="4" y="18" width="5.5" height="10" rx="1" fill="#107c41"/><rect x="11.5" y="12" width="5.5" height="16" rx="1" fill="#33a06b"/><rect x="19" y="15" width="5.5" height="13" rx="1" fill="#7cc59b"/><path d="M25 3l1.3 3 3 1.3-3 1.3L25 11.6l-1.3-3-3-1.3 3-1.3z" fill="#2b7cd3"/></svg>`,
+  addins:`<svg viewBox="0 0 32 32"><rect x="5" y="5" width="9.5" height="9.5" rx="2" fill="#2b7cd3"/><rect x="17.5" y="5" width="9.5" height="9.5" rx="2" fill="#59a14f"/><rect x="5" y="17.5" width="9.5" height="9.5" rx="2" fill="#f2c14e"/><rect x="17.5" y="17.5" width="9.5" height="9.5" rx="2" fill="#e15759"/></svg>`,
+  collapse:`<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 8l4-4 4 4" fill="none" stroke="#616161" stroke-width="1.2"/></svg>`,
+  xg:`<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2L2 10" stroke="#9a9a9a" stroke-width="1.3"/></svg>`,
+  vg:`<svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="#9a9a9a" stroke-width="1.3"/></svg>`,
+  plus:`<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12" stroke="#107c41" stroke-width="1.6"/></svg>`,
+  pen:`<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 12l1-3.5L10 1.5 12.5 4l-7 7z" fill="#fff" stroke="#424242"/><path d="M2 12l2.5-.8" stroke="#424242"/></svg>`,
+  funnel:`<svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.5 2h11L8.5 7v5l-3-1.5V7z" fill="#fff" stroke="#424242"/></svg>`,
+  msel:`<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 3h2M2 7h2M2 11h2M6 3h6M6 7h6M6 11h6" stroke="#616161"/><path d="M1.5 3l.7.7L3.6 2" fill="none" stroke="#107c41"/></svg>`,
+  nofilter:`<svg width="14" height="14" viewBox="0 0 14 14"><path d="M1.5 2h9L7 6.5v4.5l-2-1V6.5z" fill="#fff" stroke="#9a9a9a"/><path d="M9 9l4 4M13 9l-4 4" stroke="#c8c8c8"/></svg>`,
+  acc:`<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="2.5" r="1.5" fill="#424242"/><path d="M2 5h10M7 5v4l-2.5 4M7 9l2.5 4" fill="none" stroke="#424242" stroke-width="1.2"/></svg>`,
+  vnormal:`<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" fill="#fff" stroke="#107c41"/><path d="M1.5 6h13M1.5 9.5h13M6 2.5v11M10.5 2.5v11" stroke="#107c41"/></svg>`,
+  vpage:`<svg width="16" height="16" viewBox="0 0 16 16"><rect x="3.5" y="1.5" width="9" height="13" fill="#fff" stroke="#616161"/><path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="#9a9a9a"/></svg>`,
+  vbreak:`<svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" fill="#fff" stroke="#616161"/><path d="M8 2.5v11M1.5 8h13" stroke="#2b7cd3" stroke-dasharray="2 1.5"/></svg>`,
+};
+// ===== 엑셀 템플릿 =====
+// 게임과 완전히 분리된 부분. 다른 게임은 window.XL 만 쓰면 됩니다.
+const g32 = '<rect x="3.5" y="5.5" width="25" height="21" fill="#fff" stroke="#7a7a7a"/><path d="M3.5 12.5h25M3.5 19.5h25M12 5.5v21M20 5.5v21" stroke="#c8c8c8"/>';
+const doc = '<path d="M7.5 3.5h12l6 6v19h-18z" fill="#fff" stroke="#7a7a7a"/><path d="M19.5 3.5v6h6" fill="none" stroke="#7a7a7a"/>';
+const book = c => `<path d="M6 5.5h17a3 3 0 013 3v18H9a3 3 0 01-3-3z" fill="${c}"/><path d="M6 23.5a3 3 0 013-3h17v6H9a3 3 0 01-3-3z" fill="#fff" stroke="${c}"/>`;
+const tx = (s, x, y, z, c = '#fff') => `<text x="${x}" y="${y}" font-size="${z}" font-weight="700" text-anchor="middle" font-family="Segoe UI,sans-serif" fill="${c}">${s}</text>`;
+const bars = '<path d="M5 27.5h23" stroke="#7a7a7a"/><rect x="7" y="16" width="4.5" height="11" fill="#107c41"/><rect x="13.5" y="9" width="4.5" height="18" fill="#2b7cd3"/><rect x="20" y="13" width="4.5" height="14" fill="#f2a33c"/>';
+const mag = '<circle cx="21" cy="20" r="5.5" fill="#fff" stroke="#424242" stroke-width="1.6"/><path d="M25 24l4 4" stroke="#424242" stroke-width="2.4"/>';
+const X32 = {
+  pivot: g32 + '<path d="M3.5 5.5h25v7h-25zM3.5 5.5h8.5v21H3.5z" fill="#2b7cd3" fill-opacity=".45"/>', recpivot: g32 + '<path d="M3.5 5.5h25v7h-25z" fill="#2b7cd3"/>' + tx('?', 24, 27, 14, '#d13438'),
+  pic: '<rect x="3.5" y="6.5" width="25" height="19" fill="#dcecf9" stroke="#7a7a7a"/><path d="M4 25l8-10 6 7 4-4 6 7z" fill="#59a14f"/><circle cx="22" cy="12" r="2.5" fill="#f2c14e"/>',
+  shape: '<circle cx="12" cy="13" r="8" fill="#8ab8e6" stroke="#2b7cd3"/><rect x="14.5" y="14.5" width="13" height="12" fill="#fff" stroke="#424242"/>', recchart: bars + tx('?', 26, 12, 13, '#d13438'), column: bars,
+  linec: '<path d="M4.5 5v22.5H28" fill="none" stroke="#7a7a7a"/><path d="M7 22l6-8 5 4 8-11" fill="none" stroke="#2b7cd3" stroke-width="2.4"/>', pie: '<circle cx="16" cy="16" r="11.5" fill="#2b7cd3"/><path d="M16 16V4.500a11.500 11.500 0 0110 17.200z" fill="#f2a33c"/>',
+  spark: '<rect x="3.5" y="10.500" width="25" height="12" fill="#fff" stroke="#7a7a7a"/><path d="M6 19l4-5 4 3 4-4 4 4 4-3" fill="none" stroke="#107c41" stroke-width="1.6"/>', link: '<path d="M13 19l6-6M12 14l-4 4a4.200 4.200 0 006 6l4-4M20 18l4-4a4.200 4.200 0 00-6-6l-4 4" fill="none" stroke="#2b7cd3" stroke-width="2.200"/>',
+  tbox: '<rect x="4.500" y="6.500" width="23" height="19" fill="#fff" stroke="#7a7a7a"/>' + tx('가', 12, 18, 10, '#2b7cd3') + '<path d="M8 21.500h16M19 12h5M19 16h5" stroke="#9a9a9a"/>', symbol: tx('Ω', 16, 25, 25, '#2b7cd3'), slicer: '<rect x="5.500" y="4.500" width="21" height="23" fill="#fff" stroke="#7a7a7a"/><rect x="8" y="8" width="16" height="4.500" fill="#a9d08e"/><rect x="8" y="14" width="16" height="4.500" fill="#e1e1e1"/><rect x="8" y="20" width="16" height="4.500" fill="#e1e1e1"/>',
+  pen1: '<path d="M8 27l2-8L22 5l5 5-14 13z" fill="#242424"/><path d="M8 27l2-8 3.500 4z" fill="#f4c9a8"/>', pen2: '<path d="M8 27l2-8L22 5l5 5-14 13z" fill="#d13438"/><path d="M8 27l2-8 3.500 4z" fill="#f4c9a8"/>', hl2: '<path d="M8 27l2-8L20 6l7 7-14 10z" fill="#ffd400"/><path d="M4 29h22" stroke="#ffd400" stroke-width="3"/>', erase: '<path d="M12 26l-7-7L18 6l9 9-11 11z" fill="#f6c2d2" stroke="#7a7a7a"/><path d="M10 13.500l9 9" stroke="#7a7a7a"/>',
+  theme: '<rect x="4.500" y="5.500" width="23" height="21" fill="#fff" stroke="#7a7a7a"/>' + tx('가', 12, 17, 11, '#242424') + '<path d="M7 21h4v3H7z" fill="#2b7cd3"/><path d="M12 21h4v3h-4z" fill="#f2a33c"/><path d="M17 21h4v3h-4z" fill="#59a14f"/>', margin: doc + '<path d="M11.500 4v24M21.500 10v18M8 12.500h17M8 24.500h17" stroke="#2b7cd3" stroke-dasharray="2 1.500"/>', orien: doc + '<path d="M11 20h10M18 17l3 3-3 3" fill="none" stroke="#2b7cd3" stroke-width="1.500"/>', size: doc + '<path d="M11 14v10M9.500 15.500L11 14l1.500 1.500M9.500 22.500L11 24l1.500-1.500" fill="none" stroke="#2b7cd3" stroke-width="1.300"/>',
+  parea: g32 + '<rect x="12" y="12.500" width="8" height="7" fill="#a9d08e" stroke="#107c41"/>', brk: doc + '<path d="M4 17h25" stroke="#2b7cd3" stroke-width="1.600" stroke-dasharray="3 2"/>',
+  fxb: tx('fx', 16, 23, 20, '#424242'), sum32: tx('Σ', 16, 25, 24, '#424242'), bRec: book('#8a8a8a') + tx('★', 16, 18, 12), bFin: book('#107c41') + tx('₩', 16, 17, 11), bLog: book('#7a4fb5') + tx('?', 16, 17, 12), bTxt: book('#c0504d') + tx('가', 16, 17, 10), bDat: book('#2b7cd3') + tx('31', 16, 17, 10), bRef: book('#2f8f9d') + tx('⌕', 16, 18, 13), bMat: book('#d9822b') + tx('θ', 16, 17, 12), bMor: book('#616161') + tx('…', 16, 16, 12),
+  names: g32 + '<rect x="6" y="8" width="16" height="7" rx="1.500" fill="#f2c14e" stroke="#8a6a00"/>', calc: '<rect x="7.500" y="3.500" width="17" height="25" rx="2" fill="#fff" stroke="#7a7a7a"/><rect x="10" y="6.500" width="12" height="5" fill="#a9d08e"/><path d="M11 16h2M15 16h2M19 16h2M11 20h2M15 20h2M19 20h2M11 24h2M15 24h2M19 24h2" stroke="#424242" stroke-width="2"/>', watch: g32 + mag,
+  db: '<ellipse cx="15" cy="7.500" rx="9.500" ry="3.500" fill="#dcecf9" stroke="#2b7cd3"/><path d="M5.500 7.500v16c0 2 4 3.500 9.500 3.500s9.500-1.500 9.500-3.500v-16M5.500 15.500c0 2 4 3.500 9.500 3.500s9.500-1.500 9.500-3.500" fill="none" stroke="#2b7cd3"/>', csv: doc + tx('CSV', 16.500, 22, 8, '#107c41'), web: '<circle cx="16" cy="16" r="11" fill="#dcecf9" stroke="#2b7cd3"/><path d="M5 16h22M16 5c-7 7-7 15 0 22M16 5c7 7 7 15 0 22" fill="none" stroke="#2b7cd3"/>', refresh: '<path d="M25 12a10 10 0 10.500 8M25.500 5v7.500H18" fill="none" stroke="#107c41" stroke-width="2.200"/>',
+  az: tx('가', 9, 15, 11, '#2b7cd3') + tx('하', 9, 28, 11, '#424242') + '<path d="M22 5v21m-4-4l4 4 4-4" fill="none" stroke="#424242" stroke-width="1.600"/>', filt: '<path d="M5 6h22l-8.500 10v11l-5-3v-8z" fill="#dcecf9" stroke="#424242" stroke-width="1.300"/>', t2c: g32 + '<path d="M16 8v16" stroke="#2b7cd3" stroke-width="2"/>', dup: g32 + '<path d="M20 18l8 8M28 18l-8 8" stroke="#d13438" stroke-width="2.200"/>', valid: g32 + '<path d="M17 21l4 5 8-11" fill="none" stroke="#107c41" stroke-width="2.600"/>', what: g32 + tx('?', 23, 27, 16, '#7a4fb5'), group: g32 + '<path d="M3 9h-2v14h2" fill="none" stroke="#2b7cd3" stroke-width="1.600"/><rect x="4" y="12.500" width="24" height="7" fill="#dcecf9"/>',
+  spell: tx('가나', 16, 14, 11, '#242424') + '<path d="M9 21l5 5 10-11" fill="none" stroke="#107c41" stroke-width="2.600"/>', acc32: '<circle cx="16" cy="16" r="12" fill="#2b7cd3"/><circle cx="16" cy="9.500" r="2" fill="#fff"/><path d="M9.500 13.500h13M16 13.500v5l-3.500 6M16 18.500l3.500 6" fill="none" stroke="#fff" stroke-width="2"/>', trans: tx('가', 10, 17, 14, '#2b7cd3') + tx('A', 22, 27, 14, '#424242'), memo: '<path d="M4.500 6.500h23v15h-12l-5 5v-5h-6z" fill="#fff8d6" stroke="#7a7a7a"/><path d="M9 11h14M9 15h10" stroke="#9a9a9a"/>', lock: g32 + '<rect x="15" y="17" width="13" height="10" rx="1.500" fill="#f2c14e" stroke="#8a6a00"/><path d="M18 17v-3a3.500 3.500 0 017 0v3" fill="none" stroke="#8a6a00" stroke-width="1.600"/>',
+  v1: g32, v2: g32 + '<path d="M16 5v22M3 16h26" stroke="#2b7cd3" stroke-width="1.800" stroke-dasharray="3 2"/>', v3: doc + '<path d="M11 13h11M11 17h11M11 21h7" stroke="#9a9a9a"/>', zoomb: '<circle cx="14" cy="14" r="8.500" fill="#e8f1fb" stroke="#424242" stroke-width="1.800"/><path d="M20.500 20.500l7 7" stroke="#424242" stroke-width="3"/><path d="M10 14h8M14 10v8" stroke="#2b7cd3" stroke-width="1.600"/>', z100: doc + tx('100', 16.500, 22, 9, '#242424'), freeze: g32 + '<path d="M3.500 5.500h25v7h-25zM3.500 5.500H12v21H3.500z" fill="#8ad0e6" fill-opacity=".6"/>', winn: '<rect x="4.500" y="5.500" width="18" height="15" fill="#fff" stroke="#7a7a7a"/><path d="M4.500 5.500h18v4h-18z" fill="#107c41"/><rect x="10.500" y="12.500" width="18" height="14" fill="#fff" stroke="#7a7a7a"/><path d="M10.500 12.500h18v4h-18z" fill="#107c41"/>', macro: g32 + '<path d="M18 16l10 5.500-10 5.500z" fill="#107c41"/>',
+  help: '<circle cx="16" cy="16" r="12" fill="#2b7cd3"/>' + tx('?', 16, 22, 17), bulb: '<path d="M16 4a8 8 0 00-4.500 14.500V22h9v-3.500A8 8 0 0016 4z" fill="#ffe28a" stroke="#8a6a00"/><path d="M12.500 25h7M13.500 28h5" stroke="#616161" stroke-width="1.600"/>',
+  addel: bars + '<path d="M26 4v8M22 8h8" stroke="#107c41" stroke-width="2.200"/>', quick: '<rect x="4.500" y="5.500" width="23" height="21" fill="#fff" stroke="#7a7a7a"/><path d="M10 9h12" stroke="#424242"/><path d="M9 23v-6M14 23v-9M19 23v-5M24 23v-8" stroke="#2b7cd3" stroke-width="3"/>', color: '<circle cx="11" cy="12" r="6.500" fill="#4472c4"/><circle cx="21" cy="12" r="6.500" fill="#ed7d31" fill-opacity=".85"/><circle cx="16" cy="20.500" r="6.500" fill="#70ad47" fill-opacity=".85"/>', swap: g32 + '<path d="M9 23c0-9 3-11 12-11M18 8.500l4 3.500-4 3.500" fill="none" stroke="#d9822b" stroke-width="2"/>', seld: g32 + '<rect x="12" y="12.500" width="16.500" height="14" fill="#dcecf9" stroke="#2b7cd3" stroke-width="1.500"/>', move: bars + '<path d="M20 5h8m-3-3l3 3-3 3" fill="none" stroke="#d13438" stroke-width="1.800"/>',
+  sfill: '<path d="M8 14l9-9 9 9-9 9z" fill="#fff" stroke="#424242"/><path d="M4 28h24" stroke="#4472c4" stroke-width="4"/>', sline: '<rect x="6.500" y="5.500" width="19" height="15" fill="#fff" stroke="#424242" stroke-width="1.600"/><path d="M4 28h24" stroke="#ed7d31" stroke-width="4"/>', seff: '<rect x="8" y="8" width="18" height="18" fill="#c8c8c8"/><rect x="5.500" y="5.500" width="17" height="17" fill="#8ab8e6" stroke="#2b7cd3"/>', front: '<rect x="5.500" y="5.500" width="14" height="14" fill="#f2c14e" stroke="#8a6a00"/><rect x="12.500" y="12.500" width="14" height="14" fill="#fff" stroke="#7a7a7a"/>', align: '<path d="M5 4v24" stroke="#424242" stroke-width="1.600"/><rect x="8" y="7" width="18" height="6" fill="#8ab8e6"/><rect x="8" y="18" width="11" height="6" fill="#8ab8e6"/>',
+};
+for (const n in X32) I[n] = `<svg viewBox="0 0 32 32">${X32[n]}</svg>`;
+
+const XL = window.XL = {};
+{
+const $ = id => document.getElementById(id), ui = $('ui');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- 리본 정의 ----------
+const at = o => (o.a ? ` data-a="${o.a}"` : '') + (o.m ? ` data-m="${o.m}"` : '') + (o.t ? ` data-t="${o.t}"` : '');
+const car = '<span class="car">▾</span>';
+const B = (ic, txt, o = {}) => `<div class="big"${at({ t: txt.replace('|', ' '), ...o })}>${I[ic]}<span>${txt.replace('|', '<br>')}${o.m ? car : ''}</span></div>`;
+const S = (ic, txt, o = {}) => `<span class="sm"${at({ t: txt, ...o })}${o.s ? ` style="${o.s}"` : ''}>${I[ic] || ''}${o.h ?? (I[ic] && !txt.startsWith('!') ? txt : '')}${o.m ? car : ''}</span>`;
+const Q = (ic, tip, o = {}) => S(ic, tip, { h: '', ...o });                       // 아이콘만
+const T = (h, tip, o = {}) => S('', tip, { h, ...o });                            // 글자만
+const D = (id, v, w, m, tip) => `<span class="sel" style="width:${w}px" data-m="${m}" data-t="${tip}"><span id="${id}">${v}</span>${car}</span>`;
+const K = (id, txt, on = 1) => `<span class="ck${on ? ' on' : ''}" data-a="${id}"><b></b>${txt}</span>`;
+const Rw = (...x) => `<div class="row">${x.join('')}</div>`, Cl = (...x) => `<div class="col${x.length < 3 ? ' two' : ''}">${x.join('')}</div>`, V = '<span class="vs"></span>';
+const G = (name, ...x) => ({ name, h: x.join('') });
+const gal = [[['#9dc3e6', '#f4b183', '#a9d18e'], '파스텔'], [['#4472c4', '#ed7d31', '#70ad47'], '선명'], [['#5b9bd5', '#9dc3e6', '#2e75b6'], '파랑'], [['#7f7f7f', '#bfbfbf', '#a6a6a6'], '흑백']];
+const RIB = {
+  '홈': [
+    G('클립보드^', B('paste', '붙여넣기', { a: 'paste', t: '붙여넣기 (Ctrl+V)' }), Cl(Rw(Q('cut', '잘라내기 (Ctrl+X)', { a: 'cut' })), Rw(Q('copy', '복사 (Ctrl+C)', { a: 'copy' })), Rw(Q('brush', '서식 복사', { a: 'brush' })))),
+    G('글꼴^', Cl(Rw(D('rFont', '맑은 고딕', 118, 'font', '글꼴'), D('rSize', '11', 42, 'size', '글꼴 크기'), Q('fup', '글꼴 크기 크게', { a: 'fup' }), Q('fdn', '글꼴 크기 작게', { a: 'fdn' })),
+      Rw(T('가', '굵게 (Ctrl+B)', { a: 'bold', s: 'font-weight:700' }), T('가', '기울임꼴 (Ctrl+I)', { a: 'italic', s: 'font-style:italic' }), T('가', '밑줄 (Ctrl+U)', { a: 'under', s: 'text-decoration:underline' }), V, Q('border', '테두리', { m: 'border' }), V, Q('fill', '채우기 색', { m: 'fillc' }), Q('fcolor', '글꼴 색', { m: 'fontc' })))),
+    G('맞춤^', Cl(Rw(Q('vt', '위쪽 맞춤'), Q('vm', '가운데 맞춤'), Q('vb', '아래쪽 맞춤'), V, Q('orient', '방향'), V, S('wrap', '텍스트 줄 바꿈')), Rw(Q('hl', '왼쪽 맞춤', { a: 'left' }), Q('hc', '가운데 맞춤', { a: 'center' }), Q('hr', '오른쪽 맞춤', { a: 'right' }), V, Q('ind1', '내어쓰기'), Q('ind2', '들여쓰기'), V, S('merge', '병합하고 가운데 맞춤', { a: 'center' })))),
+    G('표시 형식^', Cl(Rw(D('rNum', '일반', 112, 'num', '표시 형식')), Rw(T('₩', '회계 표시 형식', { a: 'won' }), T('%', '백분율 스타일', { a: 'pct' }), T('<b>,</b>', '쉼표 스타일', { a: 'comma' }), V, Q('decu', '자릿수 늘림', { a: 'decu' }), Q('decd', '자릿수 줄임', { a: 'decd' })))),
+    G('스타일', B('cond', '조건부|서식', { m: 'cond' }), B('table', '표|서식', { m: 'tbl' }), B('cstyle', '셀|스타일', { m: 'cst' })),
+    G('셀', B('ins', '삽입'), B('del', '삭제', { a: 'del' }), B('fmt', '서식')),
+    G('편집', Cl(Rw(S('sum', '자동 합계', { m: 'sum' })), Rw(S('filld', '채우기')), Rw(S('clear', '지우기', { a: 'del' }))), B('sort', '정렬 및|필터'), B('find', '찾기 및|선택', { a: 'search' })),
+    G('분석', B('analyze', '데이터|분석')), G('추가 기능', B('addins', '추가|기능')),
+  ],
+  '삽입': [G('표', B('pivot', '피벗|테이블'), B('recpivot', '추천|피벗'), B('table', '표', { m: 'tbl' })), G('일러스트레이션', B('pic', '그림'), B('shape', '도형'), B('addins', '아이콘')), G('차트^', B('recchart', '추천|차트'), B('column', '세로|막대형'), B('linec', '꺾은선형'), B('pie', '원형')), G('스파크라인', B('spark', '꺾은선형'), B('column', '열')), G('필터', B('slicer', '슬라이서')), G('링크', B('link', '링크')), G('메모', B('memo', '메모')), G('텍스트', B('tbox', '텍스트|상자'), B('v3', '머리글/|바닥글')), G('기호', B('fxb', '수식'), B('symbol', '기호'))],
+  '그리기': [G('그리기 도구', B('seld', '선택'), B('erase', '지우개'), B('pen1', '펜: 검정'), B('pen2', '펜: 빨강'), B('hl2', '형광펜')), G('변환', B('shape', '잉크를|도형으로'), B('fxb', '잉크를|수식으로')), G('재생', B('macro', '잉크|재생'))],
+  '페이지 레이아웃': [G('테마', B('theme', '테마')), G('페이지 설정^', B('margin', '여백'), B('orien', '용지|방향'), B('size', '크기'), B('parea', '인쇄|영역'), B('brk', '나누기'), B('pic', '배경')), G('시트 옵션', Cl(Rw('<b>눈금선</b>'), Rw(K('grid', '보기')), Rw(K('_p', '인쇄', 0))), Cl(Rw('<b>제목</b>'), Rw(K('head', '보기')), Rw(K('_q', '인쇄', 0)))), G('정렬', B('front', '앞으로|가져오기'), B('align', '맞춤'), B('group', '그룹화'))],
+  '수식': [G('함수 라이브러리', B('fxb', '함수|삽입', { a: 'edit' }), B('sum32', '자동|합계', { m: 'sum' }), B('bRec', '최근|사용'), B('bFin', '재무'), B('bLog', '논리'), B('bTxt', '텍스트'), B('bDat', '날짜 및|시간'), B('bRef', '찾기/|참조'), B('bMat', '수학/|삼각'), B('bMor', '함수|더 보기')), G('정의된 이름', B('names', '이름|관리자')), G('수식 분석', B('trace', '참조되는|셀 추적'), B('watch', '조사식|창')), G('계산', B('calc', '계산|옵션'))],
+  '데이터': [G('데이터 가져오기 및 변환', B('db', '데이터|가져오기'), B('csv', '텍스트/|CSV'), B('web', '웹'), B('table', '테이블/|범위')), G('쿼리 및 연결', B('refresh', '모두|새로 고침')), G('정렬 및 필터', B('az', '오름차순'), B('sort', '정렬'), B('filt', '필터')), G('데이터 도구', B('t2c', '텍스트|나누기'), B('dup', '중복된|항목 제거'), B('valid', '데이터|유효성 검사')), G('예측', B('what', '가상|분석'), B('linec', '예측|시트')), G('개요', B('group', '그룹'), B('sum32', '부분합'))],
+  '검토': [G('언어 교정', B('spell', '맞춤법|검사'), B('bTxt', '동의어|사전')), G('접근성', B('acc32', '접근성|검사')), G('언어', B('trans', '번역')), G('메모', B('memo', '새|메모'), B('erase', '삭제')), G('보호', B('lock', '시트|보호'), B('winn', '통합 문서|보호'))],
+  '보기': [G('통합 문서 보기', B('v1', '기본'), B('v2', '페이지|나누기'), B('v3', '페이지|레이아웃')), G('표시', Cl(Rw(K('fxbar', '수식 입력줄')), Rw(K('grid', '눈금선')), Rw(K('head', '머리글')))), G('확대/축소', B('zoomb', '확대', { a: 'zin' }), B('z100', '100%', { a: 'z100' }), B('watch', '축소', { a: 'zout' })), G('창', B('winn', '새 창'), B('freeze', '틀|고정')), G('매크로', B('macro', '매크로'))],
+  '자동화': [G('스크립팅 도구', B('csv', '새|스크립트'), B('v3', '모든|스크립트'), B('macro', '동작|기록'))],
+  '도움말': [G('도움말', B('help', '도움말'), B('memo', '피드백'), B('bulb', '교육|표시'))],
+  '표 디자인': [G('속성', Cl(Rw('<b>표 이름</b>'), Rw(D('_tn', '예약표', 96, 'nil', '표 이름')))), G('도구', B('pivot', '피벗 테이블로|요약'), B('dup', '중복된|항목 제거'), B('slicer', '슬라이서|삽입')), G('외부 표 데이터', B('move', '내보내기'), B('refresh', '새로|고침')), G('표 스타일 옵션', Cl(Rw(K('_a1', '머리글 행')), Rw(K('_a2', '요약 행')), Rw(K('_a3', '줄무늬 행', 0)))), G('표 스타일', `<div class="gal" id="gal">${gal.map((c, i) => `<span data-a="cs${i}" data-t="${c[1]}" class="${i ? '' : 'on'}">${c[0].map(x => `<i style="background:${x}"></i>`).join('')}</span>`).join('')}</div>`)],
+};
+I.trace = `<svg viewBox="0 0 32 32">${g32}<path d="M7 23L24 9M18 9h6v6" fill="none" stroke="#2b7cd3" stroke-width="2"/></svg>`;
+RIB['수식'][2] = G('수식 분석', B('trace', '참조되는|셀 추적'), B('watch', '조사식|창'));
+const PAL = ['#ffffff', '#000000', '#e7e6e6', '#44546a', '#4472c4', '#ed7d31', '#ffc000', '#70ad47', '#f2f2f2', '#7f7f7f', '#d0cece', '#d6dce4', '#d9e2f3', '#fbe5d5', '#fff2cc', '#e2efda', '#c00000', '#ff0000', '#ffd400', '#92d050', '#00b050', '#00b0f0', '#0070c0', '#7030a0'];
+const MENU = {
+  font: ['맑은 고딕', '굴림', '돋움', '바탕', 'Calibri', 'Arial', 'Consolas'].map(f => [f, 'font:' + f]), size: [8, 9, 10, 11, 12, 14, 16, 18, 20].map(n => [n, 'size:' + n]),
+  num: [['일반', 'gen'], ['숫자', 'comma'], ['통화', 'won'], ['백분율', 'pct']], border: [['아래쪽 테두리', 'bd:b'], ['모든 테두리', 'bd:all'], ['굵은 바깥쪽 테두리', 'bd:box'], ['테두리 없음', 'bd:0']],
+  fillc: { pal: 'fill:', none: ['채우기 없음', 'fill:'] }, fontc: { pal: 'fc:', none: ['자동', 'fc:'] },
+  cond: [['데이터 막대', 'databar'], ['색조', 'scale'], null, ['규칙 지우기', 'nocond']], tbl: [['녹색, 표 스타일 보통 7', 'ts:#107c41,#e2efda'], ['파랑, 표 스타일 보통 2', 'ts:#4472c4,#d9e2f3'], ['주황, 표 스타일 보통 3', 'ts:#ed7d31,#fbe5d5']], cst: [['좋음', 'cst:#c6efce,#006100'], ['나쁨', 'cst:#ffc7ce,#9c0006'], ['보통', 'cst:#ffeb9c,#9c5700'], null, ['표준', 'cst:,']],
+  sum: [['합계', 'fn:SUM', 'Alt+='], ['평균', 'fn:AVERAGE'], ['숫자 개수', 'fn:COUNT'], ['최대값', 'fn:MAX'], ['최소값', 'fn:MIN']], ccol: gal.map((c, i) => [c[1], 'cs' + i]), nil: [],
+  file: [['버전 기록', ''], ['이름 바꾸기', ''], ['위치: 내 문서', '']],
+  ctx: [['잘라내기', 'cut', 'Ctrl+X'], ['복사', 'copy', 'Ctrl+C'], ['붙여넣기', 'paste', 'Ctrl+V'], null, ['내용 지우기', 'del', 'Delete'], ['셀 편집', 'edit', 'F2'], null, ['셀 서식...', 'x'], ['새 메모', 'x']],
+};
+
+// ---------- 화면 ----------
+document.querySelectorAll('[data-i]').forEach(el => el.insertAdjacentHTML('afterbegin', I[el.dataset.i] || ''));
+const tabs = $('tabs');
+tabs.insertAdjacentHTML('afterbegin', ['파일', ...Object.keys(RIB)].map(n => `<span class="t${n === '표 디자인' ? ' ctx' : ''}" data-tab="${n}">${n}</span>`).join(''));
+let tab = '';
+const chk = { grid: 1, head: 1, fxbar: 1, _p: 0, _q: 0, _a1: 1, _a2: 1, _a3: 0 };
+let chartStyle = 0;
+function openTab(n) {
+  if (n === '파일') { $('back').classList.add('on'); hooks.pause?.(true); return; }
+  if (n === tab && !ui.classList.contains('fold')) return;
+  ui.classList.remove('fold'); tab = n;
+  tabs.querySelectorAll('.t').forEach(t => t.classList.toggle('on', t.dataset.tab === n));
+  $('rb').innerHTML = RIB[n].map(g => `<div class="g"><div class="gb">${g.h}</div><div class="lb">${g.name.replace('^', '')}${g.name.endsWith('^') ? `<i>${I.launch}</i>` : ''}</div></div>`).join('') + `<span class="foldb" data-a="fold" data-t="리본 메뉴 축소 (Ctrl+F1)">${I.collapse}</span>`;
+  $('rb').querySelectorAll('.ck').forEach(c => c.classList.toggle('on', !!chk[c.dataset.a]));
+  $('gal')?.querySelectorAll('span').forEach((c, i) => c.classList.toggle('on', i === chartStyle));
+  if (sheet) syncRibbon();
+}
+
+// ---------- 셀 ----------
+const RH = 24, NC = 52, NR = 160, DW = 72;                     // 행 높이, 열·행 수, 기본 열 너비
+const xo = (sh, c) => sh.x[Math.max(0, Math.min(NC, c))], cw = (sh, c) => sh.x[c + 1] - sh.x[c];   // 열 시작 위치, 열 너비
+const cname = i => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + i % 26);
+const rc = ref => { const m = /^([A-Z]+)(\d+)$/.exec(ref); if (!m) return null; let c = 0; for (const h of m[1]) c = c * 26 + h.charCodeAt(0) - 64; return { c: c - 1, r: +m[2] - 1 }; };
+const nm = (c, r) => cname(c) + (r + 1);
+const cells = $('cells'), colh = $('colh'), rowh = $('rowh'), selbox = $('selbox'), nameBox = $('nameBox'), fxText = $('fxText'), ed = $('ed');
+colh.innerHTML = Array.from({ length: NC }, (_, i) => `<div>${cname(i)}</div>`).join('');
+rowh.innerHTML = Array.from({ length: NR }, (_, i) => `<div>${i + 1}</div>`).join('');
+const sheets = {}; let sheet = null, sel = { c: 0, r: 0, c2: 0, r2: 0 }, hooks = {}, editing = false;
+function addSheet(n, widths = []) { const lay = document.createElement('div'); lay.className = 'lay'; lay.style.display = 'none'; cells.appendChild(lay); const x = [0]; for (let i = 0; i < NC; i++) x.push(x[i] + (widths[i] || DW));
+  return sheets[n] = { n, lay, x, cell: {}, sel: { c: 0, r: 0, c2: 0, r2: 0 } }; }
+function cellOf(sh, ref) {
+  if (sh.cell[ref]) return sh.cell[ref];
+  const p = rc(ref), el = document.createElement('div'); el.className = 'c';
+  el.style.left = xo(sh, p.c) + 'px'; el.style.top = p.r * RH + 'px'; el.style.width = cw(sh, p.c) + 'px';
+  sh.lay.appendChild(el); return sh.cell[ref] = { v: '', f: null, st: {}, el };
+}
+const isNum = v => v !== '' && v != null && !isNaN(+v);
+function show(x) {
+  let s = x.v ?? ''; const f = x.st.nf, d = x.st.dec;
+  if (isNum(s) && (f || d != null)) {
+    const n = +s, dd = d ?? 0;
+    s = f === 'pct' ? (n * 100).toFixed(dd) + '%' : (f === 'won' ? '₩' : '') + (f ? n.toLocaleString('ko-KR', { minimumFractionDigits: dd, maximumFractionDigits: dd }) : n.toFixed(dd));
+  }
+  if (x.el.textContent !== String(s)) x.el.textContent = s;
+}
+function paint(x) {
+  const s = x.st, e = x.el.style;
+  e.fontWeight = s.b ? 700 : s.b === 0 ? 400 : ''; e.fontStyle = s.i ? 'italic' : ''; e.textDecoration = s.u ? 'underline' : ''; e.fontFamily = s.font ? `"${s.font}"` : '';
+  e.fontSize = s.size ? s.size * 1.14 + 'px' : ''; e.color = s.fc || ''; e.backgroundColor = s.fill || ''; e.textAlign = s.al || (x.u && isNum(x.v) ? 'right' : ''); e.boxShadow = s.bd || '';
+  if (s.bar != null) { e.backgroundImage = 'linear-gradient(90deg,#63be7b,#d3efdb)'; e.backgroundRepeat = 'no-repeat'; e.backgroundPosition = '1px 3px'; e.backgroundSize = s.bar + '% 14px'; } else if (!x.el.classList.contains('bar')) e.backgroundImage = '';
+  show(x);
+}
+// 게임·문서에서 쓰는 API
+function put(sn, ref, v, cls, f, span) { const x = cellOf(sheets[sn], ref); x.v = v; x.f = f || null; x.el.className = 'c ' + (cls || ''); if (span) { const c = rc(ref).c, sh = sheets[sn]; x.el.style.width = xo(sh, c + span) - xo(sh, c) + 'px'; } show(x); return x; }
+function setv(sn, ref, v, f) { const x = cellOf(sheets[sn], ref); if (x.u) return; if (x.v !== v) { x.v = v; show(x); if (sheet === sheets[sn] && ref === nm(sel.c, sel.r)) showFx(); } if (f !== undefined && x.f !== f) { x.f = f; if (sheet === sheets[sn] && ref === nm(sel.c, sel.r)) showFx(); } }
+
+// ---------- 수식 (사칙연산, SUM·AVERAGE·COUNT·MAX·MIN·IF·ROUND) ----------
+function calc(src, sh, seen) {
+  const tk = src.match(/"[^"]*"|[A-Z]+\d+|[A-Z]+|\d+\.?\d*|<=|>=|<>|[-+*\/&(),:<>=^%]/gi) || []; let i = 0;
+  if (tk.join('') !== src.replace(/\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/g, '')) throw 'NAME';
+  const val = ref => { const x = sh.cell[ref]; if (!x) return 0; if (x.u && x.f) { if (seen.includes(ref)) throw 'REF'; return calc(x.f.slice(1), sh, [...seen, ref]); } return isNum(x.v) ? +x.v : x.v || 0; };
+  const prim = () => {
+    const t = tk[i++]; if (t === undefined) throw 'NAME';
+    if (t === '(') { const v = cmp(); if (tk[i++] !== ')') throw 'NAME'; return v; }
+    if (t === '-') return -prim(); if (t === '+') return prim(); if (t[0] === '"') return t.slice(1, -1);
+    if (/^\d/.test(t)) { let v = +t; if (tk[i] === '%') { i++; v /= 100; } return v; }
+    const u = t.toUpperCase(), p = rc(u);
+    if (p) { if (tk[i] === ':') { const q = rc((tk[i + 1] || '').toUpperCase()); if (!q) throw 'NAME'; i += 2; const a = []; for (let r = Math.min(p.r, q.r); r <= Math.max(p.r, q.r); r++) for (let c = Math.min(p.c, q.c); c <= Math.max(p.c, q.c); c++) if (sh.cell[nm(c, r)] && sh.cell[nm(c, r)].v !== '') a.push(val(nm(c, r))); return a; } return val(u); }
+    if (tk[i++] !== '(') throw 'NAME';
+    const a = []; if (tk[i] !== ')') do a.push(cmp()); while (tk[i] === ',' && ++i); if (tk[i++] !== ')') throw 'NAME';
+    const n = a.flat().filter(v => typeof v === 'number'), sum = n.reduce((x, y) => x + y, 0);
+    switch (u) { case 'SUM': return sum; case 'AVERAGE': if (!n.length) throw 'DIV/0'; return sum / n.length; case 'COUNT': return n.length; case 'MAX': return n.length ? Math.max(...n) : 0; case 'MIN': return n.length ? Math.min(...n) : 0; case 'IF': return a[0] ? a[1] ?? 0 : a[2] ?? 0; case 'ROUND': { const k = 10 ** (a[1] || 0); return Math.round(a[0] * k) / k; } }
+    throw 'NAME';
+  };
+  const num = v => { if (Array.isArray(v) || !isNum(v)) throw 'VALUE'; return +v; };
+  const pow = () => { let v = prim(); while (tk[i] === '^') { i++; v = num(v) ** num(prim()); } return v; };
+  const mul = () => { let v = pow(); while (tk[i] === '*' || tk[i] === '/') { const o = tk[i++], w = num(pow()); if (o === '/' && !w) throw 'DIV/0'; v = o === '*' ? num(v) * w : num(v) / w; } return v; };
+  const add = () => { let v = mul(); while (tk[i] === '+' || tk[i] === '-' || tk[i] === '&') { const o = tk[i++], w = mul(); v = o === '&' ? '' + v + w : o === '+' ? num(v) + num(w) : num(v) - num(w); } return v; };
+  const cmp = () => { let v = add(); while (/^(<=|>=|<>|<|>|=)$/.test(tk[i] || '')) { const o = tk[i++], w = add(); v = o === '=' ? v === w : o === '<>' ? v !== w : o === '<' ? v < w : o === '>' ? v > w : o === '<=' ? v <= w : v >= w; } return v; };
+  const v = cmp(); if (i < tk.length) throw 'NAME'; return Array.isArray(v) ? v[0] ?? 0 : v;
+}
+function recalc(sh) { for (const ref in sh.cell) { const x = sh.cell[ref]; if (!x.u || !x.f) continue; let v; try { v = calc(x.f.slice(1), sh, [ref]); if (typeof v === 'number') v = Math.round(v * 1e8) / 1e8; if (v === true) v = 'TRUE'; if (v === false) v = 'FALSE'; } catch (e) { v = typeof e === 'string' ? '#' + e + (e === 'DIV/0' ? '!' : e === 'NAME' ? '?' : '!') : '#NAME?'; } if (x.v !== v) { x.v = v; paint(x); } } }
+
+// ---------- 실행 취소 ----------
+const undo = [], redo = [];
+const snap = (sh, refs) => refs.map(r => { const x = sh.cell[r]; return [r, x ? { v: x.v, f: x.f, u: x.u, st: { ...x.st }, cl: x.el.className } : null]; });
+const back = (sh, sn) => { sn.forEach(([r, o]) => { const x = cellOf(sh, r); Object.assign(x, o ? { v: o.v, f: o.f, u: o.u, st: { ...o.st } } : { v: '', f: null, u: false, st: {} }); x.el.className = o ? o.cl : 'c'; paint(x); }); recalc(sh); refresh(); };
+function change(refs, fn) { const sh = sheet, a = snap(sh, refs); refs.forEach((r, i) => { const x = cellOf(sh, r); fn(x, r, i); paint(x); }); recalc(sh); undo.push([sh, a, snap(sh, refs)]); redo.length = 0; refresh(); }
+function step(from, to, k) { const o = from.pop(); if (!o) return; to.push(o); if (sheet !== o[0]) return back(o[0], o[k]); back(o[0], o[k]); }
+
+// ---------- 선택 ----------
+const box = () => ({ c: Math.min(sel.c, sel.c2), r: Math.min(sel.r, sel.r2), C: Math.max(sel.c, sel.c2), R: Math.max(sel.r, sel.r2) });
+const range = () => { const b = box(), a = []; for (let r = b.r; r <= b.R; r++) for (let c = b.c; c <= b.C; c++) a.push(nm(c, r)); return a; };
+function showFx() { const x = sheet.cell[nm(sel.c, sel.r)]; if (document.activeElement !== fxText) fxText.value = x ? x.f || (x.v ?? '') : ''; }
+function syncRibbon() {
+  const st = sheet.cell[nm(sel.c, sel.r)]?.st || {}, on = { bold: st.b, italic: st.i, under: st.u, left: st.al === 'left', center: st.al === 'center', right: st.al === 'right' };
+  for (const k2 in on) $('rb').querySelectorAll(`.sm[data-a=${k2}]`).forEach(e => e.classList.toggle('on', !!on[k2] && !e.dataset.t.startsWith('병합')));
+  if ($('rFont')) { $('rFont').textContent = st.font || '맑은 고딕'; $('rSize').textContent = st.size || 11; $('rNum').textContent = { pct: '백분율', won: '통화', num: '숫자' }[st.nf] || '일반'; }
+  $('bUndo').classList.toggle('off', !(undo.length || hooks.canUndo?.())); $('bRedo').classList.toggle('off', !redo.length);
+}
+function refresh() { showFx(); syncRibbon(); stats(); }
+function stats() {
+  const n = range().map(r => sheet.cell[r]).filter(x => x && x.v !== '' && x.v != null), v = n.map(x => x.v).filter(isNum).map(Number), s = v.reduce((a, b) => a + b, 0);
+  $('stRight').textContent = v.length > 1 ? `평균: ${+(s / v.length).toFixed(2)}    개수: ${n.length}    합계: ${+s.toFixed(2)}` : n.length > 1 ? `개수: ${n.length}` : '';
+}
+function select(c, r, c2 = c, r2 = r) {
+  sel = sheet.sel = { c, r, c2, r2 }; const b = box();
+  selbox.style.cssText = `left:${xo(sheet, b.c) - 1}px;top:${b.r * RH - 1}px;width:${xo(sheet, b.C + 1) - xo(sheet, b.c) + 1}px;height:${(b.R - b.r + 1) * RH + 1}px`;
+  nameBox.value = nm(c, r);
+  [...colh.children].forEach((d, i) => d.classList.toggle('on', i >= b.c && i <= b.C)); [...rowh.children].forEach((d, i) => d.classList.toggle('on', i >= b.r && i <= b.R));
+  refresh();
+}
+
+// ---------- 편집 ----------
+function edit(init) {
+  if (editing) return; editing = true; const x = sheet.cell[nm(sel.c, sel.r)];
+  ed.style.cssText = `display:block;left:${xo(sheet, sel.c) - 1}px;top:${sel.r * RH - 1}px;width:${Math.max(65, (x?.el.offsetWidth || 0) + 1)}px`;
+  ed.value = init ?? (x ? x.f || (x.v ?? '') : ''); ed.focus(); hooks.pause?.(true);
+}
+function commit(ok, val = ed.value) {
+  if (!editing) return; editing = false; ed.style.display = 'none'; ed.blur(); fxText.blur();
+  if (ok) { const ref = nm(sel.c, sel.r), old = sheet.cell[ref]; if (val !== String(old ? old.f || (old.v ?? '') : '')) change([ref], x => { x.u = true; if (val[0] === '=' && val.length > 1) { x.f = val.toUpperCase().replace(/"[^"]*"/g, (m, o) => val.substr(o, m.length)); x.v = null; } else { x.f = null; x.v = val; } }); }
+  refresh(); ui.focus({ preventScroll: true });
+}
+ed.addEventListener('input', () => (fxText.value = ed.value));
+ed.addEventListener('blur', () => { if (document.activeElement !== fxText) commit(true); });
+fxText.addEventListener('focus', () => { if (!editing) { editing = true; hooks.pause?.(true); } });
+fxText.addEventListener('blur', () => commit(true, fxText.value));
+for (const e of [ed, fxText]) e.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.isComposing) return; if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); commit(true, e.value); ev.key === 'Enter' ? move(0, 1) : move(1, 0); } if (ev.key === 'Escape') { ev.preventDefault(); commit(false); } });
+function move(dx, dy, ext) { const c = Math.max(0, Math.min(NC - 1, (ext ? sel.c2 : sel.c) + dx)), r = Math.max(0, Math.min(NR - 1, (ext ? sel.r2 : sel.r) + dy)); ext ? select(sel.c, sel.r, c, r) : select(c, r); follow(c, r); }
+nameBox.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const p = rc(nameBox.value.toUpperCase()); if (p && p.c < NC && p.r < NR) { select(p.c, p.r); follow(p.c, p.r); } else nameBox.value = nm(sel.c, sel.r); nameBox.blur(); } });
+
+// ---------- 명령 ----------
+let clip = null, painter = null;
+const stl = o => change(range(), x => Object.assign(x.st, typeof o === 'function' ? o(x.st) : o));
+const cur = () => sheet.cell[nm(sel.c, sel.r)]?.st || {};
+const ACT = {
+  bold: () => { const v = cur().b ? 0 : 1; stl({ b: v }); }, italic: () => { const v = !cur().i; stl({ i: v }); }, under: () => { const v = !cur().u; stl({ u: v }); },
+  left: () => stl({ al: 'left' }), center: () => stl({ al: 'center' }), right: () => stl({ al: 'right' }), fup: () => stl(s => ({ size: Math.min(28, (s.size || 11) + 1) })), fdn: () => stl(s => ({ size: Math.max(7, (s.size || 11) - 1) })),
+  gen: () => stl({ nf: null, dec: null }), won: () => stl({ nf: 'won' }), pct: () => stl({ nf: 'pct' }), comma: () => stl({ nf: 'num' }), decu: () => stl(s => ({ dec: Math.min(6, (s.dec || 0) + 1) })), decd: () => stl(s => ({ dec: Math.max(0, (s.dec || 0) - 1) })),
+  del: () => change(range(), x => { x.v = ''; x.f = null; x.u = true; }), edit: () => edit(),
+  copy: () => { const b = box(); clip = { w: b.C - b.c + 1, h: b.R - b.r + 1, d: snap(sheet, range()) }; selbox.classList.add('cp'); setTimeout(() => selbox.classList.remove('cp'), 1200); },
+  cut: () => { if (hooks.cut?.()) return; ACT.copy(); change(range(), x => { x.v = ''; x.f = null; x.u = true; x.st = {}; x.el.className = 'c'; }); },
+  paste: () => { if (!clip) return; const b = box(), refs = []; for (let r = 0; r < clip.h; r++) for (let c = 0; c < clip.w; c++) refs.push(nm(Math.min(NC - 1, b.c + c), Math.min(NR - 1, b.r + r))); change(refs, (x, r, i) => { const o = clip.d[i][1]; x.u = true; x.v = o ? o.v : ''; x.f = o && o.u ? o.f : null; x.st = o ? { ...o.st } : {}; x.el.className = o ? o.cl : 'c'; }); select(b.c, b.r, Math.min(NC - 1, b.c + clip.w - 1), Math.min(NR - 1, b.r + clip.h - 1)); },
+  brush: () => { const x = sheet.cell[nm(sel.c, sel.r)]; painter = x ? { st: { ...x.st }, cl: x.el.className } : { st: {}, cl: 'c' }; cells.style.cursor = 'copy'; },
+  undo: () => hooks.undo?.() || step(undo, redo, 1), redo: () => step(redo, undo, 2), search: () => $('q').focus(),
+  databar: () => { const r = range(), m = Math.max(1, ...r.map(k2 => +sheet.cell[k2]?.v || 0)); change(r, x => (x.st.bar = isNum(x.v) ? Math.max(0, x.v / m * 96) : null)); },
+  scale: () => { const r = range(), v = r.map(k2 => sheet.cell[k2]?.v).filter(isNum).map(Number), a = Math.min(...v), z = Math.max(...v); change(r, x => { if (isNum(x.v)) { const t = z > a ? (x.v - a) / (z - a) : .5; x.st.fill = t < .5 ? `rgb(248,${105 + 260 * t | 0},${107 + 50 * t | 0})` : `rgb(${255 - (t - .5) * 312 | 0},${235 - (t - .5) * 90 | 0},132)`; } }); }, nocond: () => stl({ bar: null, fill: '' }),
+  fold: () => ui.classList.toggle('fold'), grid: () => { chk.grid ^= 1; cells.classList.toggle('grid', !!chk.grid); $('vlines').style.display = chk.grid ? '' : 'none'; }, head: () => { chk.head ^= 1; ui.classList.toggle('nohd', !chk.head); }, fxbar: () => { chk.fxbar ^= 1; ui.classList.toggle('nofx', !chk.fxbar); }, _p: () => { chk._p ^= 1; }, _q: () => { chk._q ^= 1; }, _a1: () => { chk._a1 ^= 1; }, _a2: () => { chk._a2 ^= 1; }, _a3: () => { chk._a3 ^= 1; },
+  zin: () => zoom(z + .1), zout: () => zoom(z - .1), z100: () => zoom(1), auto: e => { const off = e.classList.toggle('off'); e.lastElementChild.textContent = off ? '끔' : '켬'; $('saved').textContent = off ? '저장 안 됨' : '저장됨'; }, save: () => { $('saved').textContent = '저장 중...'; setTimeout(() => ($('saved').textContent = '저장됨'), 700); }, boss: () => hooks.boss?.(),
+};
+gal.forEach((c, i) => (ACT['cs' + i] = () => { chartStyle = i; $('gal')?.querySelectorAll('span').forEach((e, j) => e.classList.toggle('on', i === j)); hooks.style?.(i); }));
+const PRE = {
+  font: v => stl({ font: v }), size: v => stl({ size: +v }), fill: v => stl({ fill: v }), fc: v => stl({ fc: v }), cst: v => { const [a, b] = v.split(','); stl({ fill: a, fc: b }); },
+  bd: v => { const b = box(); change(range(), (x, ref) => { const p = rc(ref), L = 'inset 0 0 0 1px #444', e = []; if (v === 'all') x.st.bd = 'inset -1px -1px 0 #444, inset 1px 1px 0 #444'; else if (v === 'b') { if (p.r === b.R) x.st.bd = 'inset 0 -1px 0 #242424'; } else if (v === 'box') { if (p.r === b.r) e.push('inset 0 2px 0 #242424'); if (p.r === b.R) e.push('inset 0 -2px 0 #242424'); if (p.c === b.c) e.push('inset 2px 0 0 #242424'); if (p.c === b.C) e.push('inset -2px 0 0 #242424'); x.st.bd = e.join(','); } else x.st.bd = ''; }); },
+  ts: v => { const [a, b] = v.split(','), k2 = box(); change(range(), (x, ref) => { const p = rc(ref); if (p.r === k2.r) Object.assign(x.st, { fill: a, fc: '#ffffff', b: 1 }); else Object.assign(x.st, { fill: (p.r - k2.r) % 2 ? b : '#ffffff', fc: '#242424' }); }); },
+  fn: v => { const b = box(); let ref, src; if (b.R > b.r) { ref = nm(b.c, b.R + 1); src = nm(b.c, b.r) + ':' + nm(b.c, b.R); } else { let r = b.r - 1; while (r >= 0 && isNum(sheet.cell[nm(b.c, r)]?.v)) r--; ref = nm(b.c, b.r); if (r === b.r - 1) return edit(`=${v}()`); src = nm(b.c, r + 1) + ':' + nm(b.c, b.r - 1); } change([ref], x => { x.u = true; x.f = `=${v}(${src})`; }); const p = rc(ref); select(p.c, p.r); },
+};
+function run(a, el) { if (!a) return; const i = a.indexOf(':'); if (i > 0 && PRE[a.slice(0, i)]) PRE[a.slice(0, i)](a.slice(i + 1)); else ACT[a]?.(el); if (el?.classList?.contains('ck')) document.querySelectorAll(`.ck[data-a="${a}"]`).forEach(e => e.classList.toggle('on', !!chk[a])); syncRibbon(); }
+
+// ---------- 메뉴 · 풍선 도움말 ----------
+let menu = null; const k1 = () => ui.getBoundingClientRect().width / ui.offsetWidth;
+const loc = (x, y) => { const r = ui.getBoundingClientRect(); return [(x - r.left) / k1(), (y - r.top) / k1()]; };
+function closeMenu() { menu?.remove(); menu = null; }
+function openMenu(key, x, y) {
+  closeMenu(); hideTip(); const m = Array.isArray(key) ? key : MENU[key]; if (!m || m.length === 0) return;
+  menu = document.createElement('div'); menu.className = 'menu'; menu.dataset.k = key;
+  menu.innerHTML = m.pal ? `<div class="pal">${PAL.map(c => `<i data-a="${m.pal}${c}" style="background:${c}"></i>`).join('')}</div><hr><div data-a="${m.none[1]}">${m.none[0]}</div>` : m.map(i => i ? `<div data-a="${esc(i[1])}"${i[1].startsWith('font:') ? ` style="font-family:'${i[0]}'"` : ''}>${i[1].startsWith('fill') ? '' : ''}${esc(i[0])}${i[2] ? `<em>${i[2]}</em>` : ''}</div>` : '<hr>').join('');
+  ui.appendChild(menu); menu.style.left = Math.min(x, ui.offsetWidth - 10 - menu.offsetWidth) + 'px'; menu.style.top = Math.min(y, ui.offsetHeight - 10 - menu.offsetHeight) + 'px';
+}
+let tip = null, tipT = 0; function hideTip() { clearTimeout(tipT); tip?.remove(); tip = null; }
+ui.addEventListener('pointerover', e => { const t = e.target.closest('[data-t]'); hideTip(); if (!t || menu) return; tipT = setTimeout(() => { const r = t.getBoundingClientRect(), [x, y] = loc(r.left, r.bottom), m = /^(.*?)(\s\(.*\))?$/.exec(t.dataset.t); tip = document.createElement('div'); tip.className = 'tip'; tip.innerHTML = `<b>${m[1]}</b>${m[2] ? `<span>${m[2].trim().slice(1, -1)}</span>` : ''}`; ui.appendChild(tip); tip.style.left = Math.min(x, ui.offsetWidth - 10 - tip.offsetWidth) + 'px'; tip.style.top = y + 6 + 'px'; }, 550); });
+ui.addEventListener('pointerdown', hideTip);
+ui.addEventListener('mousedown', e => { if (!e.target.closest('input')) { if (e.target.closest('.rb,.menu,.tb,.tabsr,.stb')) e.preventDefault(); } });
+ui.addEventListener('click', e => {
+  const t = e.target, tb = t.closest('[data-tab]'), a = t.closest('[data-a]'), m = t.closest('[data-m]'), sh = t.closest('[data-sheet]');
+  if (t.closest('.menu')) { closeMenu(); $('q').value = ''; $('q').blur(); if (a) run(a.dataset.a, a); return; }
+  const was = menu?.dataset.k; if (!t.closest('.srch')) closeMenu();
+  if (tb) return openTab(tb.dataset.tab);
+  if (m) { if (was === m.dataset.m) return; const r = m.getBoundingClientRect(), [x, y] = loc(r.left, r.bottom); return openMenu(m.dataset.m, x, y + 3); }
+  if (a) return run(a.dataset.a, a);
+  if (sh) hooks.sheet?.(sh.dataset.sheet);
+});
+tabs.addEventListener('dblclick', e => { if (e.target.closest('[data-tab]')) ACT.fold(); });
+$('back').addEventListener('click', e => { if (e.target.closest('[data-close]')) { $('back').classList.remove('on'); } });
+
+// ---------- 검색 (Alt+Q) ----------
+const CMDS = Object.entries(RIB).flatMap(([tn, gs]) => gs.flatMap(g => [...g.h.matchAll(/data-a="([^"_][^"]*)"[^>]*data-t="([^"]+)"/g)].map(m => [m[2].replace(/\s\(.*/, ''), m[1], tn]))).concat([['눈금선 표시', 'grid', '보기'], ['수식 입력줄 표시', 'fxbar', '보기'], ['합계', 'fn:SUM', '수식'], ['평균', 'fn:AVERAGE', '수식'], ['실행 취소', 'undo', '홈'], ['리본 축소', 'fold', '보기'], ['데이터 막대', 'databar', '홈']]);
+$('q').addEventListener('input', () => { const v = $('q').value.trim(); if (!v) return closeMenu(); const l = CMDS.filter((c, i) => c[0].includes(v) && CMDS.findIndex(d => d[0] === c[0]) === i).slice(0, 8); openMenu(l.length ? l : [['결과 없음', 'x']], document.querySelector('.srch').offsetLeft, 38); menu.style.width = '368px'; menu.firstChild.classList.add('hi'); });
+$('q').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && menu) { const a = menu.querySelector('.hi')?.dataset.a; closeMenu(); $('q').value = ''; $('q').blur(); run(a); } if (e.key === 'Escape') { closeMenu(); $('q').value = ''; $('q').blur(); } });
+
+// ---------- 확대 · 스크롤 ----------
+let z = 1, sx = 0, sy = 0;
+function view() {
+  cells.style.transform = `translate(${-sx * z}px,${-sy * z}px) scale(${z})`; colh.style.transform = `translateX(${-sx * z}px) scale(${z},1)`; rowh.style.transform = `translateY(${-sy * z}px) scale(1,${z})`;
+  $('zp').textContent = Math.round(z * 100) + '%'; $('zr').firstElementChild.style.left = (z <= 1 ? (z - .5) : .5 + (z - 1) / 2) * 100 + '%';
+  $('vs').style.top = 4 + sy / (NR * RH) * 420 + 'px'; $('hs').style.left = sx / (xo(sheet, NC)) * 55 + '%';
+}
+function zoom(v) { z = Math.max(.5, Math.min(2, Math.round(v * 20) / 20)); view(); }
+function scroll(x, y) { sx = Math.max(0, Math.min(xo(sheet, NC) - 700, x)); sy = Math.max(0, Math.min(NR * RH - 300, y)); view(); }
+function follow(c, r) { const w = $('clip').offsetWidth / z, h = $('clip').offsetHeight / z; let x = sx, y = sy; if (xo(sheet, c) < sx) x = xo(sheet, c); if (xo(sheet, c + 1) > sx + w) x = xo(sheet, c + 1) - w; if (r * RH < sy) y = r * RH; if ((r + 1) * RH > sy + h) y = (r + 1) * RH - h; if (x !== sx || y !== sy) scroll(x, y); }
+$('clip').addEventListener('wheel', e => { e.preventDefault(); if (hooks.busy?.()) return; if (e.ctrlKey) return zoom(z - Math.sign(e.deltaY) * .05); scroll(sx + (e.shiftKey ? e.deltaY : e.deltaX), sy + (e.shiftKey ? 0 : e.deltaY)); }, { passive: false });
+const drag = (el, fn) => el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const p = { x: e.clientX, y: e.clientY, sx, sy }; fn(e, p, 0); const mv = v => fn(v, p, 1); el.addEventListener('pointermove', mv); el.addEventListener('pointerup', () => el.removeEventListener('pointermove', mv), { once: true }); });
+drag($('zr'), e => { const r = $('zr').getBoundingClientRect(), t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); zoom(t <= .5 ? .5 + t : 1 + (t - .5) * 2); });
+drag($('vs'), (e, p, m) => { if (m) scroll(sx, p.sy + (e.clientY - p.y) / k1() / 420 * NR * RH); }); drag($('hs'), (e, p, m) => { if (m) scroll(p.sx + (e.clientX - p.x) / k1() / 240 * xo(sheet, NC), sy); });
+
+// ---------- 셀 마우스 ----------
+const cellAt = e => { const r = cells.getBoundingClientRect(), s = r.width / cells.offsetWidth; return [Math.max(0, Math.min(NC - 1, sheet.x.findIndex(v => v > (e.clientX - r.left) / s) - 1)), Math.max(0, Math.min(NR - 1, Math.floor((e.clientY - r.top) / s / RH)))]; };
+let dragging = false;
+cells.addEventListener('pointerdown', e => { if (e.target.closest('.obj,.cbtn,#ed')) return; if (editing) commit(true); if (e.button === 2) return; const [c, r] = cellAt(e); if (e.shiftKey) select(sel.c, sel.r, c, r); else select(c, r); dragging = true; cells.setPointerCapture(e.pointerId); });
+cells.addEventListener('pointermove', e => { if (!dragging) return; const [c, r] = cellAt(e); if (c !== sel.c2 || r !== sel.r2) select(sel.c, sel.r, c, r); });
+cells.addEventListener('pointerup', () => { if (dragging && painter) { const p = painter; painter = null; cells.style.cursor = ''; change(range(), x => { x.st = { ...p.st }; x.el.className = p.cl; }); } dragging = false; });
+cells.addEventListener('dblclick', e => { if (!e.target.closest('.obj,.cbtn,#ed')) edit(); });
+$('clip').addEventListener('contextmenu', e => { e.preventDefault(); if (e.target.closest('.obj')) return; const [c, r] = cellAt(e), b = box(); if (c < b.c || c > b.C || r < b.r || r > b.R) select(c, r); const [x, y] = loc(e.clientX, e.clientY); openMenu('ctx', x, y); });
+colh.addEventListener('pointerdown', e => { const i = [...colh.children].indexOf(e.target); if (i >= 0) select(i, 0, i, NR - 1); }); rowh.addEventListener('pointerdown', e => { const i = [...rowh.children].indexOf(e.target); if (i >= 0) select(0, i, NC - 1, i); });
+
+// ---------- 키보드 ----------
+// 게임이 먼저 키를 가져가고(hooks.key 가 true), 나머지는 진짜 엑셀처럼 동작
+addEventListener('keydown', e => {
+  if (e.altKey && e.code === 'KeyQ') { e.preventDefault(); $('q').focus(); return; }
+  if (document.activeElement?.tagName === 'INPUT') return;
+  if (e.key === 'Escape' && (menu || $('back').classList.contains('on'))) { closeMenu(); $('back').classList.remove('on'); return; }
+  const c = e.ctrlKey || e.metaKey;
+  if (c) { const a = { KeyB: 'bold', KeyI: 'italic', KeyU: 'under', KeyC: 'copy', KeyX: 'cut', KeyV: 'paste', KeyZ: e.shiftKey ? 'redo' : 'undo', KeyY: 'redo', KeyS: 'save', F1: 'fold' }[e.code]; if (a) { e.preventDefault(); run(a); } return; }
+  if (e.altKey && e.key === '=') { e.preventDefault(); return run('fn:SUM'); }
+  if ($('back').classList.contains('on')) return;
+  if (hooks.key?.(e)) { e.preventDefault(); return; }
+  if (e.altKey) return;
+  const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], Enter: [0, 1], Tab: [1, 0] }[e.key];
+  if (mv) { e.preventDefault(); return move(...mv, e.shiftKey && e.key.startsWith('Arrow')); }
+  if (e.key === 'F2') { e.preventDefault(); return edit(); }
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return run('del'); }
+  if (hooks.playing?.()) return;
+  if (e.key.length === 1 || e.key === 'Process') edit('');
+});
+function fit() { const s = Math.min(innerWidth / 1440, innerHeight / 860), w = $('wrap'); w.style.transform = `scale(${s})`; w.style.left = w.style.top = '0px'; ui.style.width = Math.ceil(innerWidth / s) + 'px'; ui.style.height = Math.ceil(innerHeight / s) + 'px'; } // 화면 채우기 (taek.ai): 1440x860 이 다 보이는 배율, 남는 쪽은 여백 대신 시트를 더 보여 준다
+addEventListener('resize', fit); fit();
+
+function useSheet(key, label) { if (editing) commit(true); if (sheet) sheet.lay.style.display = 'none'; sheet = sheets[key]; sheet.lay.style.display = '';
+  cells.style.width = sheet.x[NC] + 'px'; [...colh.children].forEach((d, i) => (d.style.width = cw(sheet, i) + 'px')); $('vlines').innerHTML = sheet.x.slice(1).map(x => `<i style="left:${x - 1}px"></i>`).join('');
+  document.querySelectorAll('[data-sheet]').forEach(e => e.classList.toggle('on', e.dataset.sheet === (label || key))); const s = sheet.sel; select(s.c, s.r, s.c2, s.r2); }
+Object.assign(XL, { addSheet, put, setv, useSheet, hooks, rc, nm, fit, select: ref => { const p = rc(ref); select(p.c, p.r); }, range: select, sync: syncRibbon, colX: (n, c) => xo(sheets[n], c), RH, start(ref) { sheets[ref[0]].sel = (p => ({ c: p.c, r: p.r, c2: p.c, r2: p.r }))(rc(ref[1])); }, cell: (s, r) => sheets[s].cell[r], blocked: () => editing || $('back').classList.contains('on') || document.activeElement === $('q') || document.activeElement === nameBox, resetView() { z = 1; sx = sy = 0; view(); }, zoom });
+addSheet('_'); sheet = sheets._; openTab('홈'); view(); cells.classList.add('grid');
+}
+
+</script>
+<script>
+// ===== 출차 (지하주차장 배차 현황) =====
+// 6 x 6 주차장. 가로로 선 차는 좌우로만, 세로로 선 차는 위아래로만 움직인다. 노란 차(내 차)를 오른쪽 출구로 빼면 한 단계 끝.
+// 깬 단계와 단계별 최소 이동 기록은 localStorage('xlParking') 에 남는다.
+{
+const $ = id => document.getElementById(id), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const N = 6, C0 = 5, R0 = 3, RH = XL.RH, CELL = 72, RPC = CELL / RH;      // 판의 첫 셀은 F4, 한 칸 = 열 1개 x 행 3개
+// 단계: [최소 이동 횟수, "x y 길이 방향" …]. 첫 차가 내 차. scripts 없이 여기 그대로 둔다 (만든 방법: 무작위 배치에서 풀이가 가장 긴 상태를 고름)
+const LEVELS = [[3, '022h 512v 412v 042v 142v 432h'], [4, '022h 452h 412v 322v 512v 432h'], [5, '122h 022v 403v 432h 012h 503v 353h'], [6, '022h 442v 312h 512v 422v 322v 203v'], [7, '322h 513v 312h 452h 442h 303h 342v'], [8, '222h 332v 442h 412v 212h 353h 503v'], [9, '222h 242v 052h 023v 403v 442h 002v 522v'], [10, '122h 342v 012v 442h 322v 403v 202h 242v'], [11, '022h 522v 452h 203h 502v 412v 102v 243h 222v'], [12, '222h 242v 003v 402v 422v 103v 342v 052h 212h 442h'], [13, '022h 442v 303v 422v 042v 252h 242h 142v'], [14, '022h 202v 502v 142h 042v 322v 342v 302h 222v'], [15, '022h 003h 442v 213v 432h 052h 312h 132v 502v 242h'], [15, '122h 312v 523v 233v 033v 203h 012v 102v 332h 412v 502v 132v'], [16, '022h 242v 042v 302v 342h 003h 142v 452h 222v 402v'], [16, '122h 353h 032v 522v 132h 202h 242v 012v 403v 323v 502v 102v 442h'], [16, '022h 523v 412h 423v 232h 212h 242v 032h 402h 452h 342v 202h'], [16, '222h 452h 002h 112v 442h 203h 232v 502v 422v 252h 312h 032h'], [17, '122h 313h 032h 342h 232v 003v 352h 102v 322v 533v'], [17, '022h 533v 212v 043h 442v 402h 132h 052h 202h 252h 002v 332h'], [17, '022h 212h 002v 222v 503v 242v 102v 422v 322v 402v 342v'], [17, '022h 303h 142h 332h 343h 513v 312v 412v 452h 153h 033h 042v 012h'], [17, '022h 033v 202h 212v 102v 242v 542v 352h 422v 402v 132h 312v 522v'], [18, '022h 032h 053h 302v 342h 112h 402v 222v 002v 043h'], [18, '022h 412v 312v 152h 333v 223v 302h 042v 202v 102v 522v 502v'], [18, '022h 042h 523v 302v 242h 033h 502v 102h 353h 212v 432v 002v'], [19, '022h 542v 522v 232v 302v 252h 322v 422v 102h 032h 002v 212v 402v'], [21, '222h 032v 332h 402h 012v 442h 302v 342v 513v 412v 202v 132h'], [22, '222h 332h 402h 302v 152h 522v 412v 232v 542v 113v 352h 042h'], [24, '022h 302h 212h 053h 342v 442v 002v 032h 102h 222v 533v 043h 412h']];
+const PAL = [['#bdd7ee', '#5b9bd5', '#1f4e79'], ['#f8cbad', '#e08a50', '#833c0b'], ['#c6e0b4', '#70ad47', '#375623'], ['#dccbe9', '#9a72bd', '#4f2d70'], ['#f5b9bd', '#d9646c', '#8a1c25'], ['#a8ddd6', '#3f9f94', '#13554d'], ['#dbdbdb', '#969696', '#333333']], MINE = ['#ffc000', '#bf9000', '#4a3800'];
+const load = () => { try { return JSON.parse(localStorage.getItem('xlParking')) || {}; } catch { return {}; } };
+const opt = Object.assign({ cur: 0, best: {}, seen: false }, load()), save = () => { try { localStorage.setItem('xlParking', JSON.stringify(opt)); } catch {} };
+const S = { st: 'intro', lv: 0, cars: [], sel: 0, hist: [], stars: 0, newBest: false };
+let on = true, boss = false;
+const live = () => on && !boss;
+
+// ---------- 규칙 ----------
+const parse = s => s.split(' ').map((t, i) => ({ i, x: +t[0], y: +t[1], l: +t[2], h: t[3] === 'h' }));
+const cellsOf = c => Array.from({ length: c.l }, (_, k) => (c.h ? [c.x + k, c.y] : [c.x, c.y + k]));
+const at = (x, y, skip) => S.cars.find(c => c !== skip && cellsOf(c).some(([a, b]) => a === x && b === y));
+const cleared = () => Object.keys(opt.best).length, unlocked = i => i >= 0 && i < LEVELS.length && i < cleared() + 3;
+const starsFor = (m, min) => (m <= min ? 3 : m <= Math.ceil(min * 1.4) + 1 ? 2 : 1), starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+// 한 칸 밀기. 막혔으면 막은 차를 돌려준다 (벽이면 null)
+function push(c, d) {
+  const nx = c.x + (c.h ? d : 0), ny = c.y + (c.h ? 0 : d), head = d > 0 ? (c.h ? [nx + c.l - 1, ny] : [nx, ny + c.l - 1]) : [nx, ny];
+  if (head[0] < 0 || head[1] < 0 || head[0] >= N || head[1] >= N) return null;
+  const hit = at(head[0], head[1], c); if (hit) return hit;
+  const from = c.h ? c.x : c.y, last = S.hist.at(-1); c.x = nx; c.y = ny; const to = c.h ? c.x : c.y;
+  if (last && last.i === c.i) { last.to = to; if (last.to === last.from) S.hist.pop(); } else S.hist.push({ i: c.i, from, to });   // 같은 차를 이어서 밀면 한 번으로 센다
+  return true;
+}
+function start(i) { S.lv = cl(i, 0, LEVELS.length - 1); S.cars = parse(LEVELS[S.lv][1]); S.sel = 0; S.hist = []; S.st = opt.seen ? 'play' : 'intro'; opt.cur = S.lv; save(); build(); draw(); }
+function win() {
+  const m = S.hist.length, min = LEVELS[S.lv][0], old = opt.best[S.lv]; S.stars = starsFor(m, min); S.newBest = old == null || m < old;
+  if (S.newBest) opt.best[S.lv] = m; save(); S.st = 'clear';
+}
+function move(d) { const c = S.cars[S.sel], r = push(c, d); if (r === true) { if (c.i === 0 && c.x === N - c.l) win(); return true; } if (r) S.sel = r.i; return false; }
+function undo() { if (S.st !== 'play' || !S.hist.length) return false; const h = S.hist.pop(), c = S.cars[h.i]; if (c.h) c.x = h.from; else c.y = h.from; S.sel = c.i; draw(); return true; }
+// 방향키: 차가 선 방향이면 밀고, 아니면 그쪽에서 가장 가까운 차를 고른다
+function arrow(dx, dy) {
+  const c = S.cars[S.sel]; if ((c.h && dx) || (!c.h && dy)) return move(dx || dy);
+  let best = null, bd = 99; for (const [x, y] of cellsOf(c)) for (let k = 1; k < N; k++) { const q = at(x + dx * k, y + dy * k, c); if (q) { if (k < bd) { bd = k; best = q; } break; } }
+  if (!best) {   // 바로 그 줄에 없으면 그쪽에 있는 차 중 가장 가까운 것
+    const mid = q => [q.x + (q.h ? q.l : 1) / 2, q.y + (q.h ? 1 : q.l) / 2], [mx, my] = mid(c);
+    for (const q of S.cars) { if (q === c) continue; const [qx, qy] = mid(q), f = (qx - mx) * dx + (qy - my) * dy, side = Math.abs((qx - mx) * dy) + Math.abs((qy - my) * dx); if (f < .75) continue; const s = f + side * 2; if (s < bd) { bd = s; best = q; } }
+  }
+  if (best) S.sel = best.i; return false;
+}
+const cycle = d => { const o = [...S.cars].sort((a, b) => a.y - b.y || a.x - b.x), k = o.findIndex(c => c.i === S.sel); S.sel = o[(k + d + o.length) % o.length].i; };
+
+// ---------- 표 ----------
+const WD = [16, 86, 66, 74, 18, ...Array(N).fill(CELL), 54, 18, 44, 44, 44, 56, 18, 44, 44, 44, 56];
+XL.addSheet('g', WD); XL.addSheet('boss', [16, 70, 70, 70, 70, 70, 90, 18, 90, 70, 70]); XL.addSheet('차량목록', [16, 90, 80, 90, 70, 110]); XL.addSheet('월별현황', [16, 100]);
+function table(sn, c0, r, title, head, rows, span) {        // r = 제목 행 번호(1부터)
+  const c = XL.rc(c0 + 1).c, cell = (i, y) => XL.nm(c + i, y - 1); XL.put(sn, cell(0, r), title, 'tt', null, span || head.length);
+  head.forEach((h, i) => XL.put(sn, cell(i, r + 1), h.replace('>', ''), 'h' + (h[0] === '>' ? ' n' : '')));
+  rows.forEach((w, j) => w.forEach((v, i) => XL.put(sn, cell(i, r + 2 + j), v, 'b' + (j % 2 ? 0 : 1) + (head[i][0] === '>' ? ' n' : ''))));
+}
+XL.put('g', 'F1', '지하주차장 배차 현황', 'tt', null, 4).el.style.fontSize = '15px'; XL.put('g', 'F2', '지하 2층 B구역 · 노란 차를 출구로', '', null, 5).el.style.color = '#707070';
+for (let x = 0; x < N; x++) XL.put('g', XL.nm(C0 + x, 2), 'B' + (x + 1), 'h m');
+XL.put('g', 'L11', '출구 →', 'grn m').el.style.fontWeight = '700';
+table('g', 'B', 3, '진행 현황', ['구분', '>값', '비고'], ['단계', '이동', '최소', '내 기록', '별', '깬 단계'].map(t => [t, '', '']));
+table('g', 'B', 12, '단축키', ['키', '기능', ''], [['← → ↑ ↓', '차 밀기', ''], ['', '옆 차 고르기', ''], ['Tab', '다음 차', ''], ['Ctrl+Z', '실행 취소', ''], ['R', '처음부터', ''], ['[  ]', '단계 바꾸기', ''], ['Esc', '숨기기', '']]);
+const HALF = Math.ceil(LEVELS.length / 2), LCOL = [['N', 'O', 'P', 'Q'], ['S', 'T', 'U', 'V']];
+LCOL.forEach((cs, k) => table('g', cs[0], 3, k ? '' : '단계별 기록', ['>단계', '>이동', '>최소', '별'], Array.from({ length: HALF }, () => ['', '', '', ''])));
+const lvCell = (i, j) => XL.cell('g', LCOL[i < HALF ? 0 : 1][j] + (5 + i % HALF));
+LEVELS.forEach((_, i) => { for (let j = 0; j < 4; j++) { const e = lvCell(i, j).el; e.style.cursor = 'pointer'; e.addEventListener('click', () => { if (live() && unlocked(i)) start(i); }); } });
+// Esc 화면: 평범한 주차 현황표
+const FLOOR = [['지하 1층', 48, 41], ['지하 2층', 52, 36], ['지하 3층', 52, 19], ['지상', 12, 12]];
+XL.put('boss', 'B1', '지하주차장 배차 현황', 'tt', null, 4).el.style.fontSize = '15px'; XL.put('boss', 'B2', '2027년 1월 4일 월요일 기준', '', null, 4).el.style.color = '#707070';
+table('boss', 'B', 3, '층별 주차 대수', ['층', '>전체', '>주차', '>빈자리', '>이용률'], FLOOR.map(([n, a, b]) => [n, a, b, a - b, Math.round(b / a * 100) + '%']));
+const DEPT = ['영업1팀', '영업2팀', '인사팀', '재무팀', '개발팀', '총무팀', '기획팀', '디자인팀'], plate = (a, b) => `${10 + (a * 7 + b * 13) % 89}${'가나다라마바사아'[(a + b) % 8]} ${1000 + (a * 911 + b * 37) % 9000}`;
+table('boss', 'B', 10, '오늘 배차', ['시간', '차량', '부서', '행선지', '>거리(km)'], Array.from({ length: 12 }, (_, i) => [`${String(9 + (i >> 1)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`, plate(i, 3), DEPT[i % 8], ['본사', '물류센터', '고객사', '공항', '지점'][i % 5], 8 + (i * 17) % 60]));
+table('boss', 'I', 3, '구역별 빈자리', ['구역', '>빈자리', '비고'], ['A', 'B', 'C', 'D', 'E'].map((n, i) => [n + '구역', [3, 0, 7, 2, 9][i], i === 1 ? '만차' : '']));
+table('차량목록', 'B', 2, '등록 차량', ['차량 번호', '차종', '부서', '>연식', '비고'], Array.from({ length: 16 }, (_, i) => [plate(i, 1), ['승용', '승합', '화물', '승용'][i % 4], DEPT[i % 8], 2019 + i % 7, i % 5 === 0 ? '정기 점검 예정' : '']));
+table('월별현황', 'B', 2, '월별 출차 건수', ['층', ...[7, 8, 9, 10, 11, 12].map(m => '>' + m + '월'), '>합계'], FLOOR.map(([n], i) => { const v = [0, 1, 2, 3, 4, 5].map(m => 310 + (i * 53 + m * 29) % 140); return [n, ...v, v.reduce((a, b) => a + b)]; }));
+for (let r = 4; r < 8; r++) XL.cell('월별현황', 'I' + r).f = `=SUM(C${r}:H${r})`;
+XL.start(['g', 'F4']); XL.start(['boss', 'C5']); XL.start(['차량목록', 'C4']); XL.start(['월별현황', 'I4']);
+
+// ---------- 화면 ----------
+const host = XL.cell('g', 'F1').el.parentNode, bx = XL.colX('g', C0), by = R0 * RH, bw = N * CELL;
+const add = (cls, css, html = '') => { const e = document.createElement('div'); e.className = cls; e.style.cssText = css; e.innerHTML = html; host.appendChild(e); return e; };
+// 주차장 바닥: 칸 선과 굵은 테두리, 오른쪽 셋째 줄만 뚫려 있다 (출구)
+add('lot', `left:${bx}px;top:${by}px;width:${bw}px;height:${bw}px`, `<svg viewBox="0 0 ${bw} ${bw}" width="${bw}" height="${bw}"><rect width="${bw}" height="${bw}" fill="#fff"/>${[1, 2, 3, 4, 5].map(k => `<path d="M${k * CELL} 0v${bw}M0 ${k * CELL}h${bw}" stroke="#d9d9d9" stroke-dasharray="4 4"/>`).join('')}<path d="M${bw - 1} ${2 * CELL}V1H1v${bw - 2}h${bw - 2}V${3 * CELL}" fill="none" stroke="#444" stroke-width="2"/></svg>`);
+// 위에서 본 자동차 (오른쪽을 보는 그림). 세로 차는 통째로 돌린다
+function carSvg(c) {
+  const w = c.l * CELL, [bg, ln, ink] = c.i === 0 ? MINE : PAL[(c.i - 1) % PAL.length], flip = c.i > 0 && c.i % 2 === 0, cx = w / 2;
+  const tire = x => `<rect x="${x}" y="5" width="15" height="6" rx="2.5" fill="#3b3b3b"/><rect x="${x}" y="61" width="15" height="6" rx="2.5" fill="#3b3b3b"/>`;
+  const glass = (x, y, gw, gh) => `<rect x="${x}" y="${y}" width="${gw}" height="${gh}" rx="3.5" fill="#f3f8fb" stroke="${ln}"/>`;
+  const front = `<rect x="${w - 10}" y="14" width="3.5" height="9" rx="1.5" fill="#fff"/><rect x="${w - 10}" y="49" width="3.5" height="9" rx="1.5" fill="#fff"/><rect x="${w - 37}" y="4.5" width="6" height="4" rx="1.5" fill="${ln}"/><rect x="${w - 37}" y="63.500" width="6" height="4" rx="1.5" fill="${ln}"/>`;
+  const body = c.l === 2
+    ? `${tire(16)}${tire(w - 34)}<rect x="6" y="8" width="${w - 12}" height="56" rx="13" fill="${bg}" stroke="${ln}" stroke-width="1.5"/>${glass(w - 43, 16, 12, 40)}${glass(15, 18, 9, 36)}<rect x="30" y="15" width="${w - 79}" height="42" rx="6" fill="#fff" fill-opacity=".38" stroke="${ln}" stroke-opacity=".5"/><rect x="6.500" y="15" width="3" height="8" rx="1.5" fill="#d9545c"/><rect x="6.500" y="49" width="3" height="8" rx="1.5" fill="#d9545c"/>${front}`
+    : `${tire(18)}${tire(92)}${tire(w - 36)}<rect x="6" y="7" width="${w - 68}" height="58" rx="4" fill="${bg}" stroke="${ln}" stroke-width="1.5"/><path d="M${6 + (w - 68) / 3} 7v58M${6 + (w - 68) * 2 / 3} 7v58" stroke="${ln}" stroke-opacity=".45"/><rect x="${w - 60}" y="10" width="54" height="52" rx="11" fill="${bg}" stroke="${ln}" stroke-width="1.5"/>${glass(w - 34, 17, 12, 38)}<rect x="${w - 54}" y="17" width="16" height="38" rx="4" fill="#fff" fill-opacity=".38" stroke="${ln}" stroke-opacity=".5"/>${front}`;
+  const label = c.i === 0 ? '내 차' : 1000 + (S.lv * 37 + c.i * 911) % 9000, lx = c.l === 3 ? (flip ? w - (6 + (w - 68) / 2) : 6 + (w - 68) / 2) : cx;
+  const g = `<g${flip ? ` transform="rotate(180 ${cx} 36)"` : ''}>${body}</g>`, txt = (x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${c.i === 0 ? 12 : 11}" font-weight="${c.i === 0 ? 700 : 600}" fill="${ink}" font-family="Segoe UI,Malgun Gothic,Noto Sans KR,sans-serif">${label}</text>`;
+  return c.h ? `<svg viewBox="0 0 ${w} ${CELL}" width="${w}" height="${CELL}">${g}${txt(lx, 40)}</svg>` : `<svg viewBox="0 0 ${CELL} ${w}" width="${CELL}" height="${w}"><g transform="translate(${CELL} 0) rotate(90)">${g}</g>${txt(36, lx + 4)}</svg>`;
+}
+let els = [];
+function build() { els.forEach(e => e.remove()); els = S.cars.map(c => { const e = add('obj car', 'transition:none', carSvg(c)); e.dataset.car = c.i; return e; }); place(); requestAnimationFrame(() => els.forEach(e => (e.style.transition = ''))); }
+function place() { S.cars.forEach((c, i) => { const e = els[i], out = S.st === 'clear' && c.i === 0; e.style.left = bx + (c.x + (out ? 3 : 0)) * CELL + 'px'; e.style.top = by + c.y * CELL + 'px'; e.style.opacity = out ? 0 : 1; e.classList.toggle('on', i === S.sel && S.st !== 'clear'); }); }
+const set = (ref, v) => XL.setv('g', ref, v);
+function hud() {
+  const min = LEVELS[S.lv][0], best = opt.best[S.lv];
+  [[S.lv + 1, '/ ' + LEVELS.length], [S.hist.length, '번'], [min, '번'], [best ?? '-', best == null ? '' : '번'], [best == null ? '-' : starText(starsFor(best, min)), ''], [cleared(), '개']].forEach((v, i) => { set('C' + (5 + i), v[0]); set('D' + (5 + i), v[1]); });
+  XL.cell('g', 'C9').el.style.color = '#c58f00';
+  LEVELS.forEach(([m], i) => { const b = opt.best[i], open = unlocked(i), cur = i === S.lv; [i + 1, b ?? '', open ? m : '', b == null ? '' : starText(starsFor(b, m))].forEach((v, j) => { const x = lvCell(i, j); XL.setv('g', LCOL[i < HALF ? 0 : 1][j] + (5 + i % HALF), v); const e = x.el.style; e.color = j === 3 ? '#c58f00' : open ? '' : '#b0b0b0'; e.fontWeight = cur ? '700' : ''; e.boxShadow = cur && j === 0 ? 'inset 3px 0 0 #107c41' : ''; e.cursor = open ? 'pointer' : 'default'; }); });
+}
+function message() {
+  const m = $('msg'), show = live() && (S.st === 'intro' || S.st === 'clear'); m.style.display = show ? '' : 'none'; if (!show) return;
+  const lastLv = S.lv === LEVELS.length - 1, all = cleared() === LEVELS.length;
+  const html = S.st === 'intro' ? '<b>출차</b>노란 차를 오른쪽 출구로 빼 주세요<br>방향키로 차를 밀고, 막는 차 쪽으로 누르면 그 차를 골라요<br><kbd>Space</kbd> 시작'
+    : `<b>${all && lastLv ? '모든 단계 완료' : S.newBest && S.stars === 3 ? '최소 이동' : '출차 완료'}</b>${S.hist.length}번 · 최소 ${LEVELS[S.lv][0]}번 · <span style="color:#c58f00">${starText(S.stars)}</span><br>${lastLv ? '' : '<kbd>Enter</kbd> 다음 단계 · '}<kbd>R</kbd> 다시`;
+  if (m.dataset.k !== html) { m.dataset.k = html; m.innerHTML = html; } m.style.cssText = `left:${bx + bw / 2 - 150}px;top:${by + 2 * CELL - 12}px;width:300px`;
+}
+function draw() {
+  if (!S.cars.length) return; place(); hud(); message(); if (!live()) return;
+  const c = S.cars[S.sel];
+  if (S.st !== 'clear') { XL.range(C0 + c.x, R0 + c.y * RPC, C0 + c.x + (c.h ? c.l : 1) - 1, R0 + (c.y + (c.h ? 1 : c.l)) * RPC - 1); $('fxText').value = c.i === 0 ? '내 차' : `${c.l === 3 ? '화물' : '승용'} ${1000 + (S.lv * 37 + c.i * 911) % 9000}`; }   // 고른 차 = 엑셀 선택 영역
+  $('ready').textContent = '준비';
+}
+
+// ---------- 마우스: 눌러서 고르고, 끌어서 민다 ----------
+host.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.car'); if (!el || !live() || S.st === 'clear' || e.button) return; e.preventDefault(); e.stopPropagation();
+  if (S.st === 'intro') { S.st = 'play'; opt.seen = true; save(); }
+  const c = S.cars[+el.dataset.car], k = host.getBoundingClientRect().width / host.offsetWidth * CELL, p0 = c.h ? e.clientX : e.clientY, s0 = c.h ? c.x : c.y; S.sel = c.i; draw(); el.setPointerCapture(e.pointerId);
+  const mv = v => { if (S.st !== 'play') return; const want = s0 + Math.round(((c.h ? v.clientX : v.clientY) - p0) / k); let n = 0; while ((c.h ? c.x : c.y) !== want && n++ < N) { if (push(c, want > (c.h ? c.x : c.y) ? 1 : -1) !== true) break; } if (c.i === 0 && c.x === N - c.l) win(); draw(); };
+  const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+  el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+});
+
+// ---------- 엑셀과 연결 ----------
+function setSheet(n) { on = n === '주차현황'; XL.useSheet(on ? (boss ? 'boss' : 'g') : n, n); draw(); }
+const DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, MAP = { KeyA: 'ArrowLeft', KeyD: 'ArrowRight', KeyW: 'ArrowUp', KeyS: 'ArrowDown' };
+Object.assign(XL.hooks, {
+  boss: () => { boss = !boss; setSheet('주차현황'); XL.resetView(); }, sheet: setSheet, playing: live, busy: () => false, pause: () => {},
+  undo, canUndo: () => live() && S.st === 'play' && S.hist.length > 0,
+  key(e) {
+    if (e.key === 'Escape') { XL.hooks.boss(); return true; } if (!live()) return false;
+    const k = MAP[e.code] || e.key, d = DIR[k], go = e.code === 'Space' || e.key === 'Enter';
+    if (S.st === 'intro') { if (!d && !go) return false; S.st = 'play'; opt.seen = true; save(); if (go) { draw(); return true; } }
+    if (e.code === 'KeyR') { if (!e.repeat) start(S.lv); return true; }
+    if (e.key === '[' || e.key === 'PageUp' || e.key === ']' || e.key === 'PageDown') { const n = S.lv + (e.key === '[' || e.key === 'PageUp' ? -1 : 1); if (!e.repeat && unlocked(n)) start(n); return true; }
+    if (S.st === 'clear') { if (go && !e.repeat && unlocked(S.lv + 1)) start(S.lv + 1); return go || !!d || e.key === 'Tab'; }
+    if (d) { arrow(d[0], d[1]); draw(); return true; }
+    if (e.key === 'Tab') { cycle(e.shiftKey ? -1 : 1); draw(); return true; }
+    if (e.code === 'KeyZ' || e.key === 'Backspace') { undo(); return true; }
+    return go;
+  },
+});
+setSheet('주차현황'); start(unlocked(opt.cur) ? opt.cur : 0);
+window.__g = { S, opt, LEVELS, start, arrow, move, undo, cycle, draw };
+}
+</script>
+<script>
+/* 방문 기록 (taek.ai): /api/visit 에 경로와 ?from= 꼬리표만. 같은 브라우저는 처음 한 번만 (src/lib/first-time.ts 와 같은 방식) */
+(function(){try{var p="/game/parking",k="seen:visit:"+p;try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1");}catch(e){}
+  var body=JSON.stringify({path:p,from:new URLSearchParams(location.search).get("from")});
+  if(navigator.sendBeacon)navigator.sendBeacon("/api/visit",new Blob([body],{type:"application/json"}));
+  else fetch("/api/visit",{method:"POST",body:body,keepalive:true,headers:{"content-type":"application/json"}});}catch(e){}})();
+</script>
+</body>
+</html>
